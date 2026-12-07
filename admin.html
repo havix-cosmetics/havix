@@ -486,12 +486,15 @@
                 if (editingIndex < 0 || !editing) return;
                 const btn = $('deleteProduct');
                 const now = Date.now();
-                if (!deleteArmedAt || now - deleteArmedAt > 6000) {
+                if (!deleteArmedAt || now - deleteArmedAt > 15000) {
                     deleteArmedAt = now;
                     btn.textContent = 'متأكد؟ دوس تاني';
                     btn.classList.add('armed');
                     clearTimeout(btn.armedTimer);
-                    btn.armedTimer = setTimeout(resetDeleteButton, 6000);
+                    btn.armedTimer = setTimeout(() => {
+                        resetDeleteButton();
+                        say('انتهت المهلة، دوس حذف تاني');
+                    }, 15000);
                     return;
                 }
                 resetDeleteButton();
