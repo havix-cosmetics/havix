@@ -104,6 +104,7 @@
             .btn[disabled] { opacity: 0.5; }
             .btn-ghost { background: transparent; color: var(--text); border: 1px solid var(--line2); }
             .btn-danger { background: transparent; color: #e6a294; border: 1px solid rgb(230 162 148 / 0.4); }
+            .btn-danger.armed { background: #e6a294; border-color: #e6a294; color: #1a1210; font-weight: 600; }
             .row { display: flex; flex-wrap: wrap; gap: 10px; }
             .row > * { flex: 1 1 auto; }
             .list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
@@ -250,6 +251,7 @@
             async function api(path, options = {}) {
                 const response = await fetch(API + path, {
                     ...options,
+                    cache: 'no-store',
                     headers: {
                         Accept: 'application/vnd.github+json',
                         Authorization: 'Bearer ' + token,
@@ -284,7 +286,7 @@
             async function save() {
                 data.updated = new Date().toISOString().slice(0, 10);
                 const body = JSON.stringify(data, null, 1);
-                await api(`/repos/${OWNER}/${REPO}/contents/${DATA_PATH}`, {
+                const result = await api(`/repos/${OWNER}/${REPO}/contents/${DATA_PATH}`, {
                     method: 'PUT',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
@@ -294,7 +296,10 @@
                         branch: BRANCH,
                     }),
                 });
-                await load();
+                // The PUT already returned the new blob sha. Re-rendering from the copy
+                // we just wrote avoids a second read that can come back stale from cache.
+                if (result && result.content && result.content.sha) sha = result.content.sha;
+                render();
                 say('اتحفظ. الموقع بيتحدث في خلال دقيقة.');
             }
 
@@ -378,6 +383,7 @@
                 $('preview').src = editing.img ? editing.img : '';
                 $('preview').style.display = editing.img ? 'block' : 'none';
                 $('deleteProduct').classList.toggle('hidden', index < 0);
+                resetDeleteButton();
                 $('app').classList.add('hidden');
                 $('editor').classList.remove('hidden');
                 window.scrollTo({ top: 0 });
@@ -389,6 +395,7 @@
                 editing = null;
                 editingIndex = -1;
                 newImage = null;
+                resetDeleteButton();
             }
 
             // ---- events -----------------------------------------------------
@@ -467,15 +474,39 @@
                 }
             });
 
+            let deleteArmedAt = 0;
+            function resetDeleteButton() {
+                const btn = $('deleteProduct');
+                deleteArmedAt = 0;
+                clearTimeout(btn.armedTimer);
+                btn.textContent = 'حذف المنتج';
+                btn.classList.remove('armed');
+            }
             $('deleteProduct').addEventListener('click', async () => {
                 if (editingIndex < 0 || !editing) return;
-                if (!confirm('تحذف "' + editing.name + '"؟')) return;
-                data.products.splice(editingIndex, 1);
+                const btn = $('deleteProduct');
+                const now = Date.now();
+                if (!deleteArmedAt || now - deleteArmedAt > 6000) {
+                    deleteArmedAt = now;
+                    btn.textContent = 'متأكد؟ دوس تاني';
+                    btn.classList.add('armed');
+                    clearTimeout(btn.armedTimer);
+                    btn.armedTimer = setTimeout(resetDeleteButton, 6000);
+                    return;
+                }
+                resetDeleteButton();
+                btn.disabled = true;
+                const removed = data.products.splice(editingIndex, 1)[0];
                 try {
                     await save();
                     closeEditor();
+                    say('اتحذف: ' + removed.name);
                 } catch (error) {
+                    data.products.splice(editingIndex, 0, removed);
+                    render();
                     say('الحذف فشل: ' + error.message, true);
+                } finally {
+                    btn.disabled = false;
                 }
             });
 
