@@ -63,6 +63,30 @@
                 color: var(--text);
             }
             textarea { resize: vertical; }
+            label > span.file-box {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                padding: 9px 11px;
+                border: 1px dashed var(--line2);
+                border-radius: 13px;
+                background: rgb(255 255 255 / 0.03);
+                font-size: 0.9rem;
+                color: var(--text);
+                margin-bottom: 0;
+                cursor: pointer;
+            }
+            .file-box .file-btn {
+                flex: none;
+                padding: 7px 14px;
+                border-radius: 10px;
+                background: var(--metal);
+                color: #1a1210;
+                font-size: 0.85rem;
+                font-weight: 600;
+            }
+            .file-box .file-name { font-size: 0.82rem; color: rgb(243 236 231 / 0.55); }
+            .file-box input[type='file'] { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
             .btn {
                 display: inline-flex;
                 align-items: center;
@@ -173,14 +197,18 @@
                 </label>
                 <label><span>قسم جديد (لو مش موجود فوق)</span><input type="text" id="fNewCat" placeholder="اكتب اسم القسم الجديد" /></label>
                 <div class="row">
-                    <label><span>السعر (ج.م)</span><input type="number" id="fPrice" inputmode="numeric" min="0" step="1" /></label>
-                    <label><span>سعر قبل الخصم (اختياري)</span><input type="number" id="fWas" inputmode="numeric" min="0" step="1" /></label>
+                    <label><span>السعر قبل الخصم (ج.م)</span><input type="number" id="fPrice" inputmode="numeric" min="0" step="1" /></label>
+                    <label><span>السعر بعد الخصم (اختياري)</span><input type="number" id="fWas" inputmode="numeric" min="0" step="1" /></label>
                 </div>
                 <label><span>الحجم / الوحدة</span><input type="text" id="fSize" placeholder="١ لتر، المجموعة، ..." /></label>
                 <label><span>وصف قصير</span><textarea id="fNote" rows="2"></textarea></label>
                 <label>
                     <span>الصورة</span>
-                    <input type="file" id="fImage" accept="image/*" />
+                    <span class="file-box">
+                        <span class="file-btn">اختار صورة</span>
+                        <span class="file-name" id="fImageName">مفيش صورة مختارة</span>
+                        <input type="file" id="fImage" accept="image/*" />
+                    </span>
                 </label>
                 <img class="thumb-preview" id="preview" alt="" />
                 <div class="row" style="margin-top: 14px">
@@ -311,7 +339,7 @@
                     li.querySelector('.meta').textContent =
                         (product.cat || '') +
                         (product.price != null ? ' · ' + product.price + ' ج.م' : '') +
-                        (product.offer ? ' · عرض ' + product.offer : '');
+                        (product.offer ? ' · بعد الخصم ' + product.offer : '');
                     li.querySelector('button').addEventListener('click', () => openEditor(index));
                     list.appendChild(li);
                 });
@@ -346,6 +374,7 @@
                 $('fSize').value = editing.size || '';
                 $('fNote').value = editing.note || '';
                 $('fImage').value = '';
+                $('fImageName').textContent = 'مفيش صورة مختارة';
                 $('preview').src = editing.img ? editing.img : '';
                 $('preview').style.display = editing.img ? 'block' : 'none';
                 $('deleteProduct').classList.toggle('hidden', index < 0);
@@ -397,6 +426,7 @@
                 if (!file) return;
                 $('preview').src = URL.createObjectURL(file);
                 $('preview').style.display = 'block';
+                $('fImageName').textContent = file.name;
                 newImage = file;
             });
 
