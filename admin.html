@@ -166,7 +166,7 @@
                 </p>
                 <ol class="steps" id="steps">
                     <li>افتح <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noreferrer">github.com/settings/personal-access-tokens/new</a></li>
-                    <li>الاسم: havix admin، ومدة الصلاحية: سنة</li>
+                    <li>الاسم: havix admin، ومدة الصلاحية: 30 يوم</li>
                     <li>Repository access: Only select repositories → havix</li>
                     <li>Permissions → Repository permissions → Contents: Read and write</li>
                     <li>Generate token وانسخه والصقه هنا</li>
@@ -259,6 +259,13 @@
                         ...(options.headers || {}),
                     },
                 });
+                if (response.status === 401) {
+                    localStorage.removeItem(TOKEN_KEY);
+                    token = '';
+                    const expired = new Error('انتهت صلاحية المفتاح. اعمل مفتاح جديد بنفس الخطوات وادخل تاني.');
+                    expired.expired = true;
+                    throw expired;
+                }
                 if (!response.ok) {
                     let detail = response.status + '';
                     try {
@@ -412,7 +419,7 @@
                     $('signOut').classList.remove('hidden');
                     say('أهلاً ' + (user.name || user.login));
                 } catch (error) {
-                    say('المفتاح مش شغال: ' + error.message, true);
+                    say(error.expired ? error.message : 'المفتاح مش شغال: ' + error.message, true);
                     token = '';
                 } finally {
                     $('signInBtn').disabled = false;
