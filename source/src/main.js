@@ -3,8 +3,8 @@ import * as u from "react/jsx-runtime";
 import { createRoot as _c } from "react-dom/client";
 import "./styles.css";
 import Hero from "./Hero.jsx";
-import { initAnalytics } from "./analytics.js";
-import { haystack, matchesQuery } from "./search.js";
+import { initAnalytics } from "./app/analytics.js";
+import { haystack, matchesQuery } from "./catalog/search.js";
 import {
   productPrices,
   lineTotal,

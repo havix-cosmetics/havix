@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { haystack, matchesQuery, normalizeArabic } from "../src/search.js";
+import { haystack, matchesQuery, normalizeArabic } from "../src/catalog/search.js";
 const products = JSON.parse(fs.readFileSync("public/products.json", "utf8")).products;
 const find = (q) => products.filter((p) => matchesQuery(haystack(p), q)).map((p) => p.id);
 test("normalisation", () => {

@@ -310,7 +310,7 @@ import fs from "node:fs";
 
 const ROOT = new URL("../", import.meta.url);
 const read = (rel) => fs.readFileSync(new URL(rel, ROOT), "utf8");
-const SURFACES = ["src/main.js", "src/Hero.jsx", "src/Rail.jsx", "src/Band.jsx", "src/search.js", "public/admin.js"];
+const SURFACES = ["src/main.js", "src/Hero.jsx", "src/Rail.jsx", "src/Band.jsx", "src/catalog/search.js", "public/admin.js"];
 const ARITHMETIC = [
   [/\.price\s*[-*/]\s*[0-9(]/, "arithmetic on .price"],
   [/[0-9)]\s*[-*/]\s*[A-Za-z_$][\w.$]*\.price\b/, "arithmetic on .price"],
