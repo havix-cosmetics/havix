@@ -50,6 +50,7 @@ import {
 import Rail from "./Rail.jsx";
 import Band from "./Band.jsx";
 import { WhatsAppIcon } from "./components/WhatsAppIcon.jsx";
+import { ProductCard } from "./components/ProductCard.jsx";
 import { QtyStepper } from "./components/QtyStepper.jsx";
 import { useHideOnScrollDown } from "./app/useHideOnScrollDown.js";
 // the product page stops the stepper at 1; a cart line may reach 0 to drop the line
@@ -274,116 +275,6 @@ const oi = [
   { key: "1000-2000", label: "1000 – 2000", test: (e) => e > 1e3 && e <= 2e3 },
   { key: "o2000", label: "أكتر من 2000", test: (e) => e > 2e3 },
 ];
-function fo({ product: e, onOpen: t, onAdd: n, go: r }) {
-  return u.jsxs("article", {
-    className: "hv-card",
-    children: [
-      u.jsxs("button", {
-        type: "button",
-        className: "hv-card-media",
-        style: { "--shot": `url("${e.thumb}")` },
-        onClick: (l) => t(e, l.currentTarget),
-        "aria-label": "اعرض صورة " + e.name + " بالحجم الكامل",
-        children: [
-          u.jsx("img", {
-            src: e.thumb,
-            alt: "عبوة " + e.name + (e.size ? "، " + e.size : ""),
-            loading: "lazy",
-            onLoad: shotLoaded,
-            decoding: "async",
-            width: 360,
-            height: 480,
-          }),
-          u.jsx("span", { className: "hv-card-fade", "aria-hidden": "true" }),
-          hasOffer(e)
-            ? u.jsx("span", {
-                className: "hv-off-badge",
-                children: offerLabel(e),
-              })
-            : null,
-          stockOf(e) !== "in"
-            ? u.jsx("span", {
-                className: "hv-stock-badge hv-stock-" + stockOf(e),
-                children: stockOf(e) === "out" ? "خلص" : "آخر قطعة",
-              })
-            : null,
-        ],
-      }),
-      u.jsxs("div", {
-        className: "hv-card-body",
-        children: [
-          u.jsx("h3", {
-            className: "hv-card-name",
-            children: u.jsx("a", {
-              href: routeHref({ name: "product", id: e.id }),
-              onClick: (l) => {
-                (l.preventDefault(), r({ name: "product", id: e.id }));
-              },
-              children: e.name,
-            }),
-          }),
-          u.jsxs("p", {
-            className: "hv-card-cat",
-            children: [e.cat, e.size ? " · " + e.size : ""],
-          }),
-          u.jsxs("div", {
-            className: "hv-card-foot",
-            children: [
-              e.price !== null
-                ? hasOffer(e)
-                  ? u.jsxs("span", {
-                      className: "hv-price hv-price-off",
-                      children: [
-                        u.jsxs("b", {
-                          className: "hv-price-now",
-                          children: [Vn(e.offer), u.jsx("i", { children: "ج.م" })],
-                        }),
-                        u.jsxs("s", {
-                          className: "hv-price-old",
-                          children: [Vn(e.price), u.jsx("i", { children: "ج.م" })],
-                        }),
-                      ],
-                    })
-                  : u.jsxs("span", {
-                      className: "hv-price",
-                      children: [Vn(e.price), u.jsx("i", { children: "ج.م" })],
-                    })
-                : u.jsx("span", {
-                    className: "hv-price hv-price-na",
-                    children: "اسأل على السعر",
-                  }),
-              u.jsxs("a", {
-                className: "hv-order hv-order-sm",
-                href: productOrderText(e),
-                target: "_blank",
-                rel: "noreferrer",
-                "aria-label": "اطلب " + e.name + " على واتساب",
-                children: [u.jsx(WhatsAppIcon, {}), u.jsx("span", { children: "اطلب" })],
-              }),
-            ],
-          }),
-          u.jsxs("button", {
-            type: "button",
-            className: "hv-add",
-            disabled: stockOf(e) === "out",
-            onClick: () => n(e),
-            "aria-label":
-              stockOf(e) === "out"
-                ? e.name + " خلص من المخزن"
-                : "ضيف " + e.name + " للسلة",
-            children:
-              stockOf(e) === "out"
-                ? "خلص من المخزن"
-                : [
-                    u.jsx("span", { "aria-hidden": "true", children: "+" }),
-                    " ضيف للسلة",
-                  ],
-          }),
-        ],
-      }),
-    ],
-  });
-}
 function xp() {
   const e = _.useRef(null);
   return (
@@ -903,7 +794,7 @@ function Sp({ cart: e, go: t }) {
                     {
                       className: "hv-featured-cell",
                       style: { "--i": ze },
-                      children: u.jsx(fo, {
+                      children: u.jsx(ProductCard, {
                         product: P,
                         onOpen: T,
                         onAdd: g,
@@ -926,7 +817,7 @@ function Sp({ cart: e, go: t }) {
         : u.jsx("div", {
             className: "hv-grid",
             children: z.map((P) =>
-              u.jsx(fo, { product: P, onOpen: T, onAdd: g, go: t }, P.id),
+              u.jsx(ProductCard, { product: P, onOpen: T, onAdd: g, go: t }, P.id),
             ),
           }),
       F > 0
