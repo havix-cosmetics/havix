@@ -2957,3 +2957,44 @@ select option:disabled {
     font-size: 12.5px;
   }
 }
+
+/* ---- phones: use the screen width. one gutter variable, small and even ---- */
+:root {
+  --hv-gutter: clamp(18px, 5.2vw, 44px);
+}
+.hv {
+  padding: 0 var(--hv-gutter);
+}
+.hv-band {
+  margin-inline: calc(-1 * var(--hv-gutter));
+}
+.hv-band-head {
+  padding-inline: var(--hv-gutter);
+}
+.hv-skel {
+  padding: 22px var(--hv-gutter) 0;
+}
+@media (max-width: 760px) {
+  :root {
+    --hv-gutter: 12px;
+  }
+  .hv .hv-featured {
+    padding: 12px;
+  }
+  .hv .hv-grid {
+    gap: 10px;
+  }
+  .hv .hv-featured-grid {
+    gap: 10px;
+  }
+}
+
+/* the card price row can wrap to two lines (amount + struck price); give it the room */
+.hv .hv-card-foot {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+.hv .hv-card-foot .hv-price {
+  flex: 1 1 auto;
+  min-width: 0;
+}
