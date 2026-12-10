@@ -1,4 +1,4 @@
-import emblem from "./photos/havix-emblem.png";
+import emblem from "./photos/havix-emblem.webp";
 
 // Home hero (poster layout). One offer line, one CTA, brand mark on top.
 const fmt = (n) => n.toLocaleString("ar-EG");

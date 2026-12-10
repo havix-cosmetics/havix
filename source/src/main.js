@@ -20,8 +20,8 @@ import Band from "./Band.jsx";
 const haystackCache = new WeakMap();
 const haystackOf = (p) => haystackCache.get(p) ?? (haystackCache.set(p, haystack(p)), haystackCache.get(p));
 initAnalytics();
-import hl from "./photos/havix-emblem.png";
-import caviarPhoto from "./photos/caviar-botox.jpg";
+import hl from "./photos/havix-emblem.webp";
+import caviarPhoto from "./photos/caviar-botox.webp";
 
 function lp(e) {
   return u.jsx("div", { ...e });
