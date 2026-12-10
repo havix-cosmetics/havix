@@ -764,7 +764,8 @@ function Sp({ cart: e, go: t }) {
         ze = oi.find((Q) => Q.key === c) ?? oi[0],
         xe = n.filter(
           (Q) =>
-            (i === "all" || Q.cat === i) &&
+            // a search covers the whole catalogue; the category chip only filters when the box is empty
+            (P !== "" || i === "all" || Q.cat === i) &&
             (P === "" ||
               matchesQuery(haystackOf(Q), P)) &&
             ze.test(effectivePrice(Q) ?? 0),
@@ -916,8 +917,11 @@ function Sp({ cart: e, go: t }) {
           u.jsxs("button", {
             type: "button",
             className: "hv-chip",
-            "aria-pressed": i === "all",
-            onClick: () => s("all"),
+            "aria-pressed": o.trim() !== "" || i === "all",
+            onClick: () => {
+              s("all");
+              if (o.trim() !== "") a("");
+            },
             children: ["الكل", u.jsx("i", { children: ce(String(n.length)) })],
           }),
           r.map((P) =>
@@ -926,8 +930,11 @@ function Sp({ cart: e, go: t }) {
               {
                 type: "button",
                 className: "hv-chip",
-                "aria-pressed": i === P,
-                onClick: () => s(P),
+                "aria-pressed": o.trim() === "" && i === P,
+                onClick: () => {
+                  if (o.trim() !== "") a("");
+                  s(P);
+                },
                 children: [
                   P,
                   u.jsx("i", { children: ce(String(l.get(P) ?? 0)) }),
