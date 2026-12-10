@@ -2044,9 +2044,8 @@ function Rp({ go: e }) {
   // normalizeCampaign only yields a campaign while one is switched on in admin
   const showDeals = !!(campaign && deals.length >= 2);
   const row = showDeals ? deals : r;
-  const headLabel = showDeals
-    ? String(campaign.title || "").trim() || "العروض"
-    : "مختارات من HAVIX";
+  // fixed heading on purpose: the campaign title already shows in the banner under the header
+  const headLabel = showDeals ? "خصومات HAVIX" : "مختارات من HAVIX";
   return row.length < (showDeals ? 2 : 4)
     ? null
     : u.jsxs("section", {
