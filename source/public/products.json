@@ -31,9 +31,7 @@
       "img": "products/full/mix-coffee.jpg",
       "thumb": "products/thumbs/p1.webp",
       "latin": "Mix Coffee",
-      "note": "بروتين بالقهوة لإعادة بناء الشعر التالف",
-      "offer": 1045,
-      "offerBy": "campaign"
+      "note": "بروتين بالقهوة لإعادة بناء الشعر التالف"
     },
     {
       "id": 2,
@@ -44,9 +42,7 @@
       "img": "products/full/caviar-botox.jpg",
       "thumb": "products/thumbs/p2.webp",
       "latin": "Caviar Botox",
-      "note": "بوتوكس شعر بالكافيار والكولاجين والسيراميد",
-      "offer": 1520,
-      "offerBy": "campaign"
+      "note": "بوتوكس شعر بالكافيار والكولاجين والسيراميد"
     },
     {
       "id": 3,
@@ -57,9 +53,7 @@
       "img": "products/full/gold-filler.jpg",
       "thumb": "products/thumbs/p3.webp",
       "latin": "Gold Filler",
-      "note": "فيلر سيراميد وكولاجين بدون فورمالين",
-      "offer": 1330,
-      "offerBy": "campaign"
+      "note": "فيلر سيراميد وكولاجين بدون فورمالين"
     },
     {
       "id": 4,
@@ -70,9 +64,7 @@
       "img": "products/full/diamond.jpg",
       "thumb": "products/thumbs/p4.webp",
       "latin": "Diamond",
-      "note": "إعادة بناء بالبيوتين والكولاجين ومستخلص الكافيار",
-      "offer": 1615,
-      "offerBy": "campaign"
+      "note": "إعادة بناء بالبيوتين والكولاجين ومستخلص الكافيار"
     },
     {
       "id": 5,
@@ -83,9 +75,7 @@
       "img": "products/full/nano-collagen.jpg",
       "thumb": "products/thumbs/p5.webp",
       "latin": "Nano Collagen",
-      "note": "كولاجين نانو لترميم الشعر الجاف والمتقصف",
-      "offer": 2185,
-      "offerBy": "campaign"
+      "note": "كولاجين نانو لترميم الشعر الجاف والمتقصف"
     },
     {
       "id": 6,
@@ -96,9 +86,7 @@
       "img": "products/full/caviar-plus.jpg",
       "thumb": "products/thumbs/p6.webp",
       "latin": "Caviar Plus",
-      "note": "كافيار وكولاجين وأفوكادو وفيتامينات A و D و C",
-      "offer": 1900,
-      "offerBy": "campaign"
+      "note": "كافيار وكولاجين وأفوكادو وفيتامينات A و D و C"
     },
     {
       "id": 7,
@@ -109,9 +97,7 @@
       "img": "products/full/nanoline.jpg",
       "thumb": "products/thumbs/p7.webp",
       "latin": "Nanoline",
-      "note": "نانو كيراتين وزيت خروع لتقليل الحجم والتنعيم",
-      "offer": 2280,
-      "offerBy": "campaign"
+      "note": "نانو كيراتين وزيت خروع لتقليل الحجم والتنعيم"
     },
     {
       "id": 8,
@@ -122,9 +108,7 @@
       "img": "products/full/pro-filler.jpg",
       "thumb": "products/thumbs/p8.webp",
       "latin": "Pro Filler",
-      "note": "فيلر كافيار وكولاجين وسيراميد للتنعيم",
-      "offer": 1188,
-      "offerBy": "campaign"
+      "note": "فيلر كافيار وكولاجين وسيراميد للتنعيم"
     },
     {
       "id": 9,
@@ -135,9 +119,7 @@
       "img": "products/full/bio-filler.jpg",
       "thumb": "products/thumbs/p9.webp",
       "latin": "Bio Filler",
-      "note": "فيلر حيوي لتمليس الشعر في خطوة واحدة",
-      "offer": 2470,
-      "offerBy": "campaign"
+      "note": "فيلر حيوي لتمليس الشعر في خطوة واحدة"
     },
     {
       "id": 10,
@@ -148,9 +130,7 @@
       "img": "products/full/miracle-nature-gold.jpg",
       "thumb": "products/thumbs/p10.webp",
       "latin": "Miracle Nature Gold",
-      "note": "بروتين بزيت جوز الهند والخروع بدون فورمالين",
-      "offer": 1235,
-      "offerBy": "campaign"
+      "note": "بروتين بزيت جوز الهند والخروع بدون فورمالين"
     },
     {
       "id": 11,
@@ -161,9 +141,7 @@
       "img": "products/full/argano-collagen.jpg",
       "thumb": "products/thumbs/p11.webp",
       "latin": "Argano Collagen",
-      "note": "أرجان وفيتامين E لوقف التساقط، بدون سلفات",
-      "offer": 1805,
-      "offerBy": "campaign"
+      "note": "أرجان وفيتامين E لوقف التساقط، بدون سلفات"
     },
     {
       "id": 12,
@@ -174,9 +152,7 @@
       "img": "products/full/bianko.jpg",
       "thumb": "products/thumbs/p12.webp",
       "latin": "Bianko",
-      "note": "سيراميد فيلر وبوتوكس ٣ في ١",
-      "offer": 1235,
-      "offerBy": "campaign"
+      "note": "سيراميد فيلر وبوتوكس ٣ في ١"
     },
     {
       "id": 13,
@@ -1051,14 +1027,5 @@
       "img": "products/cat/p109.webp",
       "thumb": "products/thumbs/p109.webp"
     }
-  ],
-  "campaign": {
-    "active": true,
-    "title": "خصم ٥٪ على البروتينات",
-    "text": "العرض على قسم البروتينات كله",
-    "scope": "category",
-    "type": "percent",
-    "value": 5,
-    "category": "البروتينات"
-  }
+  ]
 }
