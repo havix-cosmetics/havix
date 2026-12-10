@@ -3304,3 +3304,93 @@ select option:disabled {
   font-size: 0.76rem;
   font-weight: 800;
 }
+
+/* ── tap targets: every control gets at least 44x44 of hit area on a phone.
+   The padding grows, the type and colours stay exactly as they were. ── */
+.hv .hv-chip {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.hv .hv-select {
+  min-height: 44px;
+  padding-block: 0;
+}
+.hv .hv-search {
+  height: 46px;
+}
+.hv .hv-search input {
+  min-height: 44px;
+}
+.hv .hv-rail-btn {
+  width: 44px;
+  height: 44px;
+}
+.hv .hv-cart-remove {
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.hv .hv-foot-link,
+.hv .hv-foot-phone {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.hv .hv-head-link,
+.hv .hv-cart-btn,
+.hv .hv-back,
+.hv .hv-add {
+  min-height: 44px;
+}
+.hv .hv-order-sm {
+  height: auto;
+  min-height: 44px;
+}
+.hv .hv-card-name a {
+  display: inline-block;
+  padding-block: 14px;
+  margin-block: -14px;
+}
+@media (max-width: 760px) {
+  .hv .hv-cart-remove,
+  .hv .hv-order-sm {
+    min-width: 44px;
+  }
+}
+.hv .hv-select select {
+  min-height: 44px;
+}
+.hv .hv-phone,
+.hv .hvA2-link,
+.hv .hv-foot-wa {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.hv .hv-foot-link {
+  min-width: 44px;
+  justify-content: center;
+}
+.hv .hv-band-arrow {
+  width: 44px;
+  height: 44px;
+}
+.hv .hv-qty button {
+  min-width: 44px;
+  min-height: 44px;
+}
+.hv .hv-cart-line-main a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+}
+.hv .hv-card-name a {
+  display: block;
+}
+.hv .hv-more-btn {
+  min-height: 44px;
+}
