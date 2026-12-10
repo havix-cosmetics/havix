@@ -3109,3 +3109,148 @@ select option:disabled {
   text-decoration: line-through;
   white-space: nowrap;
 }
+
+/* ---- checkout: same cards, palette and type as the rest of the site ---- */
+.hv .hv-checkout-head {
+  max-width: 46em;
+}
+.hv .hv-checkout-grid {
+  display: grid;
+  gap: 16px;
+  align-items: start;
+}
+@media (min-width: 900px) {
+  .hv .hv-checkout-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 360px);
+    gap: 20px;
+  }
+  .hv .hv-checkout-sum {
+    position: sticky;
+    top: 84px;
+  }
+}
+.hv .hv-checkout-form,
+.hv .hv-checkout-sum {
+  padding: 18px;
+  border: 1px solid var(--hv-line);
+  border-radius: 18px;
+  background: #ffffff05;
+}
+.hv .hv-checkout-card-title {
+  margin: 0 0 14px;
+  font-family: var(--hv-display);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--hv-text);
+}
+.hv .hv-checkout-form .hv-form {
+  margin-bottom: 0;
+}
+@media (min-width: 640px) {
+  .hv .hv-checkout-form .hv-form {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .hv .hv-checkout-form .hv-field-wide {
+    grid-column: 1 / -1;
+  }
+}
+/* Chrome paints autofilled fields white; keep them in the site's palette */
+.hv .hv-field input:-webkit-autofill,
+.hv .hv-field input:-webkit-autofill:hover,
+.hv .hv-field input:-webkit-autofill:focus,
+.hv .hv-field textarea:-webkit-autofill,
+.hv .hv-field select:-webkit-autofill {
+  -webkit-text-fill-color: var(--hv-text);
+  -webkit-box-shadow: 0 0 0 1000px #171114 inset;
+  box-shadow: 0 0 0 1000px #171114 inset;
+  caret-color: var(--hv-text);
+  transition: background-color 9999s ease-in-out 0s;
+}
+.hv .hv-checkout-lines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.hv .hv-checkout-line {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+}
+.hv .hv-checkout-line img {
+  width: 46px;
+  height: 46px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1px solid var(--hv-line);
+}
+.hv .hv-checkout-line-main {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.hv .hv-checkout-line-main b {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--hv-text);
+  overflow-wrap: anywhere;
+}
+.hv .hv-checkout-line-main span {
+  font-size: 0.74rem;
+  color: #f3ece799;
+}
+.hv .hv-checkout-line em {
+  font-style: normal;
+  font-size: 0.84rem;
+  color: var(--hv-rose-soft);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.hv .hv-checkout-totals {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--hv-line);
+  display: grid;
+  gap: 8px;
+}
+.hv .hv-checkout-totals p {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  font-size: 0.82rem;
+  color: #f3ece799;
+}
+.hv .hv-checkout-totals b {
+  color: #f3ece7;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.hv .hv-checkout-total {
+  padding-top: 10px;
+  border-top: 1px solid var(--hv-line);
+  font-size: 0.95rem !important;
+  color: var(--hv-text) !important;
+}
+.hv .hv-checkout-total b {
+  font-family: var(--hv-display);
+  font-size: 1.18rem;
+  color: var(--hv-rose-soft);
+}
+.hv .hv-checkout-send {
+  margin-top: 16px;
+  width: 100%;
+  min-height: 50px;
+}
+.hv .hv-checkout-note {
+  margin: 10px 0 0;
+  font-size: 0.74rem;
+  line-height: 1.7;
+  color: #f3ece799;
+}
+.hv .hv-checkout-hint {
+  margin: 10px 0 0;
+}

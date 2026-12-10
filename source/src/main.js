@@ -1799,146 +1799,226 @@ function _p({ cart: e, go: t, back: n }) {
               u.jsx("span", { children: "رجوع للسلة" }),
             ],
           }),
-          u.jsx("h1", {
-            className: "hv-cart-title",
-            children: "بيانات التوصيل",
-          }),
-          u.jsx("p", {
-            className: "hv-checkout-lede",
-            children:
-              "الطلب بيتبعت على واتساب برسالة فيها المنتجات والكميات والإجمالي وبياناتك. مفيش دفع أونلاين.",
-          }),
-          u.jsxs("form", {
-            className: "hv-form",
-            onSubmit: (y) => y.preventDefault(),
-            noValidate: !0,
+          u.jsxs("header", {
+            className: "hv-checkout-head",
             children: [
-              u.jsxs("label", {
-                className: "hv-field",
-                children: [
-                  u.jsx("span", { children: "الاسم" }),
-                  u.jsx("input", {
-                    type: "text",
-                    name: "name",
-                    autoComplete: "name",
-                    ...m("name"),
-                    "aria-invalid": i && !!c.name,
-                  }),
-                  i && c.name ? u.jsx("i", { children: c.name }) : null,
-                ],
+              u.jsx("h1", {
+                className: "hv-cart-title",
+                children: "بيانات التوصيل",
               }),
-              u.jsxs("label", {
-                className: "hv-field",
-                children: [
-                  u.jsx("span", { children: "الموبايل" }),
-                  u.jsx("input", {
-                    type: "tel",
-                    name: "phone",
-                    inputMode: "numeric",
-                    autoComplete: "tel",
-                    dir: "ltr",
-                    placeholder: "01xxxxxxxxx",
-                    ...m("phone"),
-                    "aria-invalid": i && !!c.phone,
-                  }),
-                  i && c.phone ? u.jsx("i", { children: c.phone }) : null,
-                ],
-              }),
-              u.jsxs("label", {
-                className: "hv-field",
-                children: [
-                  u.jsx("span", { children: "المحافظة" }),
-                  u.jsxs("select", {
-                    name: "governorate",
-                    ...m("governorate"),
-                    "aria-invalid": i && !!c.governorate,
-                    children: [
-                      u.jsx("option", {
-                        value: "",
-                        children: "اختار المحافظة",
-                      }),
-                      hp.map((y) =>
-                        u.jsx("option", { value: y, children: y }, y),
-                      ),
-                    ],
-                  }),
-                  i && c.governorate
-                    ? u.jsx("i", { children: c.governorate })
-                    : null,
-                ],
-              }),
-              u.jsxs("label", {
-                className: "hv-field hv-field-wide",
-                children: [
-                  u.jsx("span", { children: "العنوان" }),
-                  u.jsx("textarea", {
-                    name: "address",
-                    rows: 3,
-                    autoComplete: "street-address",
-                    placeholder: "الشارع، رقم العمارة، الدور، علامة مميزة",
-                    ...m("address"),
-                    "aria-invalid": i && !!c.address,
-                  }),
-                  i && c.address ? u.jsx("i", { children: c.address }) : null,
-                ],
-              }),
-              u.jsxs("label", {
-                className: "hv-field hv-field-wide",
-                children: [
-                  u.jsx("span", { children: "ملاحظات (اختياري)" }),
-                  u.jsx("textarea", {
-                    name: "notes",
-                    rows: 2,
-                    placeholder: "أي حاجة تحب تقولها عن الطلب",
-                    ...m("notes"),
-                  }),
-                ],
+              u.jsx("p", {
+                className: "hv-checkout-lede",
+                children:
+                  "اكتب بياناتك، ونبعت الطلب على واتساب برسالة فيها المنتجات والكميات والإجمالي. مفيش دفع أونلاين.",
               }),
             ],
           }),
           u.jsxs("div", {
-            className: "hv-cart-sum",
+            className: "hv-checkout-grid",
             children: [
-              u.jsxs("p", {
+              u.jsxs("div", {
+                className: "hv-checkout-form",
                 children: [
-                  u.jsx("span", { children: "عدد القطع" }),
-                  u.jsx("b", { children: ce(String(e.count)) }),
+                  u.jsx("h2", {
+                    className: "hv-checkout-card-title",
+                    children: "بياناتك",
+                  }),
+                  u.jsxs("form", {
+                    className: "hv-form",
+                    onSubmit: (y) => y.preventDefault(),
+                    noValidate: !0,
+                    children: [
+                      u.jsxs("label", {
+                        className: "hv-field",
+                        children: [
+                          u.jsx("span", { children: "الاسم" }),
+                          u.jsx("input", {
+                            type: "text",
+                            name: "name",
+                            autoComplete: "name",
+                            ...m("name"),
+                            "aria-invalid": i && !!c.name,
+                          }),
+                          i && c.name ? u.jsx("i", { children: c.name }) : null,
+                        ],
+                      }),
+                      u.jsxs("label", {
+                        className: "hv-field",
+                        children: [
+                          u.jsx("span", { children: "الموبايل" }),
+                          u.jsx("input", {
+                            type: "tel",
+                            name: "phone",
+                            inputMode: "numeric",
+                            autoComplete: "tel",
+                            dir: "ltr",
+                            placeholder: "01xxxxxxxxx",
+                            ...m("phone"),
+                            "aria-invalid": i && !!c.phone,
+                          }),
+                          i && c.phone ? u.jsx("i", { children: c.phone }) : null,
+                        ],
+                      }),
+                      u.jsxs("label", {
+                        className: "hv-field",
+                        children: [
+                          u.jsx("span", { children: "المحافظة" }),
+                          u.jsxs("select", {
+                            name: "governorate",
+                            ...m("governorate"),
+                            "aria-invalid": i && !!c.governorate,
+                            children: [
+                              u.jsx("option", {
+                                value: "",
+                                children: "اختار المحافظة",
+                              }),
+                              hp.map((y) =>
+                                u.jsx("option", { value: y, children: y }, y),
+                              ),
+                            ],
+                          }),
+                          i && c.governorate
+                            ? u.jsx("i", { children: c.governorate })
+                            : null,
+                        ],
+                      }),
+                      u.jsxs("label", {
+                        className: "hv-field hv-field-wide",
+                        children: [
+                          u.jsx("span", { children: "العنوان" }),
+                          u.jsx("textarea", {
+                            name: "address",
+                            rows: 3,
+                            autoComplete: "street-address",
+                            placeholder: "الشارع، رقم العمارة، الدور، علامة مميزة",
+                            ...m("address"),
+                            "aria-invalid": i && !!c.address,
+                          }),
+                          i && c.address ? u.jsx("i", { children: c.address }) : null,
+                        ],
+                      }),
+                      u.jsxs("label", {
+                        className: "hv-field hv-field-wide",
+                        children: [
+                          u.jsx("span", { children: "ملاحظات (اختياري)" }),
+                          u.jsx("textarea", {
+                            name: "notes",
+                            rows: 2,
+                            placeholder: "أي حاجة تحب تقولها عن الطلب",
+                            ...m("notes"),
+                          }),
+                        ],
+                      }),
+                    ],
+                  }),
                 ],
               }),
-              u.jsxs("p", {
-                className: "hv-cart-sum-total",
+              u.jsxs("aside", {
+                className: "hv-checkout-sum",
                 children: [
-                  u.jsx("span", { children: "إجمالي المنتجات" }),
-                  u.jsx("b", { children: Te(e.subtotal) }),
+                  u.jsx("h2", {
+                    className: "hv-checkout-card-title",
+                    children: "طلبك",
+                  }),
+                  u.jsx("ul", {
+                    className: "hv-checkout-lines",
+                    children: e.lines.map((y) =>
+                      u.jsxs(
+                        "li",
+                        {
+                          className: "hv-checkout-line",
+                          children: [
+                            u.jsx("img", {
+                              src: y.product.thumb,
+                              alt: "",
+                              width: 46,
+                              height: 46,
+                              loading: "lazy",
+                              decoding: "async",
+                            }),
+                            u.jsxs("div", {
+                              className: "hv-checkout-line-main",
+                              children: [
+                                u.jsx("b", { children: y.product.name }),
+                                u.jsxs("span", {
+                                  children: [
+                                    y.product.size ? y.product.size + " · " : "",
+                                    ce(String(y.qty)) + " × ",
+                                    Te(effectivePrice(y.product)),
+                                  ],
+                                }),
+                              ],
+                            }),
+                            u.jsx("em", { children: Te(y.total) }),
+                          ],
+                        },
+                        y.id,
+                      ),
+                    ),
+                  }),
+                  u.jsxs("div", {
+                    className: "hv-checkout-totals",
+                    children: [
+                      e.saved > 0
+                        ? u.jsxs("p", {
+                            children: [
+                              u.jsx("span", { children: "الإجمالي قبل الخصم" }),
+                              u.jsx("b", { children: Te(e.before) }),
+                            ],
+                          })
+                        : null,
+                      e.saved > 0
+                        ? u.jsxs("p", {
+                            children: [
+                              u.jsx("span", { children: "خصم العروض" }),
+                              u.jsx("b", { children: "− " + Te(e.saved) }),
+                            ],
+                          })
+                        : null,
+                      u.jsxs("p", {
+                        className: "hv-checkout-total",
+                        children: [
+                          u.jsx("span", { children: "إجمالي المنتجات" }),
+                          u.jsx("b", { children: Te(e.subtotal) }),
+                        ],
+                      }),
+                    ],
+                  }),
+                  u.jsxs("a", {
+                    className: "hv-btn hv-btn-solid hv-checkout-send",
+                    href: v ? yp(h) : "#/checkout",
+                    target: "_blank",
+                    rel: "noreferrer",
+                    onClick: (y) => {
+                      if ((s(!0), !v)) {
+                        y.preventDefault();
+                        return;
+                      }
+                      // the order is going to WhatsApp now: keep a copy for undo, then empty the cart
+                      setSentOrder({
+                        href: yp(h),
+                        lines: e.lines.map((line) => ({ id: line.id, qty: line.qty })),
+                      });
+                      e.clear();
+                    },
+                    children: [
+                      u.jsx(Rl, {}),
+                      u.jsx("span", { children: "أرسل الطلب على واتساب" }),
+                    ],
+                  }),
+                  i && !v
+                    ? u.jsx("p", {
+                        className: "hv-checkout-hint",
+                        children: "لسه فيه بيانات ناقصة فوق.",
+                      })
+                    : null,
+                  u.jsx("p", {
+                    className: "hv-checkout-note",
+                    children:
+                      "التوصيل بيتحدد حسب المحافظة، ونأكده معاكم على واتساب.",
+                  }),
                 ],
               }),
-              u.jsx("p", {
-                className: "hv-cart-sum-note",
-                children:
-                  "التوصيل بيتحدد حسب المحافظة، ونأكده معاكم على واتساب.",
-              }),
-            ],
-          }),
-          u.jsxs("a", {
-            className: "hv-btn hv-btn-solid hv-checkout-send",
-            href: v ? yp(h) : "#/checkout",
-            target: "_blank",
-            rel: "noreferrer",
-            onClick: (y) => {
-              if ((s(!0), !v)) {
-                y.preventDefault();
-                return;
-              }
-              // the order is going to WhatsApp now: keep a copy for undo, then empty the cart
-              setSentOrder({
-                href: yp(h),
-                lines: e.lines.map((line) => ({ id: line.id, qty: line.qty })),
-              });
-              e.clear();
-            },
-            children: [
-              u.jsx(Rl, {}),
-              u.jsx("span", { children: "أرسل الطلب على واتساب" }),
             ],
           }),
           i && !v
