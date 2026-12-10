@@ -162,13 +162,52 @@ function offerLabel(product) {
   }
   return "خصم " + ce(String(discountPercent(product))) + "٪";
 }
-function Js(e) {
-  const t = e.size ? " — " + e.size : "",
-    priceNote = hasOffer(e)
-      ? " — السعر " + Te(e.offer) + " بدل " + Te(e.price)
-      : "",
-    n = "أهلاً HAVIX، عايز أطلب " + e.name + t + priceNote;
-  return "https://wa.me/" + waNumber() + "?text=" + encodeURIComponent(n);
+// ---- WhatsApp order messages -------------------------------------------------
+// Every WhatsApp link on the site is built here, so the wording can never drift
+// between buttons. None of them ever carry a name, phone or address: those travel
+// only from the checkout send, where the customer typed them on purpose.
+// One line: name (size) — qty × price (بدل old) = total
+function orderRow(p, qty) {
+  const size = p.size ? " (" + p.size + ")" : "",
+    price = effectivePrice(p);
+  if (typeof price !== "number")
+    return "• " + p.name + size + " — السعر بالاستفسار";
+  const note = hasOffer(p) ? " (بدل " + Te(p.price) + ")" : "";
+  return (
+    "• " +
+    p.name +
+    size +
+    " — " +
+    ce(String(qty)) +
+    " × " +
+    Te(price) +
+    note +
+    " = " +
+    Te(price * qty)
+  );
+}
+const GREETING_TEXT = "أهلاً HAVIX، عايز أعرف تفاصيل المنتجات والتوصيل";
+function orderText(rows, subtotal) {
+  if (!rows || rows.length === 0) return GREETING_TEXT;
+  return (
+    "أهلاً HAVIX، عايز أطلب:\n" +
+    rows.join("\n") +
+    "\n\nإجمالي المنتجات: " +
+    Te(subtotal)
+  );
+}
+function waText(text) {
+  return "https://wa.me/" + waNumber() + "?text=" + encodeURIComponent(text);
+}
+// A product button orders that one product, in the same shape.
+function Js(p) {
+  const price = effectivePrice(p),
+    size = p.size ? " (" + p.size + ")" : "";
+  return waText(
+    typeof price === "number"
+      ? orderText([orderRow(p, 1)], price)
+      : "أهلاً HAVIX، عايز أستفسر عن سعر " + p.name + size
+  );
 }
 const Lc = "havix-cart-v1",
   Br = 20;
@@ -360,32 +399,13 @@ function yp(e) {
 // phone, no address, nothing typed in the checkout form. The checkout send is the one place
 // the customer's own details travel, because there they typed them on purpose.
 function cartOrderText(lines, subtotal) {
-  if (!lines || lines.length === 0)
-    return "أهلاً HAVIX، عايز أعرف تفاصيل المنتجات والتوصيل";
-  const rows = lines.map((line) => {
-    const p = line.product,
-      size = p.size ? " (" + p.size + ")" : "",
-      price = effectivePrice(p),
-      note = hasOffer(p) ? " (بدل " + Te(p.price) + ")" : "";
-    return (
-      "• " +
-      p.name +
-      size +
-      " — " +
-      ce(String(line.qty)) +
-      " × " +
-      Te(price) +
-      note +
-      " = " +
-      Te(line.total)
-    );
-  });
-  return (
-    "أهلاً HAVIX، عايز أطلب:\n" + rows.join("\n") + "\n\nإجمالي المنتجات: " + Te(subtotal)
+  return orderText(
+    (lines || []).map((line) => orderRow(line.product, line.qty)),
+    subtotal
   );
 }
 function cartWaHref(cart) {
-  return "https://wa.me/" + waNumber() + "?text=" + encodeURIComponent(cartOrderText(cart.lines, cart.subtotal));
+  return waText(cartOrderText(cart.lines, cart.subtotal));
 }
 function ui() {
   const e = window.location.hash.replace(/^#\/?/, ""),
@@ -2066,12 +2086,6 @@ const Pp = caviarPhoto;
 function displayPhone() {
   return "0" + waNumber().replace(/^20/, "");
 }
-function $t() {
-  return (
-    "https://wa.me/" + waNumber() + "?text=" +
-    encodeURIComponent("أهلاً HAVIX، عايز أعرف تفاصيل المنتجات والتوصيل")
-  );
-}
 function Ln() {
   return u.jsx("svg", {
     className: "hv-wa",
@@ -2484,7 +2498,7 @@ function Mp() {
                         " ",
                         u.jsx("a", {
                           className: "hv-phone",
-                          href: $t(),
+                          href: cartWaHref(t),
                           target: "_blank",
                           rel: "noreferrer",
                           children: "كلمنا على واتساب",
@@ -2496,7 +2510,7 @@ function Mp() {
           : n.name === "home"
             ? u.jsxs(u.Fragment, {
                 children: [
-                  u.jsx(Hero, { waHref: $t(), products: Gs().products, sections: Gs().categories.length, activity: Gs().activity }),
+                  u.jsx(Hero, { waHref: cartWaHref(t), products: Gs().products, sections: Gs().categories.length, activity: Gs().activity }),
                   u.jsx(Rp, { go: r }),
                   u.jsx(Lr, {}),
                   u.jsxs("section", {
@@ -2647,7 +2661,7 @@ function Mp() {
                           " ",
                           u.jsx("a", {
                             className: "hv-phone",
-                            href: $t(),
+                            href: cartWaHref(t),
                             target: "_blank",
                             rel: "noreferrer",
                             children: u.jsx("bdi", {
@@ -2660,7 +2674,7 @@ function Mp() {
                       }),
                       u.jsxs("a", {
                         className: "hv-btn hv-btn-solid",
-                        href: $t(),
+                        href: cartWaHref(t),
                         target: "_blank",
                         rel: "noreferrer",
                         children: [
@@ -2702,7 +2716,7 @@ function Mp() {
                     }),
                     u.jsxs("a", {
                       className: "hv-foot-wa",
-                      href: $t(),
+                      href: cartWaHref(t),
                       target: "_blank",
                       rel: "noreferrer",
                       children: [
