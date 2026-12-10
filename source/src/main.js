@@ -21,6 +21,13 @@ import {
 } from "./lib/order-message.js";
 import { haystack, matchesQuery } from "./catalog/search.js";
 import {
+  productById,
+  categoryCounts,
+  normalizeCatalog,
+  loadCatalog,
+} from "./catalog/catalog.js";
+import { useCart } from "./app/cart.js";
+import {
   productPrices,
   lineTotal,
   cartTotals,
@@ -52,88 +59,6 @@ const Pc = op(),
   hvLandedAt = window.history.length;
 function ao(e) {
   return new URL(e, Pc).href;
-}
-// A running campaign shows a banner under the header. It never changes prices:
-// prices come from each product's own `offer`.
-function normalizeCampaign(c) {
-  if (!c || c.active !== true) return null;
-  const title = typeof c.title === "string" ? c.title.trim() : "";
-  const v = Number(c.value);
-  const scope = ["product", "products", "category", "all"].includes(c.scope) ? c.scope : "all";
-  const out = {
-    id: c.id != null ? String(c.id) : undefined,
-    active: true,
-    title,
-    type: c.type === "fixed" || c.type === "percent" ? c.type : "",
-    value: Number.isFinite(v) && v > 0 ? v : 0,
-    scope,
-  };
-  // the scope fields decide which products the campaign reaches, so they have to survive
-  if (scope === "category" && typeof c.category === "string") out.category = c.category;
-  if (scope === "products" && Array.isArray(c.ids)) out.ids = c.ids.map(Number).filter((n) => Number.isFinite(n));
-  if (scope === "product" && Number.isFinite(Number(c.productId))) out.productId = Number(c.productId);
-  // and a campaign with an end date must stop on the site when that date passes
-  if (c.schedule && c.schedule.on === true && c.schedule.to) {
-    out.schedule = { on: true, to: String(c.schedule.to) };
-    if (c.schedule.from) out.schedule.from = String(c.schedule.from);
-  }
-  return out;
-}
-// Hero activity line: typed by hand in admin, shown verbatim. Off or empty means nothing renders.
-function normalizeActivity(a) {
-  if (!a || a.on !== true || typeof a.text !== "string") return null;
-  const text = a.text.trim();
-  return text ? text : null;
-}
-function ml(e) {
-  return getSettings().products.find((t) => t.id === e);
-}
-function ap(e) {
-  const t = new Map();
-  return (e.forEach((n) => t.set(n.cat, (t.get(n.cat) ?? 0) + 1)), t);
-}
-function co(e) {
-  const t = e ?? {},
-    r = (Array.isArray(t.products) ? t.products : [])
-      .map((i) => i)
-      .filter((i) => i && typeof i.id == "number" && typeof i.name == "string")
-      .map((i) => ({
-        ...i,
-        price: typeof i.price == "number" ? i.price : null,
-        offer: typeof i.offer == "number" ? i.offer : null,
-        img: ao(i.img),
-        thumb: ao(i.thumb || i.img),
-      })),
-    l =
-      Array.isArray(t.categories) && t.categories.length > 0
-        ? t.categories
-        : Array.from(new Set(r.map((i) => i.cat))),
-    cmp = linesOf(t).filter((c) => normalizeCampaign(c)).map((c) => normalizeCampaign(c)),
-    pr = cmp.some((c) => campaignLive(c)) ? r : r.map((i) => (i.offerBy === "campaign" ? { ...i, offer: null } : i));
-  return {
-    products: pr,
-    categories: l,
-    whatsapp: typeof t.whatsapp == "string" ? t.whatsapp : "201555036015",
-    currency: typeof t.currency == "string" ? t.currency : "EGP",
-    campaigns: cmp,
-    featured: Array.isArray(t.featured)
-      ? t.featured.filter((id) => typeof id == "number")
-      : [],
-    featuredOn: t.featuredOn !== false,
-    activity: normalizeActivity(t.activity),
-  };
-}
-async function cp() {
-  try {
-    const e = new URL("products.json", Pc).href,
-      t = await fetch(e, { cache: "no-cache" });
-    if (!t.ok) throw new Error("products.json " + t.status);
-    setSettings(co(await t.json()));
-  } catch (error) {
-    // No stale copy of the catalog: wrong prices are worse than an error and a WhatsApp link.
-    throw error;
-  }
-  return getSettings();
 }
 function Rl() {
   return u.jsx("svg", {
@@ -179,98 +104,6 @@ function offerLabel(product) {
 }
 const Lc = "havix-cart-v1",
   Br = 20;
-function sanitizeCart(t) {
-  return Array.isArray(t)
-    ? t
-        .filter((n) => !!n && typeof n.id == "number" && typeof n.qty == "number")
-        .map((n) => ({
-          id: n.id,
-          qty: Math.min(Br, Math.max(1, Math.round(n.qty))),
-        }))
-    : [];
-}
-function fp() {
-  try {
-    const e = localStorage.getItem(Lc);
-    return e ? sanitizeCart(JSON.parse(e)) : [];
-  } catch {
-    return [];
-  }
-}
-function pp(catalogReady) {
-  const [e, t] = _.useState(fp);
-  _.useEffect(() => {
-    try {
-      localStorage.setItem(Lc, JSON.stringify(e));
-    } catch {}
-  }, [e]);
-  // Another tab cleared the cart (for example after sending an order): follow it, so this
-  // tab can never write its old lines back over the cleared one.
-  _.useEffect(() => {
-    const onStorage = (event) => {
-      if (event.key === Lc || event.key === null) t(fp());
-    };
-    window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
-  }, []);
-  const [added, setAdded] = _.useState(null);
-  const n = _.useCallback((c, v = 1) => {
-      setAdded({ id: c, nonce: Date.now() + Math.random() });
-      t((h) =>
-        h.find((y) => y.id === c)
-          ? h.map((y) =>
-              y.id === c ? { ...y, qty: Math.min(Br, y.qty + v) } : y,
-            )
-          : [...h, { id: c, qty: Math.min(Br, v) }],
-      );
-    }, []),
-    r = _.useCallback((c, v) => {
-      t((h) =>
-        v <= 0
-          ? h.filter((m) => m.id !== c)
-          : h.map((m) => (m.id === c ? { ...m, qty: Math.min(Br, v) } : m)),
-      );
-    }, []),
-    l = _.useCallback((c) => {
-      t((v) => v.filter((h) => h.id !== c));
-    }, []),
-    i = _.useCallback(() => t([]), []),
-    // undo for "the order went out": put the exact lines back
-    restore = _.useCallback((lines) => t(sanitizeCart(lines)), []),
-    s = _.useMemo(
-      () =>
-        e
-          .map((c) => {
-            const v = ml(c.id);
-            return v
-              ? { ...c, product: v, total: lineTotal(v, c.qty, getSettings().campaigns) }
-              : null;
-          })
-          .filter((c) => !!c),
-      // re-resolve lines once products.json has loaded (fixes empty cart after reload)
-      [e, catalogReady],
-    ),
-    o = s.reduce((c, v) => c + v.qty, 0),
-    totals = cartTotals(s, getSettings().campaigns),
-    a = totals.subtotal,
-    // what the same lines would cost at their original prices, so the cart can show the saving
-    b4 = totals.before;
-  return {
-    lines: s,
-    unknownPrice: priceUnknown(s),
-    count: o,
-    subtotal: a,
-    before: b4,
-    saved: Math.max(0, b4 - a),
-    add: n,
-    added,
-    dismissAdded: () => setAdded(null),
-    setQty: r,
-    remove: l,
-    clear: i,
-    restore,
-  };
-}
 const hp = [
     "القاهرة",
     "الجيزة",
@@ -321,10 +154,10 @@ function ui() {
   const e = window.location.hash.replace(/^#\/?/, ""),
     t = Number(window.__HV_PRODUCT__);
   // /p/N.html opens straight on its product, but only until the visitor navigates (any hash, even "#/")
-  if (window.location.hash === "" && t && ml(t)) return { name: "product", id: t };
+  if (window.location.hash === "" && t && productById(t)) return { name: "product", id: t };
   if (e.startsWith("p/")) {
     const n = Number(e.slice(2));
-    return ml(n) ? { name: "product", id: n } : { name: "home" };
+    return productById(n) ? { name: "product", id: n } : { name: "home" };
   }
   return e === "cart"
     ? { name: "cart" }
@@ -921,7 +754,7 @@ function kp({ items: e, index: t, anchorTop: n, onClose: r, onMove: l }) {
 const ai = 24;
 function Sp({ cart: e, go: t }) {
   const { products: n, categories: r } = getSettings(),
-    l = _.useMemo(() => ap(n), [n]),
+    l = _.useMemo(() => categoryCounts(n), [n]),
     [i, s] = _.useState("all"),
     [o, a] = _.useState(""),
     [c, v] = _.useState("all"),
@@ -2270,7 +2103,7 @@ function Rp({ go: e }) {
   // normalizeCampaign only yields a campaign while one is switched on in admin
   const showDeals = !!(campaigns && campaigns.some((c) => campaignLive(c)) && deals.length >= 2);
   // the picks he makes in admin, in his order; empty means the automatic spread
-  const picks = getSettings().featured.map((id) => ml(id)).filter((x) => !!x);
+  const picks = getSettings().featured.map((id) => productById(id)).filter((x) => !!x);
   // his picks first; if he picked fewer than a screenful, the automatic spread fills the rest
   // so the strip never loops the same product over and over
   let row = showDeals ? deals : picks.length ? picks : r;
@@ -2363,7 +2196,7 @@ function AddedBar({ cart: e, route: n, go: t }) {
     return () => document.documentElement.classList.remove("hv-added-open");
   }, [hidden]);
   if (hidden) return null;
-  const p = ml(a.id);
+  const p = productById(a.id);
   return u.jsxs("div", {
     className: "hv-added",
     role: "status",
@@ -2400,12 +2233,12 @@ function AddedBar({ cart: e, route: n, go: t }) {
 function Mp() {
   const e = Lp("all"),
     [s, o] = _.useState("loading"),
-    t = pp(s === "ready"),
+    t = useCart(s === "ready"),
     { route: n, go: r, back: l, resync: i } = wp();
   _.useEffect(() => {
     let c = !0;
     return (
-      cp()
+      loadCatalog(ao)
         .then(() => {
           c && (i(), o("ready"));
         })
@@ -2415,9 +2248,9 @@ function Mp() {
       }
     );
   }, [i]);
-  const a = n.name === "product" ? ml(n.id) : void 0;
+  const a = n.name === "product" ? productById(n.id) : void 0;
   _.useEffect(() => {
-    hvHeadFor(n, n.name === "product" ? ml(n.id) : void 0);
+    hvHeadFor(n, n.name === "product" ? productById(n.id) : void 0);
   }, [n, s]);
   return u.jsx(lp, {
     dir: "rtl",
