@@ -27,6 +27,15 @@ import {
   loadCatalog,
 } from "./catalog/catalog.js";
 import { useCart } from "./app/cart.js";
+import {
+  priceOf,
+  hasOffer,
+  stockOf,
+  effectivePrice,
+  discountPercent,
+  offerLabel,
+} from "./catalog/price-view.js";
+import { shotLoaded } from "./lib/shot-loaded.js";
 import { routeHref, readRoute, useRouter } from "./app/router.js";
 import {
   productPrices,
@@ -64,36 +73,6 @@ function op() {
 const Pc = op();
 function ao(e) {
   return new URL(e, Pc).href;
-}
-// ---- pricing: `price` is the base price, `offer` the discounted price ----
-// Prices are resolved in public/pricing.js and nowhere else: these are the only entry
-// points the site uses, and each one just forwards to the shared module.
-function priceOf(product) {
-  return productPrices(product, getSettings().campaigns);
-}
-// the blurred backdrop behind a product picture only paints once the picture is there
-function shotLoaded(ev) {
-  const box = ev.currentTarget.closest(".hv-card-media, .hv-pdp-media, .hv-band-shot, .hv-thumb, .hv-rel-media");
-  if (box) box.classList.add("is-loaded");
-}
-function hasOffer(product) {
-  return priceOf(product).hasOffer;
-}
-function stockOf(product) {
-  const v = String((product && product.stock) || "").trim();
-  if (v === "خلص") return "out";
-  if (v === "آخر قطعة") return "last";
-  return "in";
-}
-function effectivePrice(product) {
-  return priceOf(product).final;
-}
-function discountPercent(product) {
-  return discountPercentOf(product, getSettings().campaigns);
-}
-// The badge text for a discounted product.
-function offerLabel(product) {
-  return discountLabel(product, getSettings().campaigns);
 }
 const Lc = "havix-cart-v1",
   Br = 20;
