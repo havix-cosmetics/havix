@@ -65,7 +65,7 @@ test("a campaign record gets a stable id and needs no name", () => {
   assert.equal(typeof r.id, "string");
   assert.equal(r.active, true);
   assert.equal(r.title, autoTitle({ type: "percent", value: 10, scope: "all" }));
-  assert.equal(r.title, "خصم ١٠٪ على كل الموقع");
+  assert.equal(r.title, "خصم 10٪ على كل الموقع");
   assert.equal(autoTitle({ type: "fixed", value: 50, scope: "category", category: "البروتينات" }), "خصم ٥٠ ج.م على البروتينات");
 });
 
@@ -221,7 +221,7 @@ test("banner: the highest real percentage anywhere, written by the module", () =
   const list = [C({ id: "a", scope: "all", value: 10 }), C({ id: "b", scope: "category", category: "B", type: "fixed", value: 100 })];
   const r = resolveProducts(products, list);
   assert.equal(bestRealPercent(r, list), 40, "100 off 250 is a real 40%");
-  assert.equal(bannerText(r, list), "خصومات تصل لحد ٤٠٪");
+  assert.equal(bannerText(r, list), "خصومات تصل لحد 40٪");
 });
 
 test("banner: a fixed amount is converted to the real percentage on each product's own price", () => {
@@ -254,7 +254,7 @@ test("banner: rounding on a cheap product can read a point or two above the type
   const r = resolveProducts([{ id: 2, cat: "A", price: 15 }], list);
   assert.equal(at(r, 2).offer, 1);
   assert.equal(bestRealPercent(r, list), 93);
-  assert.equal(bannerText(r, list), "خصومات تصل لحد ٩٣٪");
+  assert.equal(bannerText(r, list), "خصومات تصل لحد 93٪");
 });
 
 test("productPrices: base price is the truth, the offer is only a discount on it", () => {
@@ -283,9 +283,9 @@ test("cart totals are the sum of the resolved line prices", () => {
 
 test("the badge text follows the winning campaign's type", () => {
   const list = [C({ id: "pct", value: 10 }), C({ id: "fix", type: "fixed", value: 50 })];
-  assert.equal(discountLabel({ price: 1000, offer: 900, offerBy: "campaign", offerCampaign: "pct" }, list), "خصم ١٠٪");
+  assert.equal(discountLabel({ price: 1000, offer: 900, offerBy: "campaign", offerCampaign: "pct" }, list), "خصم 10٪");
   assert.equal(discountLabel({ price: 1000, offer: 950, offerBy: "campaign", offerCampaign: "fix" }, list), "خصم ٥٠ ج.م");
-  assert.equal(discountLabel({ price: 1200, offer: 1000 }, list), "خصم ١٧٪");
+  assert.equal(discountLabel({ price: 1200, offer: 1000 }, list), "خصم 17٪");
   assert.equal(discountPercent({ price: 1200, offer: 1000 }, list), 17);
   assert.equal(discountLabel({ price: 1200 }, list), "");
 });
@@ -391,7 +391,7 @@ test("schedule: a campaign outside its window discounts nothing and never reache
   // and on the day itself it does
   const later = new Date("2026-12-11T12:00").getTime();
   assert.equal(resolveProducts(products, list, later)[0].offer, 500);
-  assert.equal(bannerText(resolveProducts(products, list, later), list, later), "خصومات تصل لحد ٥٠٪");
+  assert.equal(bannerText(resolveProducts(products, list, later), list, later), "خصومات تصل لحد 50٪");
 });
 
 test("schedule: he can pick any end date, and a start is optional", () => {
@@ -442,4 +442,15 @@ test("a single-product campaign gets its own id, never the product's id", () => 
   // an older numeric id still matches when the site reads the offer back
   const old = { price: 1000, offer: 900, offerBy: "campaign", offerCampaign: 1 };
   assert.equal(productPrices(old, [{ id: 1, active: true, type: "percent", value: 10 }]).final, 900);
+});
+
+test("guard: every percentage prints in Latin digits, prices stay Arabic-Indic", () => {
+  const pct = discountLabel({ price: 1000, offer: 850, offerBy: "campaign", offerCampaign: "c" }, [{ id: "c", active: true, type: "percent", value: 15 }]);
+  assert.equal(pct, "خصم 15٪");
+  const money = discountLabel({ price: 1000, offer: 950, offerBy: "campaign", offerCampaign: "c" }, [{ id: "c", active: true, type: "fixed", value: 50 }]);
+  assert.equal(money, "خصم ٥٠ ج.م", "a fixed amount is money and keeps its Arabic digits");
+  assert.match(bannerText([{ price: 1000, offer: 850, offerBy: "campaign", offerCampaign: "c" }], [{ id: "c", active: true, type: "percent", value: 15 }]), /15٪$/);
+  assert.equal(autoTitle({ type: "percent", value: 15, scope: "all" }), "خصم 15٪ على كل الموقع");
+  const src = read("public/pricing.js");
+  assert.equal(/arDigits\(pct\)|arDigits\(Number\(c\.value\)\) \+ "٪"|arDigits\(discountPercent/.test(src), false, "a percentage went back to Arabic digits");
 });

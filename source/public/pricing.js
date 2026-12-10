@@ -149,7 +149,7 @@ export function bannerText(products, campaigns, now) {
   if (!campaignOn(campaigns, now)) return "";
   const pct = bestRealPercent(products, campaigns, now);
   if (pct <= 0) return "";
-  return "خصومات تصل لحد " + arDigits(pct) + "٪";
+  return "خصومات تصل لحد " + String(pct) + "٪";
 }
 
 // { base, final, offer, hasOffer, fromCampaign }
@@ -213,9 +213,9 @@ export function discountLabel(product, campaign) {
   if (p.fromCampaign && c && Number(c.value) > 0 && c.type) {
     return c.type === "fixed"
       ? "خصم " + arDigits(Number(c.value)) + " ج.م"
-      : "خصم " + arDigits(Number(c.value)) + "٪";
+      : "خصم " + String(Number(c.value)) + "٪";
   }
-  return "خصم " + arDigits(discountPercent(product, campaign)) + "٪";
+  return "خصم " + String(discountPercent(product, campaign)) + "٪";
 }
 
 // ---- campaign arithmetic ----------------------------------------------------
@@ -231,7 +231,7 @@ export function validateCampaign(c, categories = [], products = []) {
   if (c.type !== "percent" && c.type !== "fixed") errors.push("اختار نوع الخصم");
   const v = Number(c.value);
   if (!Number.isFinite(v) || v <= 0) errors.push("قيمة الخصم لازم تكون أكبر من صفر");
-  else if (c.type === "percent" && v > 90) errors.push("النسبة لازم تكون من ١ لـ ٩٠٪");
+  else if (c.type === "percent" && v > 90) errors.push("النسبة لازم تكون من 1 لـ 90٪");
   const sch = c.schedule;
   if (sch && sch.on === true) {
     const from = Date.parse(sch.from || "");
@@ -339,7 +339,7 @@ export function campaignRecord(c) {
 // A readable label when he does not type one: «خصم ١٠٪ على قسم كامل».
 export function autoTitle(c) {
   const v = Number(c.value) || 0;
-  const amount = c.type === "fixed" ? arDigits(v) + " ج.م" : arDigits(v) + "٪";
+  const amount = c.type === "fixed" ? arDigits(v) + " ج.م" : String(v) + "٪";
   const where =
     c.scope === "category" ? String(c.category || "قسم")
       : c.scope === "product" ? "منتج واحد"

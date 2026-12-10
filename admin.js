@@ -377,7 +377,7 @@ function renderCampaignState() {
     name.textContent = c.title;
     const meta = document.createElement("div");
     meta.className = "meta";
-    const value = c.type === "fixed" ? money(c.value) + " ج.م" : money(c.value) + "٪";
+    const value = c.type === "fixed" ? money(c.value) + " ج.م" : String(Number(c.value)) + "٪";
     const where = c.scope === "category" ? c.category : c.scope === "product" ? "منتج واحد" : c.scope === "products" ? (c.ids || []).length + " منتجات" : "كل الموقع";
     const when = scheduleOn(c)
       ? (campaignLive(c) ? " · شغال دلوقتي" : " · مجدول")
