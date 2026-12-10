@@ -6,6 +6,7 @@ import Hero from "./Hero.jsx";
 import { initAnalytics } from "./analytics.js";
 import { haystack, matchesQuery } from "./search.js";
 import Rail from "./Rail.jsx";
+import Band from "./Band.jsx";
 const haystackCache = new WeakMap();
 const haystackOf = (p) => haystackCache.get(p) ?? (haystackCache.set(p, haystack(p)), haystackCache.get(p));
 initAnalytics();
@@ -150,21 +151,20 @@ function Js(e) {
 }
 const Lc = "havix-cart-v1",
   Br = 20;
+function sanitizeCart(t) {
+  return Array.isArray(t)
+    ? t
+        .filter((n) => !!n && typeof n.id == "number" && typeof n.qty == "number")
+        .map((n) => ({
+          id: n.id,
+          qty: Math.min(Br, Math.max(1, Math.round(n.qty))),
+        }))
+    : [];
+}
 function fp() {
   try {
     const e = localStorage.getItem(Lc);
-    if (!e) return [];
-    const t = JSON.parse(e);
-    return Array.isArray(t)
-      ? t
-          .filter(
-            (n) => !!n && typeof n.id == "number" && typeof n.qty == "number",
-          )
-          .map((n) => ({
-            id: n.id,
-            qty: Math.min(Br, Math.max(1, Math.round(n.qty))),
-          }))
-      : [];
+    return e ? sanitizeCart(JSON.parse(e)) : [];
   } catch {
     return [];
   }
@@ -176,6 +176,15 @@ function pp(catalogReady) {
       localStorage.setItem(Lc, JSON.stringify(e));
     } catch {}
   }, [e]);
+  // Another tab cleared the cart (for example after sending an order): follow it, so this
+  // tab can never write its old lines back over the cleared one.
+  _.useEffect(() => {
+    const onStorage = (event) => {
+      if (event.key === Lc || event.key === null) t(fp());
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
   const [added, setAdded] = _.useState(null);
   const n = _.useCallback((c, v = 1) => {
       setAdded({ id: c, nonce: Date.now() + Math.random() });
@@ -198,6 +207,8 @@ function pp(catalogReady) {
       t((v) => v.filter((h) => h.id !== c));
     }, []),
     i = _.useCallback(() => t([]), []),
+    // undo for "the order went out": put the exact lines back
+    restore = _.useCallback((lines) => t(sanitizeCart(lines)), []),
     s = _.useMemo(
       () =>
         e
@@ -223,6 +234,7 @@ function pp(catalogReady) {
     setQty: r,
     remove: l,
     clear: i,
+    restore,
   };
 }
 const hp = [
@@ -377,6 +389,7 @@ function fo({ product: e, onOpen: t, onAdd: n, go: r }) {
       u.jsxs("button", {
         type: "button",
         className: "hv-card-media",
+        style: { "--shot": `url("${e.thumb}")` },
         onClick: (l) => t(e, l.currentTarget),
         "aria-label": "اعرض صورة " + e.name + " بالحجم الكامل",
         children: [
@@ -1226,6 +1239,7 @@ function Cp({ product: e, cart: t, go: n, back: r }) {
         children: [
           u.jsx("div", {
             className: "hv-pdp-media",
+            style: { "--shot": `url("${e.img}")` },
             children: u.jsx("img", {
               src: e.img,
               alt: "عبوة " + e.name + (e.size ? "، " + e.size : ""),
@@ -1593,7 +1607,7 @@ function zp({ cart: e, go: t, back: n }) {
 function _p({ cart: e, go: t, back: n }) {
   const [r, l] = _.useState(mp),
     [i, s] = _.useState(!1),
-    [o, a] = _.useState(!1),
+    [sentOrder, setSentOrder] = _.useState(null),
     c = _.useMemo(() => vp(r), [r]),
     v = Object.keys(c).length === 0,
     h = _.useMemo(() => gp(e.lines, r, e.subtotal), [e.lines, e.subtotal, r]);
@@ -1603,6 +1617,52 @@ function _p({ cart: e, go: t, back: n }) {
       onChange: (k) => l((S) => ({ ...S, [y]: k.target.value })),
     };
   }
+  if (sentOrder)
+    return u.jsxs("div", {
+      className: "hv-cart hv-checkout",
+      children: [
+        u.jsx("h1", { className: "hv-cart-title", children: "الطلب اتبعت" }),
+        u.jsxs("div", {
+          className: "hv-cart-empty",
+          children: [
+            u.jsx("p", {
+              children:
+                "فتحنا واتساب برسالة الطلب. لو مفتحش لوحده، اضغط الزرار ده:",
+            }),
+            u.jsx("a", {
+              className: "hv-btn hv-btn-solid",
+              href: sentOrder.href,
+              target: "_blank",
+              rel: "noreferrer",
+              children: "افتح واتساب تاني",
+            }),
+            u.jsx("p", {
+              className: "hv-cart-sum-note",
+              children: "السلة اتفضت. لو الطلب مابعتهوش، رجّعه من هنا.",
+            }),
+            u.jsxs("div", {
+              className: "hv-cart-actions",
+              children: [
+                u.jsx("button", {
+                  type: "button",
+                  className: "hv-btn hv-btn-ghost",
+                  onClick: () => {
+                    (e.restore(sentOrder.lines), setSentOrder(null));
+                  },
+                  children: "رجّع السلة",
+                }),
+                u.jsx("button", {
+                  type: "button",
+                  className: "hv-btn hv-btn-solid",
+                  onClick: () => t({ name: "home" }),
+                  children: "شوف منتجات تانية",
+                }),
+              ],
+            }),
+          ],
+        }),
+      ],
+    });
   return e.lines.length === 0
     ? u.jsxs("div", {
         className: "hv-cart",
@@ -1781,7 +1841,12 @@ function _p({ cart: e, go: t, back: n }) {
                 y.preventDefault();
                 return;
               }
-              a(!0);
+              // the order is going to WhatsApp now: keep a copy for undo, then empty the cart
+              setSentOrder({
+                href: yp(h),
+                lines: e.lines.map((line) => ({ id: line.id, qty: line.qty })),
+              });
+              e.clear();
             },
             children: [
               u.jsx(Rl, {}),
@@ -1792,25 +1857,6 @@ function _p({ cart: e, go: t, back: n }) {
             ? u.jsx("p", {
                 className: "hv-checkout-hint",
                 children: "لسه فيه بيانات ناقصة فوق.",
-              })
-            : null,
-          o
-            ? u.jsxs("div", {
-                className: "hv-checkout-sent",
-                children: [
-                  u.jsx("p", {
-                    children:
-                      "لو واتساب مفتحش لوحده، اضغط على الزرار اللي فوق تاني، أو:",
-                  }),
-                  u.jsx("button", {
-                    type: "button",
-                    className: "hv-cart-remove",
-                    onClick: () => {
-                      (e.clear(), t({ name: "home" }));
-                    },
-                    children: "ابتدى طلب جديد",
-                  }),
-                ],
               })
             : null,
         ],
@@ -2010,50 +2056,35 @@ function Rp({ go: e }) {
               }),
             ],
           }),
-          u.jsx("div", {
-            className: "hv-band-viewport",
-            children: u.jsx("div", {
-              className: "hv-band-track",
-              children: [0, 1].map((l) =>
-                u.jsx(
-                  "div",
-                  {
-                    className: "hv-band-set",
-                    "aria-hidden": l === 1 ? !0 : void 0,
-                    children: r.map((i) =>
-                      u.jsxs(
-                        "a",
-                        {
-                          className: "hv-band-item",
-                          href: Ze({ name: "product", id: i.id }),
-                          tabIndex: l === 1 ? -1 : void 0,
-                          onClick: (s) => {
-                            (s.preventDefault(),
-                              e({ name: "product", id: i.id }));
-                          },
-                          children: [
-                            u.jsx("img", {
-                              src: i.thumb,
-                              alt: l === 1 ? "" : "عبوة " + i.name,
-                              width: 132,
-                              height: 176,
-                              loading: "lazy",
-                              decoding: "async",
-                            }),
-                            u.jsx("span", {
-                              className: "hv-band-name",
-                              children: i.name,
-                            }),
-                          ],
-                        },
-                        l + "-" + i.id,
-                      ),
-                    ),
+          u.jsx(Band, {
+            label: "مختارات من منتجات HAVIX",
+            items: r,
+            renderItem: (i, copy) =>
+              u.jsxs(
+                "a",
+                {
+                  className: "hv-band-item",
+                  style: { "--shot": `url("${i.thumb}")` },
+                  href: Ze({ name: "product", id: i.id }),
+                  tabIndex: copy === 0 ? undefined : -1,
+                  onClick: (ev) => {
+                    (ev.preventDefault(), e({ name: "product", id: i.id }));
                   },
-                  l,
-                ),
+                  children: [
+                    u.jsx("img", {
+                      src: i.thumb,
+                      alt: copy === 0 ? "عبوة " + i.name : "",
+                      width: 132,
+                      height: 176,
+                      loading: "lazy",
+                      decoding: "async",
+                      draggable: false,
+                    }),
+                    u.jsx("span", { className: "hv-band-name", children: i.name }),
+                  ],
+                },
+                copy + "-" + i.id,
               ),
-            }),
           }),
         ],
       });
