@@ -2033,32 +2033,68 @@ function Tp({ cart: e }) {
 }
 const mo = 14;
 function Rp({ go: e }) {
-  const { products: t } = Gs();
+  const bandApi = _.useRef(null);
+  const { products: t, campaign } = Gs();
   if (t.length === 0) return null;
   const n = Math.max(1, Math.floor(t.length / mo)),
     r = t.filter((l, i) => i % n === 0).slice(0, mo);
-  return r.length < 4
+  // One slot, two fills: while a campaign is running the row shows the discounted
+  // products, otherwise it shows the featured picks. Same component either way.
+  const deals = t.filter(hasOffer);
+  // normalizeCampaign only yields a campaign while one is switched on in admin
+  const showDeals = !!(campaign && deals.length >= 2);
+  const row = showDeals ? deals : r;
+  const headLabel = showDeals
+    ? String(campaign.title || "").trim() || "العروض"
+    : "مختارات من HAVIX";
+  return row.length < (showDeals ? 2 : 4)
     ? null
     : u.jsxs("section", {
         className: "hv-band",
-        "aria-label": "مختارات من منتجات HAVIX",
+        "aria-label": headLabel,
         children: [
           u.jsxs("div", {
             className: "hv-band-head",
             children: [
               u.jsx("p", {
                 className: "hv-band-label",
-                children: "مختارات من HAVIX",
+                children: headLabel,
               }),
               u.jsx("span", {
                 className: "hv-band-rule",
                 "aria-hidden": "true",
               }),
+              u.jsxs("div", {
+                className: "hv-band-nav",
+                children: [
+                  u.jsx("button", {
+                    type: "button",
+                    className: "hv-band-arrow",
+                    "aria-label": "المنتج السابق",
+                    onClick: () => bandApi.current && bandApi.current.prev(),
+                    children: u.jsx("span", {
+                      "aria-hidden": "true",
+                      children: "\u203A",
+                    }),
+                  }),
+                  u.jsx("button", {
+                    type: "button",
+                    className: "hv-band-arrow",
+                    "aria-label": "المنتج التالي",
+                    onClick: () => bandApi.current && bandApi.current.next(),
+                    children: u.jsx("span", {
+                      "aria-hidden": "true",
+                      children: "\u2039",
+                    }),
+                  }),
+                ],
+              }),
             ],
           }),
           u.jsx(Band, {
-            label: "مختارات من منتجات HAVIX",
-            items: r,
+            apiRef: bandApi,
+            label: headLabel,
+            items: row,
             renderItem: (i, copy) =>
               u.jsxs(
                 "a",

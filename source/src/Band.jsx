@@ -5,10 +5,10 @@ import { useEffect, useRef } from "react";
 // dragged backwards, snapped to a card and resumed without fighting itself.
 const SPEED = 24; // px per second - slow enough to read a product name
 
-export default function Band({ label, items, renderItem }) {
+export default function Band({ label, items, renderItem, apiRef }) {
   const viewport = useRef(null);
   const track = useRef(null);
-  const st = useRef({ offset: 0, setW: 0, step: 0, dragging: false, hovering: false, startX: 0, startOffset: 0, moved: 0, rtl: true });
+  const st = useRef({ offset: 0, setW: 0, step: 0, dragging: false, hovering: false, startX: 0, startOffset: 0, moved: 0, rtl: true, tween: null });
 
   useEffect(() => {
     const el = track.current;
@@ -42,7 +42,17 @@ export default function Band({ label, items, renderItem }) {
       const dt = Math.min(64, now - last) / 1000;
       last = now;
       const s = st.current;
-      if (!s.dragging && !s.hovering) {
+      if (s.tween) {
+        const p = Math.min(1, (now - s.tween.start) / s.tween.dur);
+        const ease = 1 - Math.pow(1 - p, 3);
+        s.offset = s.tween.from + (s.tween.to - s.tween.from) * ease;
+        paint();
+        if (p >= 1) {
+          s.offset = wrap(s.tween.to);
+          s.tween = null;
+          paint();
+        }
+      } else if (!s.dragging && !s.hovering) {
         s.offset = wrap(s.offset + SPEED * dt);
         paint();
       }
@@ -50,8 +60,30 @@ export default function Band({ label, items, renderItem }) {
     };
     raf = requestAnimationFrame(tick);
 
+    // one card per press: animate by exactly one step, then hand back to auto-scroll.
+    // Across the seam we shift start and target by a whole set first, which is the same
+    // picture because the track holds three identical copies.
+    const go = (dir) => {
+      const s = st.current;
+      if (!s.step || !s.setW) return;
+      let from = s.offset;
+      let to = from + dir * s.step;
+      if (to < 0) {
+        from += s.setW;
+        to += s.setW;
+      } else if (to > s.setW) {
+        from -= s.setW;
+        to -= s.setW;
+      }
+      s.offset = from;
+      s.tween = { from, to, start: performance.now(), dur: 300 };
+      paint();
+    };
+    if (apiRef) apiRef.current = { next: () => go(1), prev: () => go(-1) };
+
     const onDown = (e) => {
       const s = st.current;
+      s.tween = null;
       s.dragging = true;
       s.moved = 0;
       s.startX = e.clientX;
@@ -104,7 +136,7 @@ export default function Band({ label, items, renderItem }) {
       vp.removeEventListener("pointerleave", onLeave);
       vp.removeEventListener("click", onClick, true);
     };
-  }, []);
+  }, [apiRef]);
 
   return (
     <div className="hv-band-viewport" ref={viewport} role="group" aria-label={label}>
