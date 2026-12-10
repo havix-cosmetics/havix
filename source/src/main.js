@@ -458,6 +458,32 @@ function hvPutMeta(selector, create, attr, value) {
   }
   el.setAttribute(attr, value);
 }
+function hvSetLd(type, obj) {
+  const scripts = [...document.head.querySelectorAll('script[type="application/ld+json"]')];
+  let found = null;
+  for (const s of scripts) {
+    let j = null;
+    try {
+      j = JSON.parse(s.textContent);
+    } catch (e) {
+      continue;
+    }
+    if (j && j["@type"] === type) {
+      found = s;
+      break;
+    }
+  }
+  if (!obj) {
+    if (found) found.remove();
+    return;
+  }
+  if (!found) {
+    found = document.createElement("script");
+    found.type = "application/ld+json";
+    document.head.appendChild(found);
+  }
+  found.textContent = JSON.stringify(obj);
+}
 function hvHeadFor(route, product) {
   const origin = hvOrigin();
   const meta = () =>
@@ -503,6 +529,41 @@ function hvHeadFor(route, product) {
   hvPutMeta('meta[property="og:description"]', meta, "content", desc);
   hvPutMeta('meta[property="og:url"]', meta, "content", url);
   hvPutMeta('meta[property="og:image"]', meta, "content", img);
+  hvSetLd("Organization", {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: "HAVIX",
+    url: origin + "/",
+    logo: origin + "/og-image.jpg",
+    areaServed: "EG",
+  });
+  hvSetLd(
+    "Product",
+    isProduct
+      ? {
+          "@context": "https://schema.org",
+          "@type": "Product",
+          name: product.name + (product.size ? " " + product.size : ""),
+          image: [img],
+          description: desc,
+          category: product.cat,
+          sku: String(product.id),
+          brand: { "@type": "Brand", name: "HAVIX" },
+          ...(effectivePrice(product) != null
+            ? {
+                offers: {
+                  "@type": "Offer",
+                  price: effectivePrice(product),
+                  priceCurrency: "EGP",
+                  availability: "https://schema.org/InStock",
+                  itemCondition: "https://schema.org/NewCondition",
+                  url: url,
+                },
+              }
+            : {}),
+        }
+      : null,
+  );
 }
 function Ze(e) {
   return e.name === "product"
