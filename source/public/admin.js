@@ -484,6 +484,144 @@ $("cStop").addEventListener("click", async () => {
   }
 });
 
+// ---- featured picks for the moving strip -----------------------------------
+// The strip shows these products, in this order, whenever no campaign is running.
+// While a campaign is on the strip shows the discounted products instead.
+let feat = [];
+let featDirty = false;
+
+function openFeatured() {
+  feat = Array.isArray(data.featured)
+    ? data.featured.filter((id) => data.products.some((p) => p.id === id))
+    : [];
+  featDirty = false;
+  $("featSearch").value = "";
+  renderFeatured();
+  hide("app");
+  show("featured");
+  window.scrollTo({ top: 0 });
+}
+
+function closeFeatured() {
+  hide("featured");
+  show("app");
+}
+
+function featRow(product, actions) {
+  const li = document.createElement("li");
+  li.className = "item";
+  const img = document.createElement("img");
+  img.alt = "";
+  img.loading = "lazy";
+  img.src = product.thumb || product.img || "";
+  const box = document.createElement("div");
+  const name = document.createElement("div");
+  name.className = "name";
+  name.textContent = product.name;
+  const meta = document.createElement("div");
+  meta.className = "meta";
+  meta.textContent =
+    (product.cat || "") + (product.price != null ? " · " + money(product.price) + " ج.م" : "");
+  box.append(name, meta);
+  li.append(img, box, ...actions);
+  return li;
+}
+
+function featButton(label, onClick, ghost) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = ghost ? "btn btn-ghost" : "btn";
+  button.textContent = label;
+  button.addEventListener("click", onClick);
+  return button;
+}
+
+function renderFeatured() {
+  $("featCount").textContent = String(feat.length);
+  const chosen = $("featChosen");
+  chosen.replaceChildren();
+  if (!feat.length) {
+    const empty = document.createElement("p");
+    empty.className = "hint";
+    empty.textContent = "مفيش اختيار. الشريط هيرجع للمنتجات المقترحة زي الأول.";
+    chosen.append(empty);
+  }
+  feat.forEach((id, index) => {
+    const product = data.products.find((p) => p.id === id);
+    if (!product) return;
+    const up = featButton("▲", () => {
+      if (index === 0) return;
+      [feat[index - 1], feat[index]] = [feat[index], feat[index - 1]];
+      featDirty = true;
+      renderFeatured();
+    }, true);
+    const down = featButton("▼", () => {
+      if (index === feat.length - 1) return;
+      [feat[index + 1], feat[index]] = [feat[index], feat[index + 1]];
+      featDirty = true;
+      renderFeatured();
+    }, true);
+    const remove = featButton("شيل", () => {
+      feat = feat.filter((x) => x !== id);
+      featDirty = true;
+      renderFeatured();
+    }, true);
+    chosen.append(featRow(product, [up, down, remove]));
+  });
+  const list = $("featList");
+  list.replaceChildren();
+  const query = ($("featSearch").value || "").trim();
+  const rest = data.products
+    .filter(
+      (p) =>
+        !feat.includes(p.id) &&
+        (!query || p.name.includes(query) || (p.cat || "").includes(query)),
+    )
+    .slice(0, 60);
+  if (!rest.length) {
+    const empty = document.createElement("p");
+    empty.className = "hint";
+    empty.textContent = "مفيش منتج مطابق.";
+    list.append(empty);
+  }
+  for (const product of rest) {
+    list.append(
+      featRow(product, [
+        featButton("ضيف", () => {
+          feat.push(product.id);
+          featDirty = true;
+          renderFeatured();
+        }),
+      ]),
+    );
+  }
+  $("featSave").disabled = !featDirty;
+  $("featSave").textContent = featDirty ? "احفظ المختارات" : "محفوظ";
+}
+
+$("openFeatured").addEventListener("click", openFeatured);
+$("featBack").addEventListener("click", closeFeatured);
+$("featSearch").addEventListener("input", renderFeatured);
+$("featClear").addEventListener("click", () => {
+  feat = [];
+  featDirty = true;
+  renderFeatured();
+});
+$("featSave").addEventListener("click", async () => {
+  $("featSave").disabled = true;
+  try {
+    await commit((next) => {
+      next.featured = [...feat];
+    }, "admin: featured picks");
+    featDirty = false;
+    renderFeatured();
+    say("المختارات اتحفظت. الموقع بيتحدث في خلال دقيقتين.");
+  } catch (error) {
+    say("الحفظ فشل: " + error.message, true);
+    $("featSave").disabled = false;
+  }
+});
+
 // ---- hero activity line -----------------------------------------------------
 function openActivity() {
   const a = data.activity;

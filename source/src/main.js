@@ -53,6 +53,7 @@ let Un = {
   whatsapp: "201555036015",
   currency: "EGP",
   campaign: null,
+  featured: [],
   activity: null,
 };
 function Gs() {
@@ -89,6 +90,9 @@ function co(e) {
     whatsapp: typeof t.whatsapp == "string" ? t.whatsapp : "201555036015",
     currency: typeof t.currency == "string" ? t.currency : "EGP",
     campaign: cmp,
+    featured: Array.isArray(t.featured)
+      ? t.featured.filter((id) => typeof id == "number")
+      : [],
     activity: normalizeActivity(t.activity),
   };
 }
@@ -2126,10 +2130,13 @@ function Rp({ go: e }) {
   const deals = t.filter(hasOffer);
   // normalizeCampaign only yields a campaign while one is switched on in admin
   const showDeals = !!(campaign && deals.length >= 2);
-  const row = showDeals ? deals : r;
+  // the picks he makes in admin, in his order; empty means the automatic spread
+  const picks = Gs().featured.map((id) => ml(id)).filter((x) => !!x);
+  const row = showDeals ? deals : picks.length ? picks : r;
   // fixed heading on purpose: the campaign title already shows in the banner under the header
   const headLabel = showDeals ? "خصومات HAVIX" : "مختارات من HAVIX";
-  return row.length < (showDeals ? 2 : 4)
+  const need = showDeals ? 2 : picks.length ? 1 : 4;
+  return row.length < need
     ? null
     : u.jsxs("section", {
         className: "hv-band",
