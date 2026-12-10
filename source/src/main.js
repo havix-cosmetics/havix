@@ -2138,7 +2138,7 @@ function _p({ cart: e, go: t, back: n }) {
                           children: [
                             u.jsx("img", {
                               src: y.product.thumb,
-                              alt: "",
+                              alt: "عبوة " + y.product.name,
                               width: 46,
                               height: 46,
                               loading: "lazy",
@@ -2434,7 +2434,7 @@ function Rp({ go: e }) {
                   children: [
                     u.jsx("img", {
                       src: i.thumb,
-                      alt: copy === 0 ? "عبوة " + i.name : "",
+                      alt: "عبوة " + i.name,
                       width: 132,
                       height: 176,
                       loading: "lazy",
