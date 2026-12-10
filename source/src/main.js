@@ -431,6 +431,79 @@ function ui() {
       ? { name: "checkout" }
       : { name: "home" };
 }
+// ---- head: the title, description and canonical follow the route --------------------
+// The static /p/N.html pages carry their own head; when the visitor moves inside the app
+// (hash routes) nothing used to change, so every product looked like the home page to a
+// browser tab, to a share preview and to a crawler. This keeps them in step.
+const HOME_HEAD = {
+  title: "HAVIX | بروتينات وأجهزة ومستلزمات الصالونات",
+  desc: "HAVIX: بروتينات علاجية للشعر، أجهزة، مستلزمات صالونات ومجموعات عناية. ١٠٩ منتج بسعر واضح، وتوصيل لكل محافظات مصر، والطلب على واتساب.",
+};
+function hvOrigin() {
+  const link = document.head.querySelector('link[rel="canonical"]');
+  try {
+    if (link && link.href) return new URL(link.href).origin;
+  } catch (e) {}
+  return window.location.origin;
+}
+function hvPutMeta(selector, create, attr, value) {
+  let el = document.head.querySelector(selector);
+  if (!value) {
+    if (el) el.remove();
+    return;
+  }
+  if (!el) {
+    el = create();
+    document.head.appendChild(el);
+  }
+  el.setAttribute(attr, value);
+}
+function hvHeadFor(route, product) {
+  const origin = hvOrigin();
+  const meta = () =>
+    document.createElement("meta");
+  const isProduct = route.name === "product" && product;
+  let title = HOME_HEAD.title,
+    desc = HOME_HEAD.desc,
+    url = origin + "/",
+    img = origin + "/og-image.jpg",
+    robots = "index,follow";
+  if (isProduct) {
+    const size = product.size ? " " + product.size : "";
+    const price = effectivePrice(product);
+    title = product.name + size + " | HAVIX";
+    desc =
+      "HAVIX — " +
+      product.name +
+      (product.size ? "، " + product.size : "") +
+      ". " +
+      product.cat +
+      "." +
+      (price != null ? " السعر " + Vn(price) + " جنيه." : "") +
+      " توصيل لكل محافظات مصر والطلب على واتساب.";
+    url = origin + "/p/" + product.id;
+    img =
+      origin +
+      "/" +
+      String(product.img || "").replace(/^https?:\/\/[^/]+/, "").replace(/^\/+/, "");
+  } else if (route.name === "cart") {
+    title = "السلة | HAVIX";
+    desc = "سلة الطلب في HAVIX: راجع القطع، وكمّل الطلب على واتساب.";
+    robots = "noindex,follow";
+  } else if (route.name === "checkout") {
+    title = "إتمام الطلب | HAVIX";
+    desc = "إتمام الطلب في HAVIX على واتساب.";
+    robots = "noindex,follow";
+  }
+  document.title = title;
+  hvPutMeta('meta[name="description"]', meta, "content", desc);
+  hvPutMeta('meta[name="robots"]', meta, "content", robots);
+  hvPutMeta('link[rel="canonical"]', () => document.createElement("link"), "href", url);
+  hvPutMeta('meta[property="og:title"]', meta, "content", title);
+  hvPutMeta('meta[property="og:description"]', meta, "content", desc);
+  hvPutMeta('meta[property="og:url"]', meta, "content", url);
+  hvPutMeta('meta[property="og:image"]', meta, "content", img);
+}
 function Ze(e) {
   return e.name === "product"
     ? "#/p/" + e.id
@@ -2391,6 +2464,9 @@ function Mp() {
     );
   }, [i]);
   const a = n.name === "product" ? ml(n.id) : void 0;
+  _.useEffect(() => {
+    hvHeadFor(n, n.name === "product" ? ml(n.id) : void 0);
+  }, [n, s]);
   return u.jsx(lp, {
     dir: "rtl",
     lang: "ar",
