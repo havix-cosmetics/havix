@@ -1,0 +1,534 @@
+// HAVIX admin. Edits products.json (and uploads product images) through the GitHub Contents API.
+// Every write goes through commit(): it works on a copy, sends it with the file's current sha,
+// and only replaces the local data when GitHub accepted it. A sha conflict (the file changed
+// somewhere else) reloads the newest file and asks you to repeat the change, so nothing is
+// silently overwritten and the screen never shows data that was not saved.
+import { applyCampaign, campaignRecord, clearCampaign, validateCampaign } from "./pricing.js";
+
+const OWNER = "havix-cosmetics";
+const REPO = "havix";
+const BRANCH = "main";
+const DATA_PATH = "products.json";
+const API = "https://api.github.com";
+const TOKEN_KEY = "havix-admin-token";
+const REMEMBER_DAYS = 7;
+
+let token = "";
+let data = null; // contents of products.json
+let sha = null; // blob sha of products.json
+let editing = null; // product being edited (a copy)
+let editingIndex = -1;
+let newImage = null;
+
+const $ = (id) => document.getElementById(id);
+const show = (id) => $(id).classList.remove("hidden");
+const hide = (id) => $(id).classList.add("hidden");
+
+// ---- token storage ------------------------------------------------------
+// Default: this tab only (sessionStorage, gone when the tab closes).
+// "Remember me": localStorage with an expiry, so it is not kept for the full token life.
+function loadToken() {
+  const session = sessionStorage.getItem(TOKEN_KEY);
+  if (session) return session;
+  try {
+    const saved = JSON.parse(localStorage.getItem(TOKEN_KEY) || "null");
+    if (saved && saved.token && saved.until > Date.now()) return saved.token;
+  } catch {}
+  localStorage.removeItem(TOKEN_KEY);
+  return "";
+}
+function storeToken(value, remember) {
+  clearToken();
+  if (remember) {
+    localStorage.setItem(TOKEN_KEY, JSON.stringify({ token: value, until: Date.now() + REMEMBER_DAYS * 864e5 }));
+  } else {
+    sessionStorage.setItem(TOKEN_KEY, value);
+  }
+}
+function clearToken() {
+  sessionStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem(TOKEN_KEY);
+}
+
+function say(message, isError) {
+  const el = $("status");
+  el.textContent = message;
+  el.className = "status on" + (isError ? " err" : "");
+  clearTimeout(say.timer);
+  say.timer = setTimeout(() => (el.className = "status"), isError ? 9000 : 4000);
+}
+
+class ApiError extends Error {
+  constructor(message, status) {
+    super(message);
+    this.status = status;
+  }
+}
+
+async function api(path, options = {}) {
+  const response = await fetch(API + path, {
+    ...options,
+    cache: "no-store",
+    headers: {
+      Accept: "application/vnd.github+json",
+      Authorization: "Bearer " + token,
+      "X-GitHub-Api-Version": "2022-11-28",
+      ...(options.headers || {}),
+    },
+  });
+  if (response.status === 401) {
+    clearToken();
+    token = "";
+    const expired = new ApiError("انتهت صلاحية المفتاح. اعمل مفتاح جديد بنفس الخطوات وادخل تاني.", 401);
+    expired.expired = true;
+    throw expired;
+  }
+  if (!response.ok) {
+    let detail = String(response.status);
+    try {
+      const body = await response.json();
+      if (body && body.message) detail += " — " + body.message;
+    } catch {}
+    throw new ApiError(detail, response.status);
+  }
+  return response.status === 204 ? null : response.json();
+}
+
+const b64encode = (text) => {
+  const bytes = new TextEncoder().encode(text);
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(binary);
+};
+const b64decode = (b64) => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g, "")), (c) => c.charCodeAt(0)));
+
+// ---- load / save --------------------------------------------------------
+async function load() {
+  const file = await api(`/repos/${OWNER}/${REPO}/contents/${DATA_PATH}?ref=${BRANCH}`);
+  sha = file.sha;
+  const parsed = JSON.parse(b64decode(file.content));
+  parsed.products = Array.isArray(parsed.products) ? parsed.products : [];
+  parsed.categories = Array.isArray(parsed.categories) ? parsed.categories : [];
+  data = parsed;
+  render();
+}
+
+async function commit(mutate, message) {
+  const next = structuredClone(data);
+  mutate(next);
+  next.updated = new Date().toISOString().slice(0, 10);
+  try {
+    const result = await api(`/repos/${OWNER}/${REPO}/contents/${DATA_PATH}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message, content: b64encode(JSON.stringify(next, null, 1) + "\n"), sha, branch: BRANCH }),
+    });
+    sha = result.content.sha;
+    data = next;
+    render();
+  } catch (error) {
+    if (error.status === 409 || error.status === 422) {
+      await load();
+      throw new Error("الملف اتعدل من مكان تاني. حمّلت أحدث نسخة، راجع التعديل وجرّب تاني.");
+    }
+    throw error;
+  }
+}
+
+async function uploadImage(id, file) {
+  const bitmap = await createImageBitmap(file);
+  const max = 1000;
+  const scale = Math.min(1, max / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  const base64 = canvas.toDataURL("image/webp", 0.82).split(",")[1];
+  const path = `products/custom/p${id}-${Date.now()}.webp`;
+  await api(`/repos/${OWNER}/${REPO}/contents/${path}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ message: "admin: product image " + id, content: base64, branch: BRANCH }),
+  });
+  return path;
+}
+
+// ---- product list -------------------------------------------------------
+const money = (n) => Number(n).toLocaleString("en-US");
+
+function render() {
+  const query = ($("search").value || "").trim();
+  const list = $("list");
+  list.replaceChildren();
+  const shown = data.products.filter((p) => !query || p.name.includes(query) || (p.cat || "").includes(query));
+  $("count").textContent = `${data.products.length} منتج، بتشوف ${shown.length}`;
+  for (const product of shown) {
+    const li = document.createElement("li");
+    li.className = "item";
+    const img = document.createElement("img");
+    img.alt = "";
+    img.loading = "lazy";
+    img.src = product.thumb || product.img || "";
+    const box = document.createElement("div");
+    const name = document.createElement("div");
+    name.className = "name";
+    name.textContent = product.name;
+    const meta = document.createElement("div");
+    meta.className = "meta";
+    meta.textContent =
+      (product.cat || "") +
+      (product.price != null ? " · " + money(product.price) + " ج.م" : "") +
+      (product.offer != null ? " · بعد الخصم " + money(product.offer) : "");
+    box.append(name, meta);
+    const button = document.createElement("button");
+    button.className = "btn btn-ghost";
+    button.type = "button";
+    button.textContent = "تعديل";
+    button.addEventListener("click", () => openEditor(data.products.indexOf(product)));
+    li.append(img, box, button);
+    list.append(li);
+  }
+  renderCampaignState();
+}
+
+function fillCategories(select, selected) {
+  select.replaceChildren();
+  for (const name of data.categories) {
+    const option = document.createElement("option");
+    option.value = name;
+    option.textContent = name;
+    select.append(option);
+  }
+  if (selected) select.value = selected;
+}
+
+// ---- product editor -----------------------------------------------------
+function nextProductId() {
+  // never reuse an id, even after deleting the newest product: /p/ID links and carts use it
+  return Math.max(0, data.lastId || 0, ...data.products.map((p) => p.id)) + 1;
+}
+
+function openEditor(index) {
+  editingIndex = index;
+  editing =
+    index >= 0
+      ? { ...data.products[index] }
+      : { id: nextProductId(), name: "", cat: data.categories[0] || "", price: null, size: null, img: "", thumb: "", note: "" };
+  newImage = null;
+  $("editorTitle").textContent = index >= 0 ? "تعديل منتج" : "منتج جديد";
+  $("fName").value = editing.name || "";
+  fillCategories($("fCat"), editing.cat);
+  $("fNewCat").value = "";
+  $("fPrice").value = editing.price ?? "";
+  $("fWas").value = editing.offer ?? "";
+  $("fSize").value = editing.size || "";
+  $("fNote").value = editing.note || "";
+  $("fImage").value = "";
+  $("fImageName").textContent = "مفيش صورة مختارة";
+  $("preview").src = editing.img || "";
+  $("preview").style.display = editing.img ? "block" : "none";
+  $("deleteProduct").classList.toggle("hidden", index < 0);
+  resetDeleteButton();
+  hide("app");
+  show("editor");
+  window.scrollTo({ top: 0 });
+}
+
+function closeEditor() {
+  hide("editor");
+  show("app");
+  editing = null;
+  editingIndex = -1;
+  newImage = null;
+  resetDeleteButton();
+}
+
+function readNumber(id, label) {
+  const raw = $(id).value.trim();
+  if (raw === "") return { value: null };
+  const value = Number(raw);
+  if (!Number.isFinite(value) || value < 0 || !Number.isInteger(value)) return { error: `${label}: اكتب رقم صحيح من غير كسور` };
+  return { value };
+}
+
+$("saveProduct").addEventListener("click", async () => {
+  if (!editing) return;
+  const name = $("fName").value.trim();
+  if (!name) return say("اكتب اسم المنتج", true);
+  const price = readNumber("fPrice", "السعر");
+  const offer = readNumber("fWas", "السعر بعد الخصم");
+  if (price.error || offer.error) return say(price.error || offer.error, true);
+  if (offer.value != null && price.value == null) return say("اكتب السعر قبل الخصم الأول", true);
+  if (offer.value != null && offer.value >= price.value) return say("السعر بعد الخصم لازم يكون أقل من السعر قبل الخصم", true);
+  if (offer.value === 0) return say("السعر بعد الخصم لازم يكون أكبر من صفر", true);
+
+  const newCat = $("fNewCat").value.trim();
+  const cat = newCat || $("fCat").value;
+  if (!cat) return say("اختار القسم", true);
+  const product = {
+    ...editing,
+    name,
+    cat,
+    price: price.value,
+    offer: offer.value,
+    size: $("fSize").value.trim() || null,
+    note: $("fNote").value.trim() || null,
+  };
+  // a hand-typed offer belongs to this product; campaigns do not touch it
+  if (product.offer !== editing.offer || product.offer == null) delete product.offerBy;
+
+  $("saveProduct").disabled = true;
+  try {
+    if (newImage) {
+      say("بنرفع الصورة…");
+      const path = await uploadImage(product.id, newImage);
+      product.img = path;
+      product.thumb = path;
+    }
+    if (editingIndex < 0 && !product.img) throw new Error("اختار صورة للمنتج الجديد");
+    say("بنحفظ…");
+    await commit((next) => {
+      if (newCat && !next.categories.includes(newCat)) next.categories.push(newCat);
+      const at = next.products.findIndex((p) => p.id === product.id);
+      if (at >= 0) next.products[at] = product;
+      else next.products.push(product);
+      next.lastId = Math.max(next.lastId || 0, product.id);
+    }, "admin: update product " + product.id);
+    say("اتحفظ. الموقع بيتحدث في خلال دقيقتين.");
+    closeEditor();
+  } catch (error) {
+    say("الحفظ فشل: " + error.message, true);
+  } finally {
+    $("saveProduct").disabled = false;
+  }
+});
+
+let deleteArmedAt = 0;
+function resetDeleteButton() {
+  const button = $("deleteProduct");
+  deleteArmedAt = 0;
+  clearTimeout(button.armedTimer);
+  button.textContent = "حذف المنتج";
+  button.classList.remove("armed");
+}
+$("deleteProduct").addEventListener("click", async () => {
+  if (editingIndex < 0 || !editing) return;
+  const button = $("deleteProduct");
+  const now = Date.now();
+  if (!deleteArmedAt || now - deleteArmedAt > 15000) {
+    deleteArmedAt = now;
+    button.textContent = "متأكد؟ دوس تاني";
+    button.classList.add("armed");
+    clearTimeout(button.armedTimer);
+    button.armedTimer = setTimeout(() => {
+      resetDeleteButton();
+      say("انتهت المهلة، دوس حذف تاني");
+    }, 15000);
+    return;
+  }
+  resetDeleteButton();
+  button.disabled = true;
+  const id = editing.id;
+  try {
+    await commit((next) => {
+      next.lastId = Math.max(next.lastId || 0, ...next.products.map((p) => p.id));
+      next.products = next.products.filter((p) => p.id !== id);
+    }, "admin: delete product " + id);
+    say("اتحذف: " + editing.name);
+    closeEditor();
+  } catch (error) {
+    say("الحذف فشل: " + error.message, true);
+  } finally {
+    button.disabled = false;
+  }
+});
+
+// ---- discounts ----------------------------------------------------------
+const picked = new Set();
+
+function renderCampaignState() {
+  const el = $("campaignState");
+  if (!el) return;
+  const c = data && data.campaign;
+  const active = data ? data.products.filter((p) => p.offerBy === "campaign").length : 0;
+  el.textContent = c && c.active ? `في خصم شغال دلوقتي: «${c.title}» على ${active} منتج.` : "مفيش خصم شغال دلوقتي.";
+  $("openCampaign").classList.toggle("pill-on", !!(c && c.active));
+}
+
+function readCampaignForm() {
+  return {
+    title: $("cTitle").value,
+    text: $("cText").value,
+    type: $("cType").value,
+    value: $("cValue").value,
+    scope: $("cScope").value,
+    category: $("cCat").value,
+    ids: [...picked],
+  };
+}
+
+function updateCampaignPreview() {
+  const form = readCampaignForm();
+  const errors = validateCampaign(form, data.categories, data.products);
+  const out = $("cPreview");
+  if (errors.length) {
+    out.textContent = errors[0];
+    $("cApply").disabled = true;
+    return;
+  }
+  const result = applyCampaign(data.products, form);
+  const sample = result.products.find((p) => p.offerBy === "campaign");
+  const manual = result.skipped.filter((s) => s.reason === "manual-offer").length;
+  const none = result.skipped.filter((s) => s.reason === "no-effect").length;
+  let text = `هيتخفض سعر ${result.changed} منتج.`;
+  if (sample) text += ` مثال: ${sample.name} من ${money(sample.price)} إلى ${money(sample.offer)} ج.م.`;
+  if (manual) text += ` ${manual} منتج ليه خصم مكتوب بإيدك، مش هيتغير.`;
+  if (none) text += ` ${none} منتج مفيش خصم يتطبق عليه (من غير سعر أو الخصم مش بيغير السعر).`;
+  out.textContent = text;
+  $("cApply").disabled = result.changed === 0;
+}
+
+function renderPickList() {
+  const query = $("cProdSearch").value.trim();
+  const list = $("cProdList");
+  list.replaceChildren();
+  for (const p of data.products.filter((p) => !query || p.name.includes(query))) {
+    const li = document.createElement("li");
+    const box = document.createElement("input");
+    box.type = "checkbox";
+    box.checked = picked.has(p.id);
+    box.addEventListener("change", () => {
+      box.checked ? picked.add(p.id) : picked.delete(p.id);
+      updateCampaignPreview();
+    });
+    const label = document.createElement("span");
+    label.textContent = p.name + (p.price != null ? " · " + money(p.price) + " ج.م" : "");
+    li.append(box, label);
+    list.append(li);
+  }
+}
+
+function syncScopeFields() {
+  const scope = $("cScope").value;
+  $("cCatWrap").classList.toggle("hidden", scope !== "category");
+  $("cProdWrap").classList.toggle("hidden", scope !== "products");
+  if (scope === "products") renderPickList();
+  updateCampaignPreview();
+}
+
+function openCampaign() {
+  const c = data.campaign;
+  fillCategories($("cCat"), c && c.category);
+  picked.clear();
+  if (c && c.active && Array.isArray(c.ids)) c.ids.forEach((id) => picked.add(id));
+  $("cTitle").value = (c && c.title) || "";
+  $("cText").value = (c && c.text) || "";
+  $("cType").value = (c && c.type) || "percent";
+  $("cValue").value = (c && c.value) || "";
+  $("cScope").value = (c && c.scope) || "all";
+  $("cStop").classList.toggle("hidden", !(c && c.active));
+  hide("app");
+  show("campaign");
+  syncScopeFields();
+  window.scrollTo({ top: 0 });
+}
+
+function closeCampaign() {
+  hide("campaign");
+  show("app");
+}
+
+$("openCampaign").addEventListener("click", openCampaign);
+$("cBack").addEventListener("click", closeCampaign);
+for (const id of ["cTitle", "cText", "cType", "cValue", "cCat"]) $(id).addEventListener("input", updateCampaignPreview);
+$("cScope").addEventListener("change", syncScopeFields);
+$("cProdSearch").addEventListener("input", renderPickList);
+
+$("cApply").addEventListener("click", async () => {
+  const form = readCampaignForm();
+  if (validateCampaign(form, data.categories, data.products).length) return;
+  $("cApply").disabled = true;
+  try {
+    say("بنفعّل الخصم…");
+    await commit((next) => {
+      next.products = applyCampaign(next.products, form).products;
+      next.campaign = campaignRecord(form);
+    }, "admin: start discount");
+    say("الخصم اشتغل. الموقع بيتحدث في خلال دقيقتين.");
+    closeCampaign();
+  } catch (error) {
+    say("فشل: " + error.message, true);
+    updateCampaignPreview();
+  }
+});
+
+$("cStop").addEventListener("click", async () => {
+  $("cStop").disabled = true;
+  try {
+    await commit((next) => {
+      next.products = clearCampaign(next.products);
+      delete next.campaign;
+    }, "admin: stop discount");
+    say("الخصم اتلغى والأسعار رجعت.");
+    closeCampaign();
+  } catch (error) {
+    say("فشل: " + error.message, true);
+  } finally {
+    $("cStop").disabled = false;
+  }
+});
+
+// ---- sign in ------------------------------------------------------------
+async function enter(user) {
+  await load();
+  hide("signIn");
+  show("app");
+  show("signOut");
+  if (user) say("أهلاً " + (user.name || user.login));
+}
+
+$("signInBtn").addEventListener("click", async () => {
+  token = $("token").value.trim();
+  if (!token) return say("الصق المفتاح الأول", true);
+  $("signInBtn").disabled = true;
+  try {
+    const user = await api("/user");
+    storeToken(token, $("remember").checked);
+    $("token").value = "";
+    await enter(user);
+  } catch (error) {
+    say(error.expired ? error.message : "المفتاح مش شغال: " + error.message, true);
+    token = "";
+  } finally {
+    $("signInBtn").disabled = false;
+  }
+});
+
+$("signOut").addEventListener("click", () => {
+  clearToken();
+  location.reload();
+});
+
+$("search").addEventListener("input", render);
+$("newProduct").addEventListener("click", () => openEditor(-1));
+$("cancelEdit").addEventListener("click", closeEditor);
+$("fImage").addEventListener("change", (event) => {
+  const file = event.target.files[0];
+  if (!file) return;
+  $("preview").src = URL.createObjectURL(file);
+  $("preview").style.display = "block";
+  $("fImageName").textContent = file.name;
+  newImage = file;
+});
+
+// ---- boot ---------------------------------------------------------------
+token = loadToken();
+if (token) {
+  api("/user")
+    .then((user) => enter(user))
+    .catch(() => {
+      clearToken();
+      token = "";
+    });
+}
+

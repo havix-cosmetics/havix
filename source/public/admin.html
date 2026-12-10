@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+        <meta name="robots" content="noindex,nofollow" />
+        <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://api.github.com; base-uri 'none'; form-action 'none'" />
+        <meta name="referrer" content="no-referrer" />
+        <title>لوحة تحكم HAVIX</title>
+        <style>
+            :root {
+                --ink: #0a0909;
+                --surface: #141011;
+                --line: rgb(206 154 137 / 0.18);
+                --line2: rgb(206 154 137 / 0.34);
+                --rose: #ce9a89;
+                --rose-soft: #efd3c6;
+                --text: #f3ece7;
+                --metal: linear-gradient(100deg, #e9c3b0 0%, #cf9682 40%, #a96a5a 72%, #dcb09c 100%);
+            }
+            * { box-sizing: border-box; }
+            body {
+                margin: 0;
+                background: var(--ink);
+                color: var(--text);
+                font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+                font-size: 15px;
+                line-height: 1.6;
+                -webkit-text-size-adjust: 100%;
+            }
+            header {
+                position: sticky;
+                top: 0;
+                z-index: 5;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+                padding: 12px 16px;
+                background: rgb(10 9 9 / 0.94);
+                border-bottom: 1px solid var(--line);
+                backdrop-filter: blur(8px);
+            }
+            header b { font-size: 1rem; letter-spacing: 0.02em; }
+            header .sub { font-size: 0.72rem; color: rgb(243 236 231 / 0.45); }
+            main { padding: 16px; max-width: 720px; margin: 0 auto 80px; }
+            .card {
+                border: 1px solid var(--line);
+                border-radius: 18px;
+                padding: 16px;
+                background: rgb(255 255 255 / 0.02);
+                margin-bottom: 14px;
+            }
+            h2 { font-size: 1.05rem; margin: 0 0 6px; }
+            p.hint { margin: 0 0 14px; font-size: 0.8rem; color: rgb(243 236 231 / 0.55); }
+            label { display: block; margin-bottom: 12px; }
+            label > span { display: block; font-size: 0.76rem; color: rgb(243 236 231 / 0.55); margin-bottom: 5px; }
+            input, select, textarea, button { font-family: inherit; font-size: 0.95rem; }
+            input[type='text'], input[type='password'], input[type='number'], input[type='search'], select, textarea {
+                width: 100%;
+                padding: 12px 13px;
+                border: 1px solid var(--line2);
+                border-radius: 13px;
+                background: rgb(255 255 255 / 0.04);
+                color: var(--text);
+            }
+            textarea { resize: vertical; }
+            label > span.file-box {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                padding: 9px 11px;
+                border: 1px dashed var(--line2);
+                border-radius: 13px;
+                background: rgb(255 255 255 / 0.03);
+                font-size: 0.9rem;
+                color: var(--text);
+                margin-bottom: 0;
+                cursor: pointer;
+            }
+            .file-box .file-btn {
+                flex: none;
+                padding: 7px 14px;
+                border-radius: 10px;
+                background: var(--metal);
+                color: #1a1210;
+                font-size: 0.85rem;
+                font-weight: 600;
+            }
+            .file-box .file-name { font-size: 0.82rem; color: rgb(243 236 231 / 0.55); }
+            .file-box input[type='file'] { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+            .btn {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 8px;
+                min-height: 46px;
+                padding: 0 20px;
+                border: 0;
+                border-radius: 999px;
+                background: var(--metal);
+                color: #1a1010;
+                font-weight: 600;
+                cursor: pointer;
+            }
+            .btn[disabled] { opacity: 0.5; }
+            .btn-ghost { background: transparent; color: var(--text); border: 1px solid var(--line2); }
+            .btn-danger { background: transparent; color: #e6a294; border: 1px solid rgb(230 162 148 / 0.4); }
+            .btn-danger.armed { background: #e6a294; border-color: #e6a294; color: #1a1210; font-weight: 600; }
+            .row { display: flex; flex-wrap: wrap; gap: 10px; }
+            .row > * { flex: 1 1 auto; }
+            .list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+            .item {
+                display: grid;
+                grid-template-columns: 56px 1fr auto;
+                gap: 12px;
+                align-items: center;
+                padding: 10px;
+                border: 1px solid var(--line);
+                border-radius: 14px;
+                background: rgb(255 255 255 / 0.015);
+            }
+            .item img { width: 56px; height: 72px; object-fit: cover; border-radius: 8px; background: #1c1616; }
+            .item .name { font-size: 0.9rem; }
+            .item .meta { font-size: 0.72rem; color: rgb(243 236 231 / 0.5); }
+            .item button { min-height: 38px; padding: 0 14px; font-size: 0.8rem; }
+            .toolbar { display: flex; gap: 8px; margin-bottom: 12px; }
+            .toolbar input { flex: 1; }
+            .status {
+                position: fixed;
+                inset-inline: 12px;
+                bottom: 12px;
+                padding: 12px 16px;
+                border-radius: 14px;
+                background: #1d1717;
+                border: 1px solid var(--line2);
+                font-size: 0.85rem;
+                display: none;
+            }
+            .status.on { display: block; }
+            .status.err { border-color: rgb(230 162 148 / 0.5); color: #f0b8ab; }
+            .pill { font-size: 0.7rem; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line2); color: var(--rose-soft); }
+            .hidden { display: none !important; }
+            .thumb-preview { width: 90px; height: 116px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); background: #1c1616; }
+            .steps { margin: 0; padding-inline-start: 18px; font-size: 0.82rem; color: rgb(243 236 231 / 0.65); }
+            .steps li { margin-bottom: 6px; }
+            a { color: var(--rose-soft); }
+            .check { display: flex; gap: 10px; align-items: flex-start; font-size: 0.82rem; color: rgb(243 236 231 / 0.7); }
+            .check input { width: auto; margin-top: 4px; }
+            .pick { max-height: 260px; overflow: auto; margin-top: 8px; }
+            .pick li { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; }
+            .pick input { width: auto; }
+            .pill-on { border-color: var(--rose); color: var(--rose-soft); }
+        </style>
+    </head>
+    <body>
+        <header>
+            <div>
+                <b>HAVIX</b>
+                <div class="sub">لوحة تحكم المنتجات</div>
+            </div>
+            <button class="btn btn-ghost hidden" id="signOut" type="button">خروج</button>
+        </header>
+
+        <main>
+            <!-- sign in -->
+            <section class="card" id="signIn">
+                <h2>دخول</h2>
+                <p class="hint">
+                    الصفحة دي بتعدل ملف المنتجات في الريبو مباشرة، وبعد الحفظ الموقع بيتحدث لوحده في خلال دقيقة.
+                </p>
+                <p class="hint" id="signInSteps">
+                    محتاج مفتاح وصول من جيت هاب مرة واحدة على الجهاز دا:
+                </p>
+                <ol class="steps" id="steps">
+                    <li>افتح <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noreferrer">github.com/settings/personal-access-tokens/new</a></li>
+                    <li>الاسم: havix admin، ومدة الصلاحية: 30 يوم</li>
+                    <li>Repository access: Only select repositories → havix</li>
+                    <li>Permissions → Repository permissions → Contents: Read and write</li>
+                    <li>Generate token وانسخه والصقه هنا</li>
+                </ol>
+                <label>
+                    <span>المفتاح</span>
+                    <input type="password" id="token" placeholder="github_pat_..." dir="ltr" autocomplete="off" />
+                </label>
+                <label class="check">
+                    <input type="checkbox" id="remember" />
+                    <span>افتكرني على الجهاز دا لمدة ٧ أيام (سيبها فاضية لو الجهاز مش بتاعك)</span>
+                </label>
+                <button class="btn" id="signInBtn" type="button">دخول</button>
+            </section>
+
+            <!-- list -->
+            <section id="app" class="hidden">
+                <div class="toolbar">
+                    <input type="search" id="search" placeholder="ابحث باسم المنتج" />
+                    <button class="btn btn-ghost" id="openCampaign" type="button">خصومات</button>
+                    <button class="btn" id="newProduct" type="button">+ منتج</button>
+                </div>
+                <p class="hint" id="count"></p>
+                <ul class="list" id="list"></ul>
+            </section>
+
+            <!-- editor -->
+            <section id="editor" class="card hidden">
+                <h2 id="editorTitle">تعديل منتج</h2>
+                <label><span>الاسم</span><input type="text" id="fName" /></label>
+                <label>
+                    <span>القسم</span>
+                    <select id="fCat"></select>
+                </label>
+                <label><span>قسم جديد (لو مش موجود فوق)</span><input type="text" id="fNewCat" placeholder="اكتب اسم القسم الجديد" /></label>
+                <div class="row">
+                    <label><span>السعر قبل الخصم (ج.م)</span><input type="number" id="fPrice" inputmode="numeric" min="0" step="1" /></label>
+                    <label><span>السعر بعد الخصم (اختياري)</span><input type="number" id="fWas" inputmode="numeric" min="0" step="1" /></label>
+                </div>
+                <label><span>الحجم / الوحدة</span><input type="text" id="fSize" placeholder="١ لتر، المجموعة، ..." /></label>
+                <label><span>وصف قصير</span><textarea id="fNote" rows="2"></textarea></label>
+                <label>
+                    <span>الصورة</span>
+                    <span class="file-box">
+                        <span class="file-btn">اختار صورة</span>
+                        <span class="file-name" id="fImageName">مفيش صورة مختارة</span>
+                        <input type="file" id="fImage" accept="image/*" />
+                    </span>
+                </label>
+                <img class="thumb-preview" id="preview" alt="" />
+                <div class="row" style="margin-top: 14px">
+                    <button class="btn" id="saveProduct" type="button">حفظ</button>
+                    <button class="btn btn-ghost" id="cancelEdit" type="button">إلغاء</button>
+                    <button class="btn btn-danger" id="deleteProduct" type="button">حذف المنتج</button>
+                </div>
+            </section>
+
+            <!-- discounts -->
+            <section id="campaign" class="card hidden">
+                <h2>الخصومات</h2>
+                <p class="hint" id="campaignState"></p>
+                <label><span>عنوان البانر اللي بيظهر فوق الموقع</span><input type="text" id="cTitle" maxlength="80" placeholder="خصم ٢٠٪ على البروتينات" /></label>
+                <label><span>سطر إضافي (اختياري)</span><input type="text" id="cText" maxlength="120" placeholder="لحد آخر الأسبوع" /></label>
+                <div class="row">
+                    <label><span>نوع الخصم</span>
+                        <select id="cType"><option value="percent">نسبة ٪</option><option value="fixed">مبلغ ثابت (ج.م)</option></select>
+                    </label>
+                    <label><span>قيمة الخصم</span><input type="number" id="cValue" inputmode="numeric" min="1" step="1" /></label>
+                </div>
+                <label><span>على إيه؟</span>
+                    <select id="cScope">
+                        <option value="all">كل المنتجات</option>
+                        <option value="category">قسم كامل</option>
+                        <option value="products">منتجات محددة</option>
+                    </select>
+                </label>
+                <label id="cCatWrap" class="hidden"><span>القسم</span><select id="cCat"></select></label>
+                <div id="cProdWrap" class="hidden">
+                    <input type="search" id="cProdSearch" placeholder="ابحث عن منتج" />
+                    <ul class="list pick" id="cProdList"></ul>
+                </div>
+                <p class="hint" id="cPreview"></p>
+                <div class="row" style="margin-top: 14px">
+                    <button class="btn" id="cApply" type="button">فعّل الخصم</button>
+                    <button class="btn btn-danger" id="cStop" type="button">إلغاء الخصم</button>
+                    <button class="btn btn-ghost" id="cBack" type="button">رجوع</button>
+                </div>
+            </section>
+        </main>
+
+        <div class="status" id="status"></div>
+
+        <script type="module" src="./admin.js"></script>
+    </body>
+</html>

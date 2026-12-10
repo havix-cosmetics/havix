@@ -1,0 +1,51 @@
+import emblem from "./photos/havix-emblem.png";
+
+// Home hero (poster layout). One offer line, one CTA, brand mark on top.
+const fmt = (n) => n.toLocaleString("ar-EG");
+
+// cheapest 1-litre protein, using the discounted price when there is one
+function fromPrice(products) {
+  const list = products
+    .filter((p) => p.cat === "البروتينات" && p.size === "١ لتر")
+    .map((p) => (p.offer != null && p.offer < p.price ? p.offer : p.price))
+    .filter((n) => typeof n === "number");
+  return list.length ? Math.min(...list) : null;
+}
+
+export default function Hero({ waHref, products = [], sections = 0 }) {
+  const from = fromPrice(products);
+  const count = products.length;
+  return (
+    <section className="hvA2" aria-labelledby="hv-hero-title">
+      <div className="hvA2-in">
+        <img className="hvA2-emblem" src={emblem} alt="HAVIX" width="70" height="70" />
+        <p className="hvA2-kicker">
+          <span dir="ltr">HAVIX</span> <i aria-hidden="true">·</i> كتالوج ٢٠٢٦
+        </p>
+        <h1 className="hvA2-title" id="hv-hero-title">
+          بروتينات وأجهزة<em>ومستلزمات صالونات</em>
+        </h1>
+        {from != null && (
+          <div className="hvA2-offer">
+            <b>من {fmt(from)} ج.م</b>
+            <span>للبروتين ١ لتر</span>
+          </div>
+        )}
+        <p className="hvA2-sub">
+          {fmt(count)} منتج في {fmt(sections)} قسم، بسعر واضح على كل منتج.
+          تختار، تحط في السلة، وتطلب على واتساب. توصيل لكل محافظات مصر.
+        </p>
+        <div className="hvA2-cta">
+          <a className="hvA2-btn" href={waHref} target="_blank" rel="noreferrer">اطلب على واتساب</a>
+          <a className="hvA2-link" href="#products">تصفح الكتالوج</a>
+        </div>
+        <ul className="hvA2-stats">
+          <li><b>{fmt(count)}</b><span>منتج</span></li>
+          <li><b>{fmt(sections)}</b><span>قسم</span></li>
+          <li><b>٢٧</b><span>محافظة</span></li>
+          <li><b>١ دقيقة</b><span>للطلب</span></li>
+        </ul>
+      </div>
+    </section>
+  );
+}

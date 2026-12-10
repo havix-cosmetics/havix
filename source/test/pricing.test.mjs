@@ -1,0 +1,64 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { computeOffer, validateCampaign, applyCampaign, clearCampaign } from "../public/pricing.js";
+
+const prods = () => [
+  { id: 1, cat: "A", price: 1000, offer: null },
+  { id: 2, cat: "A", price: 15, offer: null },
+  { id: 3, cat: "B", price: 500, offer: 400 },       // hand-typed offer
+  { id: 4, cat: "B", price: null, offer: null },     // price on WhatsApp
+  { id: 5, cat: "B", price: 200, offer: null },
+];
+
+test("percent and fixed rounding", () => {
+  assert.equal(computeOffer(1100, "percent", 20), 880);
+  assert.equal(computeOffer(15, "percent", 10), 14);       // 13.5 rounds to 14
+  assert.equal(computeOffer(100, "fixed", 30), 70);
+});
+test("never produces offer >= price or <= 0", () => {
+  assert.equal(computeOffer(100, "fixed", 100), null);
+  assert.equal(computeOffer(100, "fixed", 250), null);
+  assert.equal(computeOffer(1, "percent", 10), null);      // rounds back to 1: no effect
+  assert.equal(computeOffer(null, "percent", 10), null);
+  assert.equal(computeOffer(0, "percent", 10), null);
+});
+test("validation", () => {
+  const ok = { title: "x", type: "percent", value: 20, scope: "all" };
+  assert.deepEqual(validateCampaign(ok, ["A"], prods()), []);
+  assert.ok(validateCampaign({ ...ok, value: 0 }).length);
+  assert.ok(validateCampaign({ ...ok, value: 95 }).length);
+  assert.ok(validateCampaign({ ...ok, title: "  " }).length);
+  assert.ok(validateCampaign({ ...ok, scope: "category", category: "Z" }, ["A"]).length);
+  assert.ok(validateCampaign({ ...ok, scope: "products", ids: [] }, [], prods()).length);
+  assert.ok(validateCampaign({ ...ok, scope: "products", ids: [99] }, [], prods()).length);
+  assert.ok(validateCampaign({ ...ok, type: "bogus" }).length);
+});
+test("scope all keeps price, skips manual offers and no-price products", () => {
+  const r = applyCampaign(prods(), { scope: "all", type: "percent", value: 10 });
+  const by = Object.fromEntries(r.products.map((p) => [p.id, p]));
+  assert.equal(by[1].offer, 900); assert.equal(by[1].price, 1000); assert.equal(by[1].offerBy, "campaign");
+  assert.equal(by[3].offer, 400); assert.equal(by[3].offerBy, undefined);
+  assert.equal(by[4].offer, null);
+  assert.equal(r.changed, 3);
+  assert.deepEqual(r.skipped.map((s) => s.id).sort(), [3, 4]);
+});
+test("scope category and products", () => {
+  let r = applyCampaign(prods(), { scope: "category", category: "A", type: "fixed", value: 100 });
+  assert.equal(r.products[0].offer, 900);
+  assert.equal(r.products[1].offer, null);     // 15 - 100 <= 0
+  assert.equal(r.products[4].offer, null);     // other category
+  r = applyCampaign(prods(), { scope: "products", ids: [5], type: "percent", value: 50 });
+  assert.equal(r.products[4].offer, 100); assert.equal(r.products[0].offer, null);
+});
+test("re-applying a different campaign replaces the old campaign offers only", () => {
+  const first = applyCampaign(prods(), { scope: "all", type: "percent", value: 10 }).products;
+  const second = applyCampaign(first, { scope: "category", category: "A", type: "percent", value: 50 }).products;
+  const by = Object.fromEntries(second.map((p) => [p.id, p]));
+  assert.equal(by[1].offer, 500); assert.equal(by[5].offer, null); assert.equal(by[3].offer, 400);
+});
+test("clear removes only campaign offers", () => {
+  const applied = applyCampaign(prods(), { scope: "all", type: "percent", value: 10 }).products;
+  const cleared = clearCampaign(applied);
+  assert.equal(cleared[0].offer, null); assert.equal("offerBy" in cleared[0], false);
+  assert.equal(cleared[2].offer, 400);
+});
