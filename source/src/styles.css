@@ -524,6 +524,43 @@ html.hv-motion .hv-hero-glow {
   display: flex;
   min-width: 0;
 }
+/* A tap on a card is acknowledged by the card itself, not by the browser painting the
+   product name blue: no tap highlight and no text selection on card titles and links,
+   and a short pressed state so the tap still feels like it landed. */
+.hv-card,
+.hv-card-name,
+.hv-card-name a,
+.hv-card .hv-order,
+.hv-band-item,
+.hv-band-name,
+.hv-pdp-related-list a,
+.hv-pdp-related-name {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.hv-card:active {
+  border-color: var(--hv-line-2);
+  box-shadow: 0 8px 20px #00000061;
+}
+.hv-card-media:active {
+  filter: brightness(0.9);
+}
+.hv-card-name a:active {
+  color: var(--hv-rose-soft);
+}
+.hv-card .hv-order:active {
+  transform: translateY(1px);
+}
+.hv-band-item:active {
+  opacity: 1;
+  transform: translateY(1px) scale(0.985);
+}
+.hv-pdp-related-list a:active {
+  border-color: var(--hv-rose);
+  background: #ffffff0d;
+}
 .hv-card {
   width: 100%;
   transform: perspective(900px) rotateX(var(--tilt-x, 0deg))
