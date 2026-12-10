@@ -1878,7 +1878,10 @@ function zp({ cart: e, go: t, back: n }) {
                         }),
                         u.jsx("p", {
                           className: "hv-cart-line-total",
-                          children: Te(r.total),
+                          children:
+                            effectivePrice(r.product) === null
+                              ? "—"
+                              : Te(r.total),
                         }),
                       ],
                     },
@@ -2212,7 +2215,12 @@ function _p({ cart: e, go: t, back: n }) {
                                 }),
                               ],
                             }),
-                            u.jsx("em", { children: Te(y.total) }),
+                            u.jsx("em", {
+                              children:
+                                effectivePrice(y.product) === null
+                                  ? "—"
+                                  : Te(y.total),
+                            }),
                           ],
                         },
                         y.id,
