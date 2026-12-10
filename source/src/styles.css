@@ -999,8 +999,8 @@ html.hv-motion .hv-hero-glow {
     background-color 0.2s ease;
   -webkit-tap-highlight-color: transparent;
 }
-.hv-chip:hover {
-  border-color: var(--hv-line-2);
+.hv-chip:hover:not([aria-pressed="true"]) {
+  background: #ffffff0a;
   color: var(--hv-text);
 }
 .hv-chip[aria-pressed="true"] {

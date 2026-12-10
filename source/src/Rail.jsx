@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 // A one-line horizontal row with prev/next arrows that move exactly one card.
 // RTL-aware: "next" moves in the reading direction. Arrows sit outside the row edges,
 // disable at the start and end, and are hidden on narrow screens (swipe instead).
-export default function Rail({ label, className = "", children }) {
+export default function Rail({ label, className = "", resetKey = null, children }) {
   const scroller = useRef(null);
   const [edge, setEdge] = useState({ start: true, end: true });
 
@@ -30,6 +30,12 @@ export default function Rail({ label, className = "", children }) {
       window.removeEventListener("resize", measure);
     };
   }, [measure]);
+
+  // used by the category strip: a new search must not leave the strip scrolled away from "الكل"
+  useEffect(() => {
+    const el = scroller.current;
+    if (el) el.scrollTo({ left: 0, top: 0, behavior: "auto" });
+  }, [resetKey]);
 
   const move = useCallback((direction) => {
     const el = scroller.current;

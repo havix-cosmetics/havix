@@ -910,6 +910,7 @@ function Sp({ cart: e, go: t }) {
       }),
       u.jsx(Rail, {
         label: "أقسام المنتجات",
+        resetKey: o.trim() !== "",
         children: u.jsxs("div", {
           className: "hv-chips",
           "data-rail-items": "",
