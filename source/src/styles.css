@@ -1876,10 +1876,37 @@ html.hv-motion .hv-mote {
   color: var(--hv-text);
   background: #ffffff04;
 }
+/* The whole bottle, never a crop: the framed box holds the picture, a blurred copy of the
+   same picture fills whatever the frame has left over. */
+.hv-pdp-related-list .hv-rel-media {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 2 / 3;
+  border-radius: 10px;
+  background: #0d0a0b;
+}
+.hv-rel-media::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-size: cover;
+  background-position: center;
+  filter: blur(16px) brightness(0.42) saturate(1.15);
+  transform: scale(1.08);
+  pointer-events: none;
+}
+.hv-rel-media.is-loaded::before {
+  background-image: var(--shot);
+}
 .hv-pdp-related-list img {
+  position: relative;
+  z-index: 1;
   width: 100%;
-  height: 150px;
-  object-fit: cover;
+  height: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: contain;
   border-radius: 10px;
   display: block;
 }

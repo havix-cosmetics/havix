@@ -155,7 +155,7 @@ function priceOf(product) {
 }
 // the blurred backdrop behind a product picture only paints once the picture is there
 function shotLoaded(ev) {
-  const box = ev.currentTarget.closest(".hv-card-media, .hv-pdp-media, .hv-band-shot, .hv-thumb");
+  const box = ev.currentTarget.closest(".hv-card-media, .hv-pdp-media, .hv-band-shot, .hv-thumb, .hv-rel-media");
   if (box) box.classList.add("is-loaded");
 }
 function hasOffer(product) {
@@ -1478,13 +1478,18 @@ function Cp({ product: e, cart: t, go: n, back: r }) {
                             n({ name: "product", id: h.id }));
                         },
                         children: [
-                          u.jsx("img", {
-                            src: h.thumb,
-                            alt: "عبوة " + h.name,
-                            width: 120,
-                            height: 160,
-                            loading: "lazy",
-                            decoding: "async",
+                          u.jsx("span", {
+                            className: "hv-rel-media",
+                            style: { "--shot": `url("${h.thumb}")` },
+                            children: u.jsx("img", {
+                              src: h.thumb,
+                              alt: "عبوة " + h.name,
+                              width: 120,
+                              height: 160,
+                              loading: "lazy",
+                              decoding: "async",
+                              onLoad: shotLoaded,
+                            }),
                           }),
                           u.jsx("span", {
                             className: "hv-pdp-related-name",
