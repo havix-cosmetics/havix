@@ -2530,7 +2530,7 @@ html.hv-motion .hv-mote {
 .hv .hv-brand-img-foot{height:auto}
 
 /* ---- category chips: wrap on desktop, scroll with an edge fade on phones ---- */
-@media (min-width: 761px){.hv .hv-chips{flex-wrap:nowrap;overflow:visible}}
+
 @media (max-width: 760px){.hv .hv-chips{-webkit-mask-image:linear-gradient(to left,#000 88%,transparent);mask-image:linear-gradient(to left,#000 88%,transparent)}}
 
 /* ---- sticky order bubble gets out of the way while scrolling down ---- */
@@ -2729,9 +2729,30 @@ select option:disabled {
   }
 }
 
-/* the rail owns the scrolling; the chips row inside it stays on one line */
-.hv-rail-scroll .hv-chips {
-  flex-wrap: nowrap;
-  overflow: visible;
-  margin-bottom: 0;
+/* mobile: the rail owns the scrolling and the chips stay on one swipeable line */
+@media (max-width: 760px) {
+  .hv-rail-scroll .hv-chips {
+    flex-wrap: nowrap;
+    overflow: visible;
+    margin-bottom: 0;
+  }
+}
+/* desktop and tablet: wrap onto as many lines as it takes, every category visible, no arrows */
+@media (min-width: 761px) {
+  .hv-rail {
+    padding-inline: 0;
+    margin-bottom: 0;
+  }
+  .hv-rail-scroll {
+    overflow: visible;
+  }
+  .hv-rail-btn {
+    display: none;
+  }
+  .hv-rail-scroll .hv-chips {
+    flex-wrap: wrap;
+    overflow: visible;
+    row-gap: 8px;
+    margin-bottom: clamp(18px, 4vw, 26px);
+  }
 }
