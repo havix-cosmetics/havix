@@ -624,7 +624,7 @@ function updateCampaignPreview() {
   if (sample) text += ` مثال: ${sample.name} من ${money(sample.price)} إلى ${money(sample.offer)} ج.م.`;
   if (result.manual) text += ` ${result.manual} منتج ليه خصم مكتوب بإيدك، ومكتوبك بيكسب فمش هيتغير.`;
   if (result.noPrice) text += ` ${result.noPrice} منتج من غير سعر، مفيش حاجة يتحسب عليها.`;
-  if (result.noEffect) text += ` ${result.noEffect} منتج الخصم مش بيوصل لسعر أقل (المبلغ أكبر من سعره، أو النسبة بتقرّب لنفس السعر).`;
+  if (result.noEffect) text += ` في ${result.noEffect} منتج الخصم مش بيوصل لسعر أقل (المبلغ أكبر من سعره، أو النسبة بتقرّب لنفس السعر).`;
   out.textContent = text;
   $("cApply").disabled = result.changed === 0;
 }
