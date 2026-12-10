@@ -148,9 +148,10 @@ function Rl() {
 function waNumber() {
   return Gs().whatsapp;
 }
-const dp = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
+// Every number the site prints is Latin, including the ones inside product names and units.
+// ce stays as the single place numbers pass through, so there is one rule and no stragglers.
 function ce(e) {
-  return e.replace(/[0-9]/g, (t) => dp[Number(t)]);
+  return String(e);
 }
 function Vn(e) {
   return ce(e.toLocaleString("en-US"));
@@ -163,6 +164,11 @@ function Te(e) {
 // points the site uses, and each one just forwards to the shared module.
 function priceOf(product) {
   return productPrices(product, Gs().campaigns);
+}
+// the blurred backdrop behind a product picture only paints once the picture is there
+function shotLoaded(ev) {
+  const box = ev.currentTarget.closest(".hv-card-media, .hv-pdp-media, .hv-band-shot, .hv-thumb");
+  if (box) box.classList.add("is-loaded");
 }
 function hasOffer(product) {
   return priceOf(product).hasOffer;
@@ -375,7 +381,7 @@ function vp(e) {
   const n = normalizePhone(e.phone);
   return (
     /^01[0125][0-9]{8}$/.test(n) ||
-      (t.phone = "رقم موبايل مصري، ١١ رقم يبدأ ب ٠١"),
+      (t.phone = "رقم موبايل مصري، 11 رقم يبدأ ب 01"),
     e.governorate || (t.governorate = "اختار المحافظة"),
     e.address.trim().length < 10 &&
       (t.address = "اكتب العنوان بالتفصيل: الشارع، رقم العمارة، علامة مميزة"),
@@ -629,10 +635,10 @@ function wp() {
 }
 const oi = [
   { key: "all", label: "كل الأسعار", test: () => !0 },
-  { key: "u500", label: "أقل من ٥٠٠", test: (e) => e < 500 },
-  { key: "500-1000", label: "٥٠٠ – ١٠٠٠", test: (e) => e >= 500 && e <= 1e3 },
-  { key: "1000-2000", label: "١٠٠٠ – ٢٠٠٠", test: (e) => e > 1e3 && e <= 2e3 },
-  { key: "o2000", label: "أكتر من ٢٠٠٠", test: (e) => e > 2e3 },
+  { key: "u500", label: "أقل من 500", test: (e) => e < 500 },
+  { key: "500-1000", label: "500 – 1000", test: (e) => e >= 500 && e <= 1e3 },
+  { key: "1000-2000", label: "1000 – 2000", test: (e) => e > 1e3 && e <= 2e3 },
+  { key: "o2000", label: "أكتر من 2000", test: (e) => e > 2e3 },
 ];
 function fo({ product: e, onOpen: t, onAdd: n, go: r }) {
   return u.jsxs("article", {
@@ -649,6 +655,7 @@ function fo({ product: e, onOpen: t, onAdd: n, go: r }) {
             src: e.thumb,
             alt: "عبوة " + e.name + (e.size ? "، " + e.size : ""),
             loading: "lazy",
+            onLoad: shotLoaded,
             decoding: "async",
             width: 360,
             height: 480,
@@ -944,6 +951,8 @@ function kp({ items: e, index: t, anchorTop: n, onClose: r, onMove: l }) {
               u.jsx("img", {
                 src: i.img,
                 alt: "عبوة " + i.name + (i.size ? "، " + i.size : ""),
+                loading: "lazy",
+                onLoad: shotLoaded,
                 width: 680,
                 height: 900,
                 decoding: "async",
@@ -1412,6 +1421,7 @@ function Cp({ product: e, cart: t, go: n, back: r }) {
               u.jsx("img", {
                 src: e.img,
                 alt: "عبوة " + e.name + (e.size ? "، " + e.size : ""),
+                onLoad: shotLoaded,
                 width: 680,
                 height: 900,
                 decoding: "async",
@@ -1690,13 +1700,18 @@ function zp({ cart: e, go: t, back: n }) {
                     {
                       className: "hv-cart-line",
                       children: [
-                        u.jsx("img", {
-                          src: r.product.thumb,
-                          alt: "عبوة " + r.product.name,
-                          width: 90,
-                          height: 120,
-                          loading: "lazy",
-                          decoding: "async",
+                        u.jsx("span", {
+                          className: "hv-thumb",
+                          style: { "--shot": `url("${r.product.thumb}")` },
+                          children: u.jsx("img", {
+                            src: r.product.thumb,
+                            alt: "عبوة " + r.product.name,
+                            width: 90,
+                            height: 120,
+                            loading: "lazy",
+                            decoding: "async",
+                            onLoad: shotLoaded,
+                          }),
                         }),
                         u.jsxs("div", {
                           className: "hv-cart-line-main",
@@ -2099,13 +2114,18 @@ function _p({ cart: e, go: t, back: n }) {
                         {
                           className: "hv-checkout-line",
                           children: [
-                            u.jsx("img", {
-                              src: y.product.thumb,
-                              alt: "عبوة " + y.product.name,
-                              width: 46,
-                              height: 46,
-                              loading: "lazy",
-                              decoding: "async",
+                            u.jsx("span", {
+                              className: "hv-thumb hv-thumb-sm",
+                              style: { "--shot": `url("${y.product.thumb}")` },
+                              children: u.jsx("img", {
+                                src: y.product.thumb,
+                                alt: "عبوة " + y.product.name,
+                                width: 46,
+                                height: 46,
+                                loading: "lazy",
+                                decoding: "async",
+                                onLoad: shotLoaded,
+                              }),
                             }),
                             u.jsxs("div", {
                               className: "hv-checkout-line-main",
@@ -2415,14 +2435,19 @@ function Rp({ go: e }) {
                     (ev.preventDefault(), e({ name: "product", id: i.id }));
                   },
                   children: [
-                    u.jsx("img", {
-                      src: i.thumb,
-                      alt: "عبوة " + i.name,
-                      width: 132,
-                      height: 176,
-                      loading: "lazy",
-                      decoding: "async",
-                      draggable: false,
+                    u.jsx("span", {
+                      className: "hv-band-shot",
+                      style: { "--shot": `url("${i.thumb}")` },
+                      children: u.jsx("img", {
+                        src: i.thumb,
+                        alt: "عبوة " + i.name,
+                        width: 132,
+                        height: 176,
+                        loading: "lazy",
+                        decoding: "async",
+                        draggable: false,
+                        onLoad: shotLoaded,
+                      }),
                     }),
                     hasOffer(i)
                       ? u.jsx("span", {
@@ -2713,14 +2738,14 @@ function Mp() {
                             children: [
                               u.jsx("span", {
                                 className: "hv-why-num",
-                                children: "١",
+                                children: "1",
                               }),
                               u.jsxs("div", {
                                 children: [
                                   u.jsx("h3", { children: "لتر كامل" }),
                                   u.jsx("p", {
                                     children:
-                                      "١٠٠٠ مل في العبوة، تكفي البيت وتكفي الصالون.",
+                                      "1000 مل في العبوة، تكفي البيت وتكفي الصالون.",
                                   }),
                                 ],
                               }),
@@ -2731,7 +2756,7 @@ function Mp() {
                             children: [
                               u.jsx("span", {
                                 className: "hv-why-num",
-                                children: "٢",
+                                children: "2",
                               }),
                               u.jsxs("div", {
                                 children: [
@@ -2751,7 +2776,7 @@ function Mp() {
                             children: [
                               u.jsx("span", {
                                 className: "hv-why-num",
-                                children: "٣",
+                                children: "3",
                               }),
                               u.jsxs("div", {
                                 children: [
@@ -2771,7 +2796,7 @@ function Mp() {
                             children: [
                               u.jsx("span", {
                                 className: "hv-why-num",
-                                children: "٤",
+                                children: "4",
                               }),
                               u.jsxs("div", {
                                 children: [

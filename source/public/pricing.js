@@ -11,9 +11,10 @@
 // starts computing a price on its own (see test/pricing.test.mjs).
 
 // ---- numbers as the site writes them ---------------------------------------
-const AR = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
+// Latin digits everywhere: prices, percentages and fixed amounts print the way he reads a
+// price tag.
 export function arDigits(value) {
-  return String(value).replace(/[0-9]/g, (d) => AR[Number(d)]);
+  return String(value);
 }
 export function arMoney(value) {
   if (typeof value !== "number" || !Number.isFinite(value)) return "";

@@ -199,7 +199,7 @@
                 </label>
                 <label class="check">
                     <input type="checkbox" id="remember" />
-                    <span>افتكرني على الجهاز دا لمدة ٧ أيام (سيبها فاضية لو الجهاز مش بتاعك)</span>
+                    <span>افتكرني على الجهاز دا لمدة 7 أيام (سيبها فاضية لو الجهاز مش بتاعك)</span>
                 </label>
                 <button class="btn" id="signInBtn" type="button">دخول</button>
             </section>
@@ -227,14 +227,16 @@
                 </label>
                 <label><span>قسم جديد (لو مش موجود فوق)</span><input type="text" id="fNewCat" placeholder="اكتب اسم القسم الجديد" /></label>
                 <div class="row">
-                    <label><span>السعر قبل الخصم (ج.م)</span><input type="number" id="fPrice" inputmode="numeric" min="0" step="1" /></label>
-                    <label><span>السعر بعد الخصم (اختياري — بيثبت وبيغلب أي عرض)</span><input type="number" id="fWas" inputmode="numeric" min="0" step="1" /></label>
+                    <label><span>السعر قبل الخصم (ج.م)</span><input type="text" id="fPrice" inputmode="numeric" autocomplete="off" /></label>
+                    <label><span>السعر بعد الخصم (اختياري — بيثبت وبيغلب أي عرض)</span><input type="text" id="fWas" inputmode="numeric" autocomplete="off" /></label>
                     <p class="hint" id="fSource"></p>
                     <button class="btn btn-ghost hidden" id="fClear" type="button">شيل خصمي وأرجع للسعر الأصلي</button>
                 </div>
                 <label><span>الحجم / الوحدة</span><input type="text" id="fSize" placeholder="١ لتر، المجموعة، ..." /></label>
                 <label><span>المخزون</span><select id="fStock"><option value="متوفر">متوفر</option><option value="آخر قطعة">آخر قطعة</option><option value="خلص">خلص</option></select></label>
                 <label><span>وصف قصير</span><textarea id="fNote" rows="2"></textarea></label>
+                <label><span>المميزات (نقطة في كل سطر)</span><textarea id="fFeatures" rows="5" placeholder="بيرطب الشعر بعمق.&#10;من غير فورمالين."></textarea></label>
+                <label><span>طريقة الاستخدام (نقطة في كل سطر)</span><textarea id="fUsage" rows="3" placeholder="للاستخدام الاحترافي."></textarea></label>
                 <label>
                     <span>الصورة</span>
                     <span class="file-box">
@@ -267,7 +269,7 @@
                     <label><span>نوع الخصم</span>
                         <select id="cType"><option value="percent">نسبة ٪</option><option value="fixed">مبلغ ثابت (ج.م)</option></select>
                     </label>
-                    <label><span>قيمة الخصم</span><input type="number" id="cValue" inputmode="numeric" min="1" step="1" /></label>
+                    <label><span>قيمة الخصم</span><input type="text" id="cValue" inputmode="numeric" autocomplete="off" /></label>
                 </div>
                 <label><span>على إيه؟</span>
                     <select id="cScope">
@@ -290,8 +292,8 @@
                     <label><span>اختصارات بتفضي التاريخ وتقدر تعدله</span>
                         <select id="cDur">
                             <option value="manual" selected>يدوي — من غير تاريخ</option>
-                            <option value="1">١ يوم من دلوقتي</option>
-                            <option value="2">٢ يوم من دلوقتي</option>
+                            <option value="1">1 يوم من دلوقتي</option>
+                            <option value="2">2 يوم من دلوقتي</option>
                             <option value="7">أسبوع من دلوقتي</option>
                             <option value="30">شهر من دلوقتي</option>
                         </select>
@@ -311,7 +313,7 @@
                 <p class="hint">اختار المنتجات اللي تظهر في الشريط المتحرك تحت الهيدر، ورتّبها زي ما تحب. الترتيب هنا هو ترتيب ظهورها. وانت مشغّل خصم، الشريط بيعرض المنتجات اللي عليها خصم بدل المختارات، وأول ما تقفل الخصم بيرجع لاختيارك.</p>
                 <label class="check"><input type="checkbox" id="featOn" /> <span style="display:inline">اظهر شريط المختارات في الموقع</span></label>
                 <label><span>دوّر على منتج تضيفه</span><input type="search" id="featSearch" placeholder="اسم المنتج أو القسم" /></label>
-                <h3 style="margin-top:18px">هيظهر في الشريط (<span id="featCount">٠</span>)</h3>
+                <h3 style="margin-top:18px">هيظهر في الشريط (<span id="featCount">0</span>)</h3>
                 <ul class="list" id="featChosen"></ul>
                 <h3 style="margin-top:18px">باقي المنتجات</h3>
                 <ul class="list" id="featList"></ul>

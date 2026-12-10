@@ -69,7 +69,7 @@ test("a campaign record gets a stable id and needs no name", () => {
   assert.equal(r.active, true);
   assert.equal(r.title, autoTitle({ type: "percent", value: 10, scope: "all" }));
   assert.equal(r.title, "خصم 10٪ على كل الموقع");
-  assert.equal(autoTitle({ type: "fixed", value: 50, scope: "category", category: "البروتينات" }), "خصم ٥٠ ج.م على البروتينات");
+  assert.equal(autoTitle({ type: "fixed", value: 50, scope: "category", category: "البروتينات" }), "خصم 50 ج.م على البروتينات");
 });
 
 test("legacy single campaign still reads as a one-item list", () => {
@@ -289,7 +289,7 @@ test("cart totals are the sum of the resolved line prices", () => {
 test("the badge text follows the winning campaign's type", () => {
   const list = [C({ id: "pct", value: 10 }), C({ id: "fix", type: "fixed", value: 50 })];
   assert.equal(discountLabel({ price: 1000, offer: 900, offerBy: "campaign", offerCampaign: "pct" }, list), "خصم 10٪");
-  assert.equal(discountLabel({ price: 1000, offer: 950, offerBy: "campaign", offerCampaign: "fix" }, list), "خصم ٥٠ ج.م");
+  assert.equal(discountLabel({ price: 1000, offer: 950, offerBy: "campaign", offerCampaign: "fix" }, list), "خصم 50 ج.م");
   assert.equal(discountLabel({ price: 1200, offer: 1000 }, list), "خصم 17٪");
   assert.equal(discountPercent({ price: 1200, offer: 1000 }, list), 17);
   assert.equal(discountLabel({ price: 1200 }, list), "");
@@ -449,15 +449,24 @@ test("a single-product campaign gets its own id, never the product's id", () => 
   assert.equal(productPrices(old, [{ id: 1, active: true, type: "percent", value: 10 }]).final, 900);
 });
 
-test("guard: every percentage prints in Latin digits, prices stay Arabic-Indic", () => {
+test("guard: every number the site prints is Latin", () => {
   const pct = discountLabel({ price: 1000, offer: 850, offerBy: "campaign", offerCampaign: "c" }, [{ id: "c", active: true, type: "percent", value: 15 }]);
   assert.equal(pct, "خصم 15٪");
   const money = discountLabel({ price: 1000, offer: 950, offerBy: "campaign", offerCampaign: "c" }, [{ id: "c", active: true, type: "fixed", value: 50 }]);
-  assert.equal(money, "خصم ٥٠ ج.م", "a fixed amount is money and keeps its Arabic digits");
+  assert.equal(money, "خصم 50 ج.م", "a fixed amount is money and prints Latin digits like every other number");
   assert.match(bannerText([{ price: 1000, offer: 850, offerBy: "campaign", offerCampaign: "c" }], [{ id: "c", active: true, type: "percent", value: 15 }]), /15٪$/);
   assert.equal(autoTitle({ type: "percent", value: 15, scope: "all" }), "خصم 15٪ على كل الموقع");
-  const src = read("public/pricing.js");
-  assert.equal(/arDigits\(pct\)|arDigits\(Number\(c\.value\)\) \+ "٪"|arDigits\(discountPercent/.test(src), false, "a percentage went back to Arabic digits");
+  // nothing these functions print may carry an Arabic-Indic digit, percentages or money
+  const AR = /[\u0660-\u0669]/;
+  for (const label of [
+    pct,
+    money,
+    discountLabel({ price: 1200, offer: 1000 }, []),
+    autoTitle({ type: "percent", value: 15, scope: "all" }),
+    autoTitle({ type: "fixed", value: 50, scope: "category", category: CAT }),
+    bannerText([{ price: 1000, offer: 850, offerBy: "campaign", offerCampaign: "c" }], [{ id: "c", active: true, type: "percent", value: 15 }]),
+  ])
+    assert.equal(AR.test(label), false, "Arabic-Indic digits came back: " + label);
 });
 
 // ---- offers: a named container over several lines, each resolved like a campaign ----

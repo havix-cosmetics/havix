@@ -1,12 +1,12 @@
 import emblem from "./photos/havix-emblem.webp";
 
 // Home hero (poster layout). One offer line, one CTA, brand mark on top.
-const fmt = (n) => n.toLocaleString("ar-EG");
+const fmt = (n) => n.toLocaleString("en-US");
 
 // cheapest 1-litre protein, using the discounted price when there is one
 function fromPrice(products) {
   const list = products
-    .filter((p) => p.cat === "البروتينات" && p.size === "١ لتر")
+    .filter((p) => p.cat === "البروتينات" && p.size === "1 لتر")
     .map((p) => (p.offer != null && p.offer < p.price ? p.offer : p.price))
     .filter((n) => typeof n === "number");
   return list.length ? Math.min(...list) : null;
@@ -20,7 +20,7 @@ export default function Hero({ waHref, products = [], sections = 0, activity = n
       <div className="hvA2-in">
         <img className="hvA2-emblem" src={emblem} alt="HAVIX" width="70" height="70" />
         <p className="hvA2-kicker">
-          <span dir="ltr">HAVIX</span> <i aria-hidden="true">·</i> كتالوج ٢٠٢٦
+          <span dir="ltr">HAVIX</span> <i aria-hidden="true">·</i> كتالوج 2026
         </p>
         <h1 className="hvA2-title" id="hv-hero-title">
           بروتينات وأجهزة<em>ومستلزمات صالونات</em>
@@ -28,7 +28,7 @@ export default function Hero({ waHref, products = [], sections = 0, activity = n
         {from != null && (
           <div className="hvA2-offer">
             <b>من {fmt(from)} ج.م</b>
-            <span>للبروتين ١ لتر</span>
+            <span>للبروتين 1 لتر</span>
           </div>
         )}
         <p className="hvA2-sub">
@@ -48,8 +48,8 @@ export default function Hero({ waHref, products = [], sections = 0, activity = n
         <ul className="hvA2-stats">
           <li><b>{fmt(count)}</b><span>منتج</span></li>
           <li><b>{fmt(sections)}</b><span>قسم</span></li>
-          <li><b>٢٧</b><span>محافظة</span></li>
-          <li><b>١ دقيقة</b><span>للطلب</span></li>
+          <li><b>27</b><span>محافظة</span></li>
+          <li><b>1 دقيقة</b><span>للطلب</span></li>
         </ul>
       </div>
     </section>

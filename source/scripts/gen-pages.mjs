@@ -21,8 +21,7 @@ const css = (index.match(/href="\.\/(assets\/index-[^"]+\.css)"/) || [])[1];
 if (!js || !css) throw new Error("index.html has no bundle reference; build first");
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-const AR = "٠١٢٣٤٥٦٧٨٩";
-const arDigits = (s) => String(s).replace(/[0-9]/g, (d) => AR[d]);
+const arDigits = (s) => String(s);
 const money = (n) => arDigits(n.toLocaleString("en-US"));
 const hasOffer = (p) => typeof p.price === "number" && typeof p.offer === "number" && p.offer > 0 && p.offer < p.price;
 const effective = (p) => (hasOffer(p) ? p.offer : p.price);

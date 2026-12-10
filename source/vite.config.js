@@ -6,8 +6,7 @@ const { origin } = JSON.parse(fs.readFileSync("public/site.json", "utf8"));
 // The home page's description counts products and categories. Read them from the catalog at
 // build time so the number can never go stale when he adds or removes a product.
 const catalog = JSON.parse(fs.readFileSync("public/products.json", "utf8"));
-const AR = "٠١٢٣٤٥٦٧٨٩";
-const ar = (n) => String(n).replace(/[0-9]/g, (d) => AR[d]);
+const ar = (n) => String(n);
 
 export default defineConfig({
   base: "./",

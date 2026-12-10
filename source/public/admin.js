@@ -171,18 +171,42 @@ async function commit(mutate, message) {
   }
 }
 
-function encode(bitmap, max) {
-  const scale = Math.min(1, max / Math.max(bitmap.width, bitmap.height));
+function encode(source, max) {
+  const w = source.naturalWidth || source.width;
+  const h = source.naturalHeight || source.height;
+  const scale = Math.min(1, max / Math.max(w, h));
   const canvas = document.createElement("canvas");
-  canvas.width = Math.round(bitmap.width * scale);
-  canvas.height = Math.round(bitmap.height * scale);
-  canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  canvas.width = Math.round(w * scale);
+  canvas.height = Math.round(h * scale);
+  canvas.getContext("2d").drawImage(source, 0, 0, canvas.width, canvas.height);
   return canvas.toDataURL("image/webp", 0.82).split(",")[1];
+}
+// A photo straight off a phone can be 4000px and, on an iPhone, HEIC. Try the browser's own
+// decoder first, then an <img>, which reads a few more formats, and say plainly when neither
+// can open it instead of failing with a browser error in English.
+async function decodePhoto(file) {
+  try {
+    return await createImageBitmap(file);
+  } catch (e) {}
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    await new Promise((resolve, reject) => {
+      img.onload = resolve;
+      img.onerror = reject;
+      img.src = url;
+    });
+    return img;
+  } catch (e) {
+    throw new Error("المتصفح مش قادر يفتح الصورة دي. جرّب صورة JPG أو PNG، أو صوّرها من الكاميرا تاني.");
+  } finally {
+    setTimeout(() => URL.revokeObjectURL(url), 15000);
+  }
 }
 // Two files per picture: the big one for the product page, a 400px one for the cards and the
 // cart. A card never needs 1000px, and the list is 109 pictures long.
 async function uploadImage(id, file) {
-  const bitmap = await createImageBitmap(file);
+  const bitmap = await decodePhoto(file);
   const stamp = Date.now();
   const full = `products/custom/p${id}-${stamp}.webp`;
   const thumb = `products/custom/p${id}-${stamp}-thumb.webp`;
@@ -299,6 +323,8 @@ function openEditor(index) {
   $("fSize").value = editing.size || "";
   $("fStock").value = editing.stock || "متوفر";
   $("fNote").value = editing.note || "";
+  $("fFeatures").value = (editing.features || []).join("\n");
+  $("fUsage").value = (editing.usage || []).join("\n");
   $("fImage").value = "";
   $("fImageName").textContent = "مفيش صورة مختارة";
   $("preview").src = editing.img || "";
@@ -319,8 +345,17 @@ function closeEditor() {
   resetDeleteButton();
 }
 
+// one point per line; an empty box removes the field from the product entirely
+function noteLines(value, key) {
+  const list = String(value || "")
+    .split("\n")
+    .map((x) => x.trim())
+    .filter(Boolean);
+  return { [key]: list.length ? list : null };
+}
 function readNumber(id, label) {
-  const raw = $(id).value.trim();
+  // he can type ١٠٠٠ or 1000; both mean the same price
+  const raw = $(id).value.trim().replace(/[٠-٩]/g, (d) => String(DIGITS.indexOf(d))).replace(/[٬,\s]/g, "");
   if (raw === "") return { value: null };
   const value = Number(raw);
   if (!Number.isFinite(value) || value < 0 || !Number.isInteger(value)) return { error: `${label}: اكتب رقم صحيح من غير كسور` };
@@ -352,6 +387,8 @@ $("saveProduct").addEventListener("click", async () => {
     size: $("fSize").value.trim() || null,
     stock: $("fStock").value || "متوفر",
     note: $("fNote").value.trim() || null,
+    ...noteLines($("fFeatures").value, "features"),
+    ...noteLines($("fUsage").value, "usage"),
   };
   // what he types in «السعر بعد الخصم» is the product's own offer; a campaign may beat it,
   // and the bigger discount is what the customer pays. Nothing is ever stacked. offerBy and
@@ -360,6 +397,9 @@ $("saveProduct").addEventListener("click", async () => {
   product.handOffer = offer.value;
   product = resolveProducts([product], linesOf(data || {}))[0];
   if (product.handOffer == null) delete product.handOffer;
+  // an empty box means the block does not exist on the page, so the field goes away too
+  if (!product.features || !product.features.length) delete product.features;
+  if (!product.usage || !product.usage.length) delete product.usage;
 
   $("saveProduct").disabled = true;
   try {
