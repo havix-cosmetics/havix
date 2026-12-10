@@ -310,7 +310,7 @@ import fs from "node:fs";
 
 const ROOT = new URL("../", import.meta.url);
 const read = (rel) => fs.readFileSync(new URL(rel, ROOT), "utf8");
-const SURFACES = ["src/main.js", "src/Hero.jsx", "src/Rail.jsx", "src/Band.jsx", "src/catalog/search.js", "public/admin.js"];
+const SURFACES = ["src/main.js", "src/Hero.jsx", "src/Rail.jsx", "src/Band.jsx", "src/catalog/search.js", "src/lib/order-message.js", "src/lib/format.js", "src/lib/phone.js", "src/app/settings.js", "public/admin.js"];
 const ARITHMETIC = [
   [/\.price\s*[-*/]\s*[0-9(]/, "arithmetic on .price"],
   [/[0-9)]\s*[-*/]\s*[A-Za-z_$][\w.$]*\.price\b/, "arithmetic on .price"],
@@ -335,10 +335,10 @@ test("guard: no file outside public/pricing.js does price arithmetic", () => {
 
 test("guard: the site's four price helpers only forward to the pricing module", () => {
   const src = read("src/main.js");
-  assert.match(src, /function priceOf\(product\) \{\s*return productPrices\(product, Gs\(\)\.campaigns\);\s*\}/);
+  assert.match(src, /function priceOf\(product\) \{\s*return productPrices\(product, getSettings\(\)\.campaigns\);\s*\}/);
   assert.match(src, /function hasOffer\(product\) \{\s*return priceOf\(product\)\.hasOffer;\s*\}/);
   assert.match(src, /function effectivePrice\(product\) \{\s*return priceOf\(product\)\.final;\s*\}/);
-  assert.match(src, /function offerLabel\(product\) \{\s*return discountLabel\(product, Gs\(\)\.campaigns\);\s*\}/);
+  assert.match(src, /function offerLabel\(product\) \{\s*return discountLabel\(product, getSettings\(\)\.campaigns\);\s*\}/);
   assert.equal(src.match(/function effectivePrice/g).length, 1, "only one definition of the final price");
 });
 

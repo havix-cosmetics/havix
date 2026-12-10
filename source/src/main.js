@@ -4,6 +4,21 @@ import { createRoot as _c } from "react-dom/client";
 import "./styles.css";
 import Hero from "./Hero.jsx";
 import { initAnalytics } from "./app/analytics.js";
+import { getSettings, setSettings } from "./app/settings.js";
+import { ce, Vn, Te } from "./lib/format.js";
+import { normalizePhone } from "./lib/phone.js";
+import {
+  orderRow,
+  priceUnknown,
+  orderText,
+  waText,
+  productOrderText,
+  checkoutMessage,
+  cartOrderText,
+  cartWaHref,
+  waNumber,
+  GREETING_TEXT,
+} from "./lib/order-message.js";
 import { haystack, matchesQuery } from "./catalog/search.js";
 import {
   productPrices,
@@ -70,21 +85,8 @@ function normalizeActivity(a) {
   const text = a.text.trim();
   return text ? text : null;
 }
-let Un = {
-  products: [],
-  categories: [],
-  whatsapp: "201555036015",
-  currency: "EGP",
-  campaigns: [],
-  featured: [],
-  featuredOn: true,
-  activity: null,
-};
-function Gs() {
-  return Un;
-}
 function ml(e) {
-  return Un.products.find((t) => t.id === e);
+  return getSettings().products.find((t) => t.id === e);
 }
 function ap(e) {
   const t = new Map();
@@ -126,12 +128,12 @@ async function cp() {
     const e = new URL("products.json", Pc).href,
       t = await fetch(e, { cache: "no-cache" });
     if (!t.ok) throw new Error("products.json " + t.status);
-    Un = co(await t.json());
+    setSettings(co(await t.json()));
   } catch (error) {
     // No stale copy of the catalog: wrong prices are worse than an error and a WhatsApp link.
     throw error;
   }
-  return Un;
+  return getSettings();
 }
 function Rl() {
   return u.jsx("svg", {
@@ -145,25 +147,11 @@ function Rl() {
     }),
   });
 }
-function waNumber() {
-  return Gs().whatsapp;
-}
-// Every number the site prints is Latin, including the ones inside product names and units.
-// ce stays as the single place numbers pass through, so there is one rule and no stragglers.
-function ce(e) {
-  return String(e);
-}
-function Vn(e) {
-  return ce(e.toLocaleString("en-US"));
-}
-function Te(e) {
-  return Vn(e) + " ج.م";
-}
 // ---- pricing: `price` is the base price, `offer` the discounted price ----
 // Prices are resolved in public/pricing.js and nowhere else: these are the only entry
 // points the site uses, and each one just forwards to the shared module.
 function priceOf(product) {
-  return productPrices(product, Gs().campaigns);
+  return productPrices(product, getSettings().campaigns);
 }
 // the blurred backdrop behind a product picture only paints once the picture is there
 function shotLoaded(ev) {
@@ -183,62 +171,11 @@ function effectivePrice(product) {
   return priceOf(product).final;
 }
 function discountPercent(product) {
-  return discountPercentOf(product, Gs().campaigns);
+  return discountPercentOf(product, getSettings().campaigns);
 }
 // The badge text for a discounted product.
 function offerLabel(product) {
-  return discountLabel(product, Gs().campaigns);
-}
-// ---- WhatsApp order messages -------------------------------------------------
-// Every WhatsApp link on the site is built here. None of them ever carry a name, phone or
-// address: those travel only from the checkout send, where the customer typed them.
-// One line: name (size) — qty × price (بدل old) = total
-function orderRow(p, qty) {
-  const size = p.size ? " (" + p.size + ")" : "",
-    price = effectivePrice(p);
-  if (typeof price !== "number")
-    return "• " + p.name + size + " — السعر بالاستفسار";
-  const note = hasOffer(p) ? " (بدل " + Te(p.price) + ")" : "";
-  return (
-    "• " +
-    p.name +
-    size +
-    " — " +
-    ce(String(qty)) +
-    " × " +
-    Te(price) +
-    note +
-    " = " +
-    Te(lineTotal(p, qty, Gs().campaigns))
-  );
-}
-const GREETING_TEXT = "أهلاً HAVIX، عايز أعرف تفاصيل المنتجات والتوصيل";
-// A line with no price cannot be summed. Saying "0 ج.م" there would be a wrong number in a
-// real order, so the total says the price is on WhatsApp instead.
-function priceUnknown(lines) {
-  return (lines || []).some((l) => l && l.product && effectivePrice(l.product) === null);
-}
-function orderText(rows, subtotal, unknown) {
-  if (!rows || rows.length === 0) return GREETING_TEXT;
-  return (
-    "أهلاً HAVIX، عايز أطلب:\n" +
-    rows.join("\n") +
-    "\n\nإجمالي المنتجات: " +
-    (unknown ? "السعر على واتساب" : Te(subtotal))
-  );
-}
-function waText(text) {
-  return "https://wa.me/" + waNumber() + "?text=" + encodeURIComponent(text);
-}
-// A product button orders that one product, in the same shape.
-function Js(p) {
-  const price = effectivePrice(p),
-    size = p.size ? " (" + p.size + ")" : "";
-  return waText(
-    typeof price === "number"
-      ? orderText([orderRow(p, 1)], price)
-      : "أهلاً HAVIX، عايز أستفسر عن سعر " + p.name + size
-  );
+  return discountLabel(product, getSettings().campaigns);
 }
 const Lc = "havix-cart-v1",
   Br = 20;
@@ -306,7 +243,7 @@ function pp(catalogReady) {
           .map((c) => {
             const v = ml(c.id);
             return v
-              ? { ...c, product: v, total: lineTotal(v, c.qty, Gs().campaigns) }
+              ? { ...c, product: v, total: lineTotal(v, c.qty, getSettings().campaigns) }
               : null;
           })
           .filter((c) => !!c),
@@ -314,7 +251,7 @@ function pp(catalogReady) {
       [e, catalogReady],
     ),
     o = s.reduce((c, v) => c + v.qty, 0),
-    totals = cartTotals(s, Gs().campaigns),
+    totals = cartTotals(s, getSettings().campaigns),
     a = totals.subtotal,
     // what the same lines would cost at their original prices, so the cart can show the saving
     b4 = totals.before;
@@ -364,17 +301,6 @@ const hp = [
     "مطروح",
   ],
   mp = { name: "", phone: "", governorate: "", address: "", notes: "" };
-// Egyptian mobile numbers arrive in many shapes: Arabic digits, spaces, dashes, +20 / 0020 prefix.
-function normalizePhone(value) {
-  let digits = String(value)
-    .replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
-    .replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)))
-    .replace(/[\s\-().]/g, "");
-  if (digits.startsWith("+20")) digits = "0" + digits.slice(3);
-  else if (digits.startsWith("0020")) digits = "0" + digits.slice(4);
-  else if (/^20 ?1\d{9}$/.test(digits)) digits = "0" + digits.slice(2);
-  return digits;
-}
 function vp(e) {
   const t = {};
   e.name.trim().length < 3 && (t.name = "اكتب اسمك بالكامل");
@@ -388,56 +314,8 @@ function vp(e) {
     t
   );
 }
-function gp(e, t, n) {
-  const r = ["طلب جديد من HAVIX", ""];
-  return (
-    e.forEach((l, i) => {
-      const s = l.product.size ? " (" + l.product.size + ")" : "",
-        price = effectivePrice(l.product);
-      // same order as orderRow: a line with no price never prints a total, because that total
-      // would be a made-up zero in a message he reads as the order
-      r.push(
-        ce(String(i + 1)) +
-          ". " +
-          l.product.name +
-          s +
-          " — " +
-          ce(String(l.qty)) +
-          " × " +
-          (typeof price === "number"
-            ? Te(price) +
-              (hasOffer(l.product) ? " (بدل " + Te(l.product.price) + ")" : "") +
-              " = " +
-              Te(l.total)
-            : "السعر على واتساب"),
-      );
-    }),
-    r.push("", "إجمالي المنتجات: " + (e.some((l) => effectivePrice(l.product) === null) ? "السعر على واتساب" : Te(n))),
-    r.push("التوصيل: يتأكد معاكم حسب المحافظة"),
-    r.push("", "الاسم: " + t.name.trim()),
-    r.push("الموبايل: " + normalizePhone(t.phone)),
-    r.push("المحافظة: " + t.governorate),
-    r.push("العنوان: " + t.address.trim()),
-    t.notes.trim() && r.push("ملاحظات: " + t.notes.trim()),
-    r.join(`
-`)
-  );
-}
 function yp(e) {
   return "https://wa.me/" + waNumber() + "?text=" + encodeURIComponent(e);
-}
-// Every WhatsApp button outside the checkout sends the cart and nothing else: no name, no
-// phone, no address, nothing typed in the checkout form. The checkout send is the one place
-// the customer's own details travel, because there they typed them on purpose.
-function cartOrderText(lines, subtotal) {
-  return orderText(
-    (lines || []).map((line) => orderRow(line.product, line.qty)),
-    subtotal,
-    priceUnknown(lines)
-  );
-}
-function cartWaHref(cart) {
-  return waText(cartOrderText(cart.lines, cart.subtotal));
 }
 function ui() {
   const e = window.location.hash.replace(/^#\/?/, ""),
@@ -519,7 +397,7 @@ function hvHeadFor(route, product) {
     document.createElement("meta");
   const isProduct = route.name === "product" && product;
   let title = HOME_HEAD.title,
-    desc = HOME_HEAD.desc((Gs().products || []).length),
+    desc = HOME_HEAD.desc((getSettings().products || []).length),
     url = origin + "/",
     img = origin + "/og-image.jpg",
     robots = "index,follow";
@@ -720,7 +598,7 @@ function fo({ product: e, onOpen: t, onAdd: n, go: r }) {
                   }),
               u.jsxs("a", {
                 className: "hv-order hv-order-sm",
-                href: Js(e),
+                href: productOrderText(e),
                 target: "_blank",
                 rel: "noreferrer",
                 "aria-label": "اطلب " + e.name + " على واتساب",
@@ -1025,7 +903,7 @@ function kp({ items: e, index: t, anchorTop: n, onClose: r, onMove: l }) {
               }),
               u.jsxs("a", {
                 className: "hv-btn hv-btn-solid hv-lb-order",
-                href: Js(i),
+                href: productOrderText(i),
                 target: "_blank",
                 rel: "noreferrer",
                 children: [
@@ -1042,7 +920,7 @@ function kp({ items: e, index: t, anchorTop: n, onClose: r, onMove: l }) {
 }
 const ai = 24;
 function Sp({ cart: e, go: t }) {
-  const { products: n, categories: r } = Gs(),
+  const { products: n, categories: r } = getSettings(),
     l = _.useMemo(() => ap(n), [n]),
     [i, s] = _.useState("all"),
     [o, a] = _.useState(""),
@@ -1379,7 +1257,7 @@ function Cp({ product: e, cart: t, go: n, back: r }) {
   }, [e.id]);
   const a = _.useMemo(
       () =>
-        Gs()
+        getSettings()
           .products.filter((h) => h.cat === e.cat && h.id !== e.id)
           .slice(0, 4),
       [e],
@@ -1491,7 +1369,7 @@ function Cp({ product: e, cart: t, go: n, back: r }) {
               }),
               u.jsxs("a", {
                 className: "hv-pdp-wa",
-                href: Js(e),
+                href: productOrderText(e),
                 target: "_blank",
                 rel: "noreferrer",
                 children: [
@@ -1884,7 +1762,7 @@ function _p({ cart: e, go: t, back: n }) {
     [sentOrder, setSentOrder] = _.useState(null),
     c = _.useMemo(() => vp(r), [r]),
     v = Object.keys(c).length === 0,
-    h = _.useMemo(() => gp(e.lines, r, e.subtotal), [e.lines, e.subtotal, r]);
+    h = _.useMemo(() => checkoutMessage(e.lines, r, e.subtotal), [e.lines, e.subtotal, r]);
   function m(y) {
     return {
       value: r[y],
@@ -2261,7 +2139,7 @@ function Lr() {
   });
 }
 function CampaignBanner({ onShop }) {
-  const { products, campaigns } = Gs();
+  const { products, campaigns } = getSettings();
   // the figure is read off the resolved prices, never typed, so it cannot promise more
   // than the cards actually give
   const text = bannerText(products, campaigns);
@@ -2376,7 +2254,7 @@ function Tp({ cart: e }) {
 }
 const mo = 14;
 function Rp({ go: e }) {
-  const { products: t, campaigns } = Gs();
+  const { products: t, campaigns } = getSettings();
   if (t.length === 0) return null;
   const n = Math.max(1, Math.floor(t.length / mo)),
     r = t.filter((l, i) => i % n === 0).slice(0, mo);
@@ -2387,7 +2265,7 @@ function Rp({ go: e }) {
   // normalizeCampaign only yields a campaign while one is switched on in admin
   const showDeals = !!(campaigns && campaigns.some((c) => campaignLive(c)) && deals.length >= 2);
   // the picks he makes in admin, in his order; empty means the automatic spread
-  const picks = Gs().featured.map((id) => ml(id)).filter((x) => !!x);
+  const picks = getSettings().featured.map((id) => ml(id)).filter((x) => !!x);
   // his picks first; if he picked fewer than a screenful, the automatic spread fills the rest
   // so the strip never loops the same product over and over
   let row = showDeals ? deals : picks.length ? picks : r;
@@ -2400,7 +2278,7 @@ function Rp({ go: e }) {
   const need = showDeals ? 2 : picks.length ? 1 : 4;
   // he can hide the strip from التحكم; a running campaign still shows, because a sale is
   // a promise the site is making right now
-  if (!showDeals && Gs().featuredOn === false) return null;
+  if (!showDeals && getSettings().featuredOn === false) return null;
   return row.length < need
     ? null
     : u.jsxs("section", {
@@ -2683,7 +2561,7 @@ function Mp() {
           : n.name === "home"
             ? u.jsxs(u.Fragment, {
                 children: [
-                  u.jsx(Hero, { waHref: cartWaHref(t), products: Gs().products, sections: Gs().categories.length, activity: Gs().activity }),
+                  u.jsx(Hero, { waHref: cartWaHref(t), products: getSettings().products, sections: getSettings().categories.length, activity: getSettings().activity }),
                   u.jsx(Rp, { go: r }),
                   u.jsx(Lr, {}),
                   u.jsxs("section", {
@@ -2899,7 +2777,7 @@ function Mp() {
                     }),
                     u.jsx("a", {
                       className: "hv-foot-phone",
-                      href: "tel:+" + String(Gs().whatsapp || "").replace(/\D/g, ""),
+                      href: "tel:+" + String(getSettings().whatsapp || "").replace(/\D/g, ""),
                       children: u.jsx("bdi", { dir: "ltr", children: displayPhone() }),
                     }),
                   ],
