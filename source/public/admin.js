@@ -293,7 +293,8 @@ function openEditor(index) {
   $("fPrice").value = editing.price ?? "";
   // only his own hand price goes in this field. A price that a campaign produced must never
   // be loaded here, because saving it back would turn a live campaign into a permanent pin.
-  $("fWas").value = editing.handOffer ?? "";
+  $("fWas").value =
+    editing.handOffer ?? (editing.offerBy === "campaign" ? "" : editing.offer ?? "");
   renderPriceSource();
   $("fSize").value = editing.size || "";
   $("fStock").value = editing.stock || "متوفر";
@@ -358,6 +359,7 @@ $("saveProduct").addEventListener("click", async () => {
   // so opening a discounted product and pressing save leaves the campaign alone.
   product.handOffer = offer.value;
   product = resolveProducts([product], linesOf(data || {}))[0];
+  if (product.handOffer == null) delete product.handOffer;
 
   $("saveProduct").disabled = true;
   try {
@@ -670,12 +672,19 @@ function renderPriceSource() {
   const clear = $("fClear");
   if (!el) return;
   const p = editing || {};
-  const pin = p.handOffer != null;
+  // a numeric offer with no campaign behind it is a hand discount too, which is the shape the
+  // old admin wrote; saying "no discount" there and then saving it as a pin would be a lie
+  const pin = p.handOffer != null || (p.offer != null && p.offerBy !== "campaign");
   if (pin) {
     el.textContent = "السعر ده من خصمك المكتوب بإيدك، وهو اللي بيظهر في الموقع ومبيتأثرش بأي عرض. سايبه أو امسحه ورجع للسعر الأصلي.";
   } else if (p.offerBy === "campaign") {
     const c = (data.campaigns || []).find((x) => x.id === p.offerCampaign);
-    el.textContent = "السعر ده من العرض: «" + (c ? c.title : "عرض شغال") + "» — بيتغير لوحده لو العرض اتوقف.";
+    el.textContent =
+      c && campaignLive(c)
+        ? "السعر ده من العرض: «" + c.title + "» — بيتغير لوحده لو العرض اتوقف."
+        : c
+          ? "السعر ده كان من العرض: «" + c.title + "»، والعرض ده متوقف دلوقتي، فالسعر في الموقع رجع للأصلي."
+          : "السعر ده كان من عرض اتوقف أو اتمسح، فالسعر في الموقع رجع للأصلي.";
   } else {
     el.textContent = "السعر ده هو السعر الأصلي، مفيش عليه خصم.";
   }

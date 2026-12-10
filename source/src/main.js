@@ -212,9 +212,6 @@ const GREETING_TEXT = "أهلاً HAVIX، عايز أعرف تفاصيل الم�
 function priceUnknown(lines) {
   return (lines || []).some((l) => l && l.product && effectivePrice(l.product) === null);
 }
-function totalText(lines, subtotal) {
-  return priceUnknown(lines) ? "السعر على واتساب" : Te(subtotal);
-}
 function orderText(rows, subtotal, unknown) {
   if (!rows || rows.length === 0) return GREETING_TEXT;
   return (
@@ -390,11 +387,9 @@ function gp(e, t, n) {
   return (
     e.forEach((l, i) => {
       const s = l.product.size ? " (" + l.product.size + ")" : "",
-        o =
-          effectivePrice(l.product) !== null
-            ? Te(effectivePrice(l.product)) +
-              (hasOffer(l.product) ? " (بدل " + Te(l.product.price) + ")" : "")
-            : "السعر على واتساب";
+        price = effectivePrice(l.product);
+      // same order as orderRow: a line with no price never prints a total, because that total
+      // would be a made-up zero in a message he reads as the order
       r.push(
         ce(String(i + 1)) +
           ". " +
@@ -403,9 +398,12 @@ function gp(e, t, n) {
           " — " +
           ce(String(l.qty)) +
           " × " +
-          o +
-          " = " +
-          Te(l.total),
+          (typeof price === "number"
+            ? Te(price) +
+              (hasOffer(l.product) ? " (بدل " + Te(l.product.price) + ")" : "") +
+              " = " +
+              Te(l.total)
+            : "السعر على واتساب"),
       );
     }),
     r.push("", "إجمالي المنتجات: " + (e.some((l) => effectivePrice(l.product) === null) ? "السعر على واتساب" : Te(n))),
