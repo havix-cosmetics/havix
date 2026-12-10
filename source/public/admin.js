@@ -171,32 +171,67 @@ async function commit(mutate, message) {
   }
 }
 
-async function uploadImage(id, file) {
-  const bitmap = await createImageBitmap(file);
-  const max = 1000;
+function encode(bitmap, max) {
   const scale = Math.min(1, max / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(bitmap.width * scale);
   canvas.height = Math.round(bitmap.height * scale);
   canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  const base64 = canvas.toDataURL("image/webp", 0.82).split(",")[1];
-  const path = `products/custom/p${id}-${Date.now()}.webp`;
-  await api(`/repos/${OWNER}/${REPO}/contents/${path}`, {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ message: "admin: product image " + id, content: base64, branch: BRANCH }),
-  });
-  return path;
+  return canvas.toDataURL("image/webp", 0.82).split(",")[1];
+}
+// Two files per picture: the big one for the product page, a 400px one for the cards and the
+// cart. A card never needs 1000px, and the list is 109 pictures long.
+async function uploadImage(id, file) {
+  const bitmap = await createImageBitmap(file);
+  const stamp = Date.now();
+  const full = `products/custom/p${id}-${stamp}.webp`;
+  const thumb = `products/custom/p${id}-${stamp}-thumb.webp`;
+  for (const [path, max] of [
+    [full, 1000],
+    [thumb, 400],
+  ]) {
+    await api(`/repos/${OWNER}/${REPO}/contents/${path}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: "admin: product image " + id, content: encode(bitmap, max), branch: BRANCH }),
+    });
+  }
+  return { img: full, thumb };
 }
 
 // ---- product list -------------------------------------------------------
 const money = (n) => Number(n).toLocaleString("en-US");
 
+// Same rules as the site's search: أإآا, ة/ه, ى/ي, tashkeel and Arabic digits are all the
+// same letter, so «كافيار» finds «كافيــار» and «مكواة» finds «مكواه».
+const DIGITS = "٠١٢٣٤٥٦٧٨٩";
+function normalizeArabic(value) {
+  return String(value ?? "")
+    .toLowerCase()
+    .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, "")
+    .replace(/\u0640/g, "")
+    .replace(/[أإآٱ]/g, "ا")
+    .replace(/ة/g, "ه")
+    .replace(/[ىئ]/g, "ي")
+    .replace(/ؤ/g, "و")
+    .replace(/[٠-٩]/g, (d) => String(DIGITS.indexOf(d)))
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+}
+function matchesQuery(hay, query) {
+  const words = normalizeArabic(query).split(" ").filter(Boolean);
+  return words.every((w) => hay.includes(w) || (w.length > 3 && w.startsWith("ال") && hay.includes(w.slice(2))));
+}
+
 function render() {
   const query = ($("search").value || "").trim();
   const list = $("list");
   list.replaceChildren();
-  const shown = data.products.filter((p) => !query || p.name.includes(query) || (p.cat || "").includes(query));
+  const shown = data.products.filter(
+    (p) =>
+      !query ||
+      matchesQuery(normalizeArabic([p.name, p.latin, p.cat, p.size].filter(Boolean).join(" ")), query),
+  );
   $("count").textContent = `${data.products.length} منتج، بتشوف ${shown.length}`;
   for (const product of shown) {
     const li = document.createElement("li");
@@ -328,9 +363,9 @@ $("saveProduct").addEventListener("click", async () => {
   try {
     if (newImage) {
       say("بنرفع الصورة…");
-      const path = await uploadImage(product.id, newImage);
-      product.img = path;
-      product.thumb = path;
+      const files = await uploadImage(product.id, newImage);
+      product.img = files.img;
+      product.thumb = files.thumb;
     }
     if (editingIndex < 0 && !product.img) throw new Error("اختار صورة للمنتج الجديد");
     say("بنحفظ…");

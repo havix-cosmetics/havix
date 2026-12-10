@@ -21,7 +21,6 @@ const haystackCache = new WeakMap();
 const haystackOf = (p) => haystackCache.get(p) ?? (haystackCache.set(p, haystack(p)), haystackCache.get(p));
 initAnalytics();
 import hl from "./photos/havix-emblem.webp";
-import caviarPhoto from "./photos/caviar-botox.webp";
 
 function lp(e) {
   return u.jsx("div", { ...e });
@@ -33,7 +32,9 @@ function op() {
   const e = import.meta;
   return e.url ? new URL("../", e.url) : new URL(".", document.baseURI);
 }
-const Pc = op();
+const Pc = op(),
+  // how deep the history was when this page loaded; anything above it came from our own links
+  hvLandedAt = window.history.length;
 function ao(e) {
   return new URL(e, Pc).href;
 }
@@ -455,7 +456,13 @@ function ui() {
 // browser tab, to a share preview and to a crawler. This keeps them in step.
 const HOME_HEAD = {
   title: "HAVIX | بروتينات وأجهزة ومستلزمات الصالونات",
-  desc: "HAVIX: بروتينات علاجية للشعر، أجهزة، مستلزمات صالونات ومجموعات عناية. ١٠٩ منتج بسعر واضح، وتوصيل لكل محافظات مصر، والطلب على واتساب.",
+  // the count comes from the catalog, so it cannot go stale when he adds or removes products
+  desc: (n) =>
+    n > 0
+      ? "HAVIX: بروتينات علاجية للشعر، أجهزة، مستلزمات صالونات ومجموعات عناية. " +
+        ce(String(n)) +
+        " منتج بسعر واضح، وتوصيل لكل محافظات مصر، والطلب على واتساب."
+      : "HAVIX: بروتينات علاجية للشعر، أجهزة، مستلزمات صالونات ومجموعات عناية. أسعار واضحة على كل منتج، وتوصيل لكل محافظات مصر، والطلب على واتساب.",
 };
 function hvOrigin() {
   const link = document.head.querySelector('link[rel="canonical"]');
@@ -508,7 +515,7 @@ function hvHeadFor(route, product) {
     document.createElement("meta");
   const isProduct = route.name === "product" && product;
   let title = HOME_HEAD.title,
-    desc = HOME_HEAD.desc,
+    desc = HOME_HEAD.desc((Gs().products || []).length),
     url = origin + "/",
     img = origin + "/og-image.jpg",
     robots = "index,follow";
@@ -613,7 +620,9 @@ function wp() {
       window.location.hash = Ze(i);
     }, []),
     r = _.useCallback(() => {
-      window.history.length > 1
+      // only step back if this tab really moved inside the site; a shared product link opened
+      // from WhatsApp has nowhere of ours to go back to, so it goes to the catalog instead
+      window.history.length > hvLandedAt
         ? window.history.back()
         : (window.location.hash = "#/");
     }, []),
@@ -1305,114 +1314,7 @@ function Sp({ cart: e, go: t }) {
     ],
   });
 }
-const Pr = {
-    1: {
-      features: [
-        "بيرطب الشعر بعمق وبيسيبه ناعم وبلمعة طبيعية.",
-        "بيغذي الشعر من الداخل وبيقلل التقصف والتكسر.",
-        "البروتينات والكولاجين اللي فيه بيساعدوا على إعادة بناء ألياف الشعر التالف.",
-        "بيحمي الشعر من الحرارة والملوثات والعوامل الخارجية.",
-        "من غير فورمالين.",
-      ],
-      usage: ["للاستخدام الاحترافي."],
-    },
-    2: {
-      features: [
-        "بوتوكس شعر بخلاصة الكافيار والكولاجين والسيراميد.",
-        "غني بحمض الهيالورونيك.",
-      ],
-      usage: ["للاستخدام الاحترافي."],
-    },
-    3: {
-      features: ["فيلر بخلاصة الكولاجين والسيراميد.", "من غير فورمالين."],
-      usage: ["للاستخدام الاحترافي."],
-    },
-    4: {
-      features: [
-        "ترميم للشعر بخلاصة البيوتين والكولاجين ومستخلص الكافيار.",
-        "بيرطب الشعر وبيدي لمعة وترميم.",
-        "من غير فورمالين.",
-      ],
-      usage: ["للاستخدام الاحترافي."],
-    },
-    5: {
-      features: [
-        "إصلاح عميق: بيعالج التلف من الجذور لحد الأطراف.",
-        "ترطيب مكثف: بيرطب الشعر الجاف والمتقصف وبيسيبه ناعم ولامع.",
-        "تقوية وحماية: بيقوي الشعر من الداخل وبيحميه من العوامل الخارجية.",
-        "من غير سلفات ومن غير فورمالدهيد.",
-      ],
-      usage: [
-        "مناسب لجميع أنواع الشعر: المجعد أو المموج، الناعم والمستقيم، الجاف والمتقصف، المصبوغ أو المعالج، الضعيف والباهت.",
-      ],
-    },
-    6: {
-      features: [
-        "كافيار: بيغذي الشعر وبيرجع له حيويته.",
-        "كولاجين: بيقوي البنية الداخلية ويقلل التقصف.",
-        "أفوكادو: بيرطب بعمق وبيدي نعومة ولمعان.",
-        "فيتامينات A و D و C: بتحمي الشعر وبتديه صحة وإشراق.",
-        "بيقلل الهيشان والتجعد وبيسهل التصفيف.",
-      ],
-      usage: ["مناسب لجميع أنواع الشعر.", "للاستخدام الاحترافي."],
-    },
-    7: {
-      features: [
-        "بتقنية النانو.",
-        "بيقوي الشعر من الجذور.",
-        "بيدي لمعان صحي بيدوم.",
-        "فيه كيراتين مركز وزيت خروع.",
-        "بيقلل حجم الشعر وبيخليه أكثر انسيابية.",
-        "من غير فورمالين.",
-      ],
-      usage: ["مناسب لجميع أنواع الشعر.", "للاستخدام الاحترافي."],
-    },
-    8: {
-      features: [
-        "ترميم من الداخل: بيصلح التلف وبيعيد بناء الشعر من الجذور للأطراف.",
-        "ترطيب عميق: بيدي نعومة ولمعان.",
-        "بخلاصة الكولاجين والسيراميد والكافيار.",
-      ],
-      usage: ["للاستخدام الاحترافي."],
-    },
-    9: {
-      features: [
-        "نعومة وانسيابية للشعر.",
-        "حماية من الهيشان والتقصف.",
-        "ترطيب عميق ولمعان طبيعي.",
-        "بيقلل حجم الشعر في خطوة واحدة.",
-        "من غير فورمالين.",
-      ],
-      usage: ["مناسب لجميع أنواع الشعر.", "للاستخدام الاحترافي."],
-    },
-    10: {
-      features: [
-        "تنعيم عميق: بيغذي الشعر وبيديه نعومة.",
-        "بيدي لمعان صحي وإطلالة حلوة.",
-        "فيه زيوت طبيعية: زيت جوز الهند وزيت الخروع.",
-        "من غير فورمالين.",
-      ],
-    },
-    11: {
-      features: [
-        "بيقوي جذور الشعر وبيقلل من التساقط والتقصف.",
-        "زيت الأرجان الطبيعي: بيغذي الشعر بعمق وبيدي نعومة ولمعان.",
-        "غني بفيتامين E اللي بيحمي الشعر من التلف.",
-        "من غير سلفات.",
-      ],
-      usage: ["مناسب لجميع أنواع الشعر."],
-    },
-    12: {
-      features: [
-        "ترميم عميق: بيصلح الشعر التالف وبيعيد بناءه من الداخل.",
-        "تنعيم وانسيابية: بيدي ملمس ناعم وإطلالة صحية.",
-        "بيحمي الشعر من الحرارة والعوامل الخارجية.",
-        "سيراميد وبوتوكس في تركيبة واحدة.",
-      ],
-      usage: ["للاستخدام الاحترافي."],
-    },
-  },
-  jp = {
+const jp = {
     البروتينات:
       "بروتين علاجي للشعر بتركيز الصالونات، للاستخدام في البيت أو في الصالون.",
     "مجموعة العناية-نص لتر":
@@ -1459,7 +1361,12 @@ function Np({ value: e, onChange: t }) {
 }
 function Cp({ product: e, cart: t, go: n, back: r }) {
   const [l, i] = _.useState(1),
-    [s, o] = _.useState(!1);
+    [s, o] = _.useState(!1),
+    // features and usage live on the product in products.json, so a product can never pick up
+    // another product's text (they used to be a table keyed by the numeric id)
+    features = Array.isArray(e.features) ? e.features : [],
+    usage = Array.isArray(e.usage) ? e.usage : [],
+    hasNotes = features.length > 0 || usage.length > 0;
   _.useEffect(() => {
     (i(1), o(!1));
   }, [e.id]);
@@ -1584,26 +1491,28 @@ function Cp({ product: e, cart: t, go: n, back: r }) {
                   u.jsx("span", { children: "أو اطلبه على واتساب على طول" }),
                 ],
               }),
-              Pr[e.id]
+              hasNotes
                 ? u.jsxs("div", {
                     className: "hv-pdp-notes",
                     children: [
-                      u.jsxs("section", {
-                        className: "hv-note-block",
-                        children: [
-                          u.jsx("h2", {
-                            className: "hv-note-title",
-                            children: "المميزات",
-                          }),
-                          u.jsx("ul", {
-                            className: "hv-note-list",
-                            children: Pr[e.id].features.map((h) =>
-                              u.jsx("li", { children: h }, h),
-                            ),
-                          }),
-                        ],
-                      }),
-                      Pr[e.id].usage
+                      features.length
+                        ? u.jsxs("section", {
+                            className: "hv-note-block",
+                            children: [
+                              u.jsx("h2", {
+                                className: "hv-note-title",
+                                children: "المميزات",
+                              }),
+                              u.jsx("ul", {
+                                className: "hv-note-list",
+                                children: features.map((h) =>
+                                  u.jsx("li", { children: h }, h),
+                                ),
+                              }),
+                            ],
+                          })
+                        : null,
+                      usage.length
                         ? u.jsxs("section", {
                             className: "hv-note-block",
                             children: [
@@ -1613,7 +1522,7 @@ function Cp({ product: e, cart: t, go: n, back: r }) {
                               }),
                               u.jsx("ul", {
                                 className: "hv-note-list",
-                                children: Pr[e.id].usage.map((h) =>
+                                children: usage.map((h) =>
                                   u.jsx("li", { children: h }, h),
                                 ),
                               }),
@@ -2305,7 +2214,6 @@ function _p({ cart: e, go: t, back: n }) {
         ],
       });
 }
-const Pp = caviarPhoto;
 // shop phone as customers dial it (the WhatsApp number without the 20 country code)
 function displayPhone() {
   return "0" + waNumber().replace(/^20/, "");
@@ -2462,7 +2370,13 @@ function Rp({ go: e }) {
   const showDeals = !!(campaigns && campaigns.some((c) => campaignLive(c)) && deals.length >= 2);
   // the picks he makes in admin, in his order; empty means the automatic spread
   const picks = Gs().featured.map((id) => ml(id)).filter((x) => !!x);
-  const row = showDeals ? deals : picks.length ? picks : r;
+  // his picks first; if he picked fewer than a screenful, the automatic spread fills the rest
+  // so the strip never loops the same product over and over
+  let row = showDeals ? deals : picks.length ? picks : r;
+  if (!showDeals && picks.length && row.length < 6) {
+    const fill = r.filter((x) => !row.some((y) => y.id === x.id));
+    row = row.concat(fill.slice(0, 6 - row.length));
+  }
   // fixed heading on purpose: the campaign title already shows in the banner under the header
   const headLabel = showDeals ? "خصومات HAVIX" : "مختارات من HAVIX";
   const need = showDeals ? 2 : picks.length ? 1 : 4;
@@ -2668,7 +2582,14 @@ function Mp() {
                   onClick: (c) => {
                     (c.preventDefault(), r({ name: "cart" }));
                   },
-                  "aria-label": "السلة، " + ce(String(t.count)) + " قطعة",
+                  "aria-label":
+                    "السلة، " +
+                    (t.count === 1
+                      ? "قطعة واحدة"
+                      : t.count === 2
+                        ? "قطعتين"
+                        : ce(String(t.count)) +
+                          (t.count >= 3 && t.count <= 10 ? " قطع" : " قطعة")),
                   children: [
                     u.jsxs("svg", {
                       viewBox: "0 0 24 24",
