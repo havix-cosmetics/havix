@@ -129,6 +129,14 @@
             .item img { width: 56px; height: 72px; object-fit: cover; border-radius: 8px; background: #1c1616; }
             .item .name { font-size: 0.9rem; }
             .item .meta { font-size: 0.78rem; font-weight: 700; color: rgb(243 236 231 / 0.62); }
+            /* an offer line carries up to two buttons, so the text keeps the width it needs */
+            #campaignList li.item { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+            #campaignList li.item > div { flex: 1 1 58%; min-width: 0; }
+            #campaignList li.item .name { font-size: 0.95rem; font-weight: 700; }
+            #campaignList li.item .meta { font-size: 0.78rem; }
+            #campaignList li.item > button { flex: 0 0 auto; white-space: nowrap; padding-inline: 14px; }
+            #campaignList li.item .acts { display: flex; flex: 0 0 auto; gap: 6px; }
+            #campaignList li.item .acts .btn { padding-inline: 12px; font-size: 0.82rem; white-space: nowrap; }
             .item button { min-height: 38px; padding: 0 14px; font-size: 0.8rem; }
             .toolbar { display: flex; gap: 8px; margin-bottom: 12px; }
             .toolbar input { flex: 1; }
@@ -247,6 +255,12 @@
                 <h2>الخصومات</h2>
                 <p class="hint" id="campaignState"></p>
                 <ul class="list" id="campaignList"></ul>
+                <label><span>تحت عرض؟</span>
+                    <select id="cOffer">
+                        <option value="">خصم لوحده (من غير عرض)</option>
+                    </select>
+                </label>
+                <label id="cOfferNameWrap" class="hidden"><span>اسم العرض الجديد</span><input type="text" id="cOfferName" maxlength="60" placeholder="مثال: عرض رمضان" /></label>
                 <label><span>اسم الخصم (اختياري، للتنظيم بس — البانر بيكتب الرقم لوحده)</span><input type="text" id="cTitle" maxlength="80" placeholder="مثال: عرض البروتينات" /></label>
                 <div class="row">
                     <label><span>نوع الخصم</span>

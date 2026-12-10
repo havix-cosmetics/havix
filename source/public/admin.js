@@ -3,7 +3,7 @@
 // and only replaces the local data when GitHub accepted it. A sha conflict (the file changed
 // somewhere else) reloads the newest file and asks you to repeat the change, so nothing is
 // silently overwritten and the screen never shows data that was not saved.
-import { activityRecord, campaignLive, campaignsOf, campaignRecord, durationWindow, resolveProducts, scheduleOn, validateActivity, validateCampaign } from "./pricing.js";
+import { activityRecord, campaignLive, campaignRecord, durationWindow, linesOf, offersOf, resolveProducts, scheduleOn, validateActivity, validateCampaign } from "./pricing.js";
 
 const OWNER = "havix-cosmetics";
 const REPO = "havix";
@@ -110,7 +110,8 @@ async function load() {
   parsed.products = Array.isArray(parsed.products) ? parsed.products : [];
   parsed.categories = Array.isArray(parsed.categories) ? parsed.categories : [];
   // several campaigns can run at once; an older file carried one, so fold it into the list
-  parsed.campaigns = campaignsOf(parsed);
+  parsed.campaigns = Array.isArray(parsed.campaigns) ? parsed.campaigns : [];
+  parsed.offers = offersOf(parsed);
   delete parsed.campaign;
   data = parsed;
   render();
@@ -283,7 +284,7 @@ $("saveProduct").addEventListener("click", async () => {
   product.handOffer = offer.value;
   delete product.offerBy;
   delete product.offerCampaign;
-  product = resolveProducts([product], data && data.campaigns)[0];
+  product = resolveProducts([product], linesOf(data || {}))[0];
 
   $("saveProduct").disabled = true;
   try {
@@ -356,41 +357,119 @@ let picked = new Set();
 
 const SCOPE_LABEL = { product: "منتج واحد", products: "مجموعة منتجات", category: "قسم كامل", all: "كل الموقع" };
 
+function lineLabel(c) {
+  const value = c.type === "fixed" ? money(c.value) + " ج.م" : String(Number(c.value)) + "٪";
+  const where =
+    c.scope === "category" ? c.category
+      : c.scope === "product" ? "منتج واحد"
+        : c.scope === "products" ? (c.ids || []).length + " منتجات"
+          : "كل الموقع";
+  const when = scheduleOn(c) ? (campaignLive(c) ? " · شغال دلوقتي" : " · مجدول") : "";
+  return value + " · " + where + when;
+}
+
 function renderCampaignState() {
   const el = $("campaignState");
-  if (!el) return;
-  const running = (data && data.campaigns ? data.campaigns : []).filter((c) => c && c.active);
-  const discounted = data ? data.products.filter((p) => p.offerBy === "campaign").length : 0;
-  el.textContent = running.length
-    ? `${running.length} خصم شغال دلوقتي، بيخفضوا ${discounted} منتج.`
-    : "مفيش خصم شغال دلوقتي.";
-  $("openCampaign").classList.toggle("pill-on", running.length > 0);
   const list = $("campaignList");
-  if (!list) return;
+  if (!el || !list) return;
+  const offers = offersOf(data || {});
+  const standalone = (data && data.campaigns ? data.campaigns : []).filter((c) => c && c.active);
+  const lines = linesOf(data || {});
+  el.textContent = lines.length
+    ? `${lines.length} خصم شغال دلوقتي` + (offers.filter((o) => o.active).length ? `، جوه ${offers.filter((o) => o.active).length} عرض` : "") + "."
+    : "مفيش خصم شغال دلوقتي.";
+  $("openCampaign").classList.toggle("pill-on", lines.length > 0);
   list.replaceChildren();
-  for (const c of running) {
+
+  const row = (title, meta, onToggle, onStop) => {
     const li = document.createElement("li");
     li.className = "item";
     const box = document.createElement("div");
     const name = document.createElement("div");
     name.className = "name";
-    name.textContent = c.title;
-    const meta = document.createElement("div");
-    meta.className = "meta";
-    const value = c.type === "fixed" ? money(c.value) + " ج.م" : String(Number(c.value)) + "٪";
-    const where = c.scope === "category" ? c.category : c.scope === "product" ? "منتج واحد" : c.scope === "products" ? (c.ids || []).length + " منتجات" : "كل الموقع";
-    const when = scheduleOn(c)
-      ? (campaignLive(c) ? " · شغال دلوقتي" : " · مجدول")
-      : "";
-    meta.textContent = value + " · " + where + when;
-    box.append(name, meta);
-    const stop = document.createElement("button");
-    stop.type = "button";
-    stop.className = "btn btn-ghost";
-    stop.textContent = "إيقاف";
-    stop.addEventListener("click", () => stopCampaign(c.id));
-    li.append(box, stop);
+    name.textContent = title;
+    const m = document.createElement("div");
+    m.className = "meta";
+    m.textContent = meta;
+    box.append(name, m);
+    if (onToggle) {
+      const t = document.createElement("button");
+      t.type = "button";
+      t.className = "btn btn-ghost";
+      t.textContent = onToggle.on ? "إيقاف مؤقت" : "تشغيل";
+      t.addEventListener("click", onToggle.fn);
+      li.append(box, t);
+    } else li.append(box);
+    if (onStop) {
+      const stop = document.createElement("button");
+      stop.type = "button";
+      stop.className = "btn btn-ghost";
+      stop.textContent = "إيقاف";
+      stop.addEventListener("click", onStop);
+      li.append(stop);
+    }
     list.append(li);
+  };
+
+  for (const o of offers) {
+    row("عرض: " + o.name, (o.rules || []).length + " بنود · " + (o.active ? "شغال" : "متوقف"), {
+      on: o.active,
+      fn: () => toggleOffer(o.id),
+    });
+    for (const r of o.rules || []) {
+      const li = document.createElement("li");
+      li.className = "item";
+      const box = document.createElement("div");
+      const name = document.createElement("div");
+      name.className = "name";
+      name.textContent = "— " + (r.title || "بند");
+      const m = document.createElement("div");
+      m.className = "meta";
+      m.textContent = lineLabel(r) + (r.active ? "" : " · مقفول");
+      box.append(name, m);
+      const t = document.createElement("button");
+      t.type = "button";
+      t.className = "btn btn-ghost";
+      t.textContent = r.active ? "إيقاف مؤقت" : "تشغيل";
+      t.addEventListener("click", () => toggleRule(o.id, r.id));
+      const stop = document.createElement("button");
+      stop.type = "button";
+      stop.className = "btn btn-ghost";
+      stop.textContent = "شيل";
+      stop.addEventListener("click", () => stopCampaign(r.id));
+      const acts = document.createElement("div");
+      acts.className = "acts";
+      acts.append(t, stop);
+      li.append(box, acts);
+      list.append(li);
+    }
+  }
+  for (const c of standalone) row(c.title, lineLabel(c), null, () => stopCampaign(c.id));
+}
+
+async function toggleOffer(id) {
+  try {
+    await commit((next) => {
+      next.offers = (next.offers || []).map((o) => (o.id === id ? { ...o, active: !o.active } : o));
+      next.products = resolveProducts(next.products, linesOf(next));
+    }, "admin: switch an offer");
+    say("العرض اتغير، والأسعار اتحسبت من جديد.");
+  } catch (error) {
+    say("فشل: " + error.message, true);
+  }
+}
+
+async function toggleRule(offerId, ruleId) {
+  try {
+    await commit((next) => {
+      next.offers = (next.offers || []).map((o) =>
+        o.id === offerId ? { ...o, rules: (o.rules || []).map((r) => (r.id === ruleId ? { ...r, active: !r.active } : r)) } : o,
+      );
+      next.products = resolveProducts(next.products, linesOf(next));
+    }, "admin: switch one line of an offer");
+    say("البند اتغير، وباقي العرض زي ما هو.");
+  } catch (error) {
+    say("فشل: " + error.message, true);
   }
 }
 
@@ -398,8 +477,9 @@ async function stopCampaign(id) {
   try {
     await commit((next) => {
       next.campaigns = (next.campaigns || []).filter((c) => c.id !== id);
-      next.products = resolveProducts(next.products, next.campaigns);
-    }, "admin: stop one discount");
+      next.offers = (next.offers || []).map((o) => ({ ...o, rules: (o.rules || []).filter((r) => r.id !== id) })).filter((o) => (o.rules || []).length);
+      next.products = resolveProducts(next.products, linesOf(next));
+    }, "admin: stop one line");
     say("الخصم اتوقف، والباقي زي ما هو.");
   } catch (error) {
     say("فشل: " + error.message, true);
@@ -457,6 +537,8 @@ function readCampaignForm() {
     id: picked.size ? [...picked][0] : null,
     ids: [...picked],
     schedule: readSchedule(),
+    offerId: $("cOffer").value,
+    offerName: $("cOfferName").value,
   };
 }
 
@@ -571,6 +653,24 @@ function openCampaign() {
   $("cValue").value = "";
   $("cScope").value = "all";
   $("cProdSearch").value = "";
+  const offerSel = $("cOffer");
+  offerSel.replaceChildren();
+  const none = document.createElement("option");
+  none.value = "";
+  none.textContent = "خصم لوحده (من غير عرض)";
+  offerSel.append(none);
+  for (const o of offersOf(data || {})) {
+    const op = document.createElement("option");
+    op.value = o.id;
+    op.textContent = o.name;
+    offerSel.append(op);
+  }
+  const fresh = document.createElement("option");
+  fresh.value = "__new";
+  fresh.textContent = "عرض جديد…";
+  offerSel.append(fresh);
+  $("cOfferNameWrap").classList.add("hidden");
+  $("cOfferName").value = "";
   $("cDur").value = "manual";
   $("cSchedOn").checked = false;
   $("cTo").value = "";
@@ -603,7 +703,7 @@ $("fClear").addEventListener("click", async () => {
         delete n.offerCampaign;
         return n;
       });
-      next.products = resolveProducts(next.products, next.campaigns);
+      next.products = resolveProducts(next.products, linesOf(next));
     }, "admin: clear a hand price");
     const back = data.products.find((p) => p.id === editing.id);
     editing = back;
@@ -628,6 +728,9 @@ $("cSchedOn").addEventListener("change", () => {
   updateCampaignPreview();
 });
 $("cDur").addEventListener("change", applyDurationShortcut);
+$("cOffer").addEventListener("change", () => {
+  $("cOfferNameWrap").classList.toggle("hidden", $("cOffer").value !== "__new");
+});
 $("cScope").addEventListener("change", syncScopeFields);
 $("cProdSearch").addEventListener("input", renderPickList);
 
@@ -638,8 +741,17 @@ $("cApply").addEventListener("click", async () => {
   try {
     say("بنفعّل الخصم…");
     await commit((next) => {
-      next.campaigns = [...(next.campaigns || []), campaignRecord(form)];
-      next.products = resolveProducts(next.products, next.campaigns);
+      const rec = campaignRecord(form);
+      if (form.offerId === "__new") {
+        // a new offer holding this line as its first rule
+        const offer = { id: "of" + Date.now().toString(36), name: String(form.offerName || "").trim() || rec.title, active: true, rules: [rec] };
+        next.offers = [...(next.offers || []), offer];
+      } else if (form.offerId) {
+        next.offers = (next.offers || []).map((o) => (o.id === form.offerId ? { ...o, rules: [...(o.rules || []), rec] } : o));
+      } else {
+        next.campaigns = [...(next.campaigns || []), rec];
+      }
+      next.products = resolveProducts(next.products, linesOf(next));
     }, "admin: start discount");
     say("الخصم اشتغل. الموقع بيتحدث في خلال دقيقتين.");
     closeCampaign();

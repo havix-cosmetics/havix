@@ -69,6 +69,40 @@ export function campaignsOf(data) {
   return data.campaign && typeof data.campaign === "object" ? [data.campaign] : [];
 }
 
+// ---- offers: a named container holding several rules -------------------------
+// An offer is only a label over lines. Each line keeps exactly what a campaign has: its own
+// scope, type, value and optional dates. A line counts when the offer is on and the line is on.
+export function offersOf(data) {
+  if (!data || typeof data !== "object" || !Array.isArray(data.offers)) return [];
+  return data.offers.filter((o) => o && typeof o === "object");
+}
+
+// Every line that can discount something right now: standalone campaigns first, then each rule
+// of each offer that is switched on, flattened to the same shape. This is the list every price
+// reader takes, so an offer line and a standalone campaign resolve through one path.
+export function linesOf(data) {
+  const out = [];
+  for (const c of campaignsOf(data)) {
+    out.push({ ...c, kind: "campaign" });
+  }
+  for (const o of offersOf(data)) {
+    if (!o || o.active !== true) continue;
+    for (const r of Array.isArray(o.rules) ? o.rules : []) {
+      if (!r || r.active !== true) continue;
+      out.push({
+        ...r,
+        id: String(o.id) + "/" + String(r.id),
+        active: true,
+        kind: "offer",
+        offerId: o.id,
+        offerName: o.name,
+        lineName: r.title,
+      });
+    }
+  }
+  return out;
+}
+
 // The offer he typed on the product himself. A campaign never overwrites it; the bigger
 // discount of the two is what the customer pays.
 export function handOfferOf(product) {

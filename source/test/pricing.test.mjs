@@ -16,6 +16,8 @@ import {
   campaignLive,
   scheduleOn,
   durationWindow,
+  offersOf,
+  linesOf,
   inScope,
   productPrices,
   cartTotals,
@@ -453,4 +455,94 @@ test("guard: every percentage prints in Latin digits, prices stay Arabic-Indic",
   assert.equal(autoTitle({ type: "percent", value: 15, scope: "all" }), "خصم 15٪ على كل الموقع");
   const src = read("public/pricing.js");
   assert.equal(/arDigits\(pct\)|arDigits\(Number\(c\.value\)\) \+ "٪"|arDigits\(discountPercent/.test(src), false, "a percentage went back to Arabic digits");
+});
+
+// ---- offers: a named container over several lines, each resolved like a campaign ----
+const CAT = "البروتينات";
+const offerData = () => ({
+  offers: [
+    {
+      id: "of1",
+      name: "عرض رمضان",
+      active: true,
+      rules: [
+        { id: "r1", active: true, title: "١٠٪ على البروتينات", scope: "category", category: CAT, type: "percent", value: 10 },
+        { id: "r2", active: true, title: "٢٠٪ على ٣ منتجات", scope: "products", ids: [1, 2, 3], type: "percent", value: 20 },
+        { id: "r3", active: true, title: "١٥٠ ج.م على كل الموقع", scope: "all", type: "fixed", value: 150 },
+      ],
+    },
+  ],
+  campaigns: [{ id: "c-site", active: true, title: "١٠٪ على كل الموقع", scope: "all", type: "percent", value: 10 }],
+});
+
+test("offers: a line resolves exactly like a campaign, and each product takes the biggest", () => {
+  const d = offerData();
+  const lines = linesOf(d);
+  assert.equal(lines.length, 4, "three lines of the offer plus the standalone campaign");
+  assert.equal(offersOf(d).length, 1);
+  const products = [
+    { id: 1, cat: CAT, price: 1000 },   // 20% line = 800 beats 150 off (850) and 10%
+    { id: 5, cat: CAT, price: 1000 },   // not in the picked set: 150 off = 850 beats 10%
+    { id: 9, cat: "غيرها", price: 1000 }, // outside the offer's category: 150 off = 850
+    { id: 10, cat: "غيرها", price: 100 }, // 150 off 100 is nothing: 10% = 90
+  ];
+  const r = resolveProducts(products, lines);
+  assert.equal(at(r, 1).offer, 800);
+  assert.equal(at(r, 1).offerCampaign, "of1/r2");
+  assert.equal(at(r, 5).offer, 850);
+  assert.equal(at(r, 5).offerCampaign, "of1/r3");
+  assert.equal(at(r, 9).offer, 850);
+  assert.equal(at(r, 10).offer, 90);
+  assert.equal(at(r, 10).offerCampaign, "c-site");
+});
+
+test("offers: switching one line off leaves the rest of the offer running", () => {
+  const d = offerData();
+  d.offers[0].rules[1].active = false;         // the 20% line
+  const lines = linesOf(d);
+  assert.equal(lines.length, 3);
+  const products = [{ id: 1, cat: CAT, price: 1000 }, { id: 5, cat: CAT, price: 1000 }];
+  const r = resolveProducts(products, lines);
+  assert.equal(at(r, 1).offer, 850, "that product falls back to the 150 off, which is bigger than 10%");
+  assert.equal(at(r, 1).offerCampaign, "of1/r3");
+  assert.equal(at(r, 5).offer, 850);
+});
+
+test("offers: switching the whole offer off returns everything to the standalone campaign", () => {
+  const d = offerData();
+  d.offers[0].active = false;
+  const lines = linesOf(d);
+  assert.equal(lines.length, 1);
+  assert.equal(lines[0].id, "c-site");
+  const products = [{ id: 1, cat: CAT, price: 1000 }, { id: 9, cat: "غيرها", price: 1000 }];
+  const r = resolveProducts(products, lines);
+  assert.equal(at(r, 1).offer, 900);
+  assert.equal(at(r, 9).offer, 900);
+  assert.equal(bannerText(r, lines), "خصومات تصل لحد 10٪");
+});
+
+test("offers: the banner takes the highest real percentage across every running line", () => {
+  const d = offerData();
+  const lines = linesOf(d);
+  const products = [{ id: 1, cat: CAT, price: 1000 }, { id: 5, cat: CAT, price: 200 }];
+  const r = resolveProducts(products, lines);
+  assert.equal(at(r, 5).offer, 50, "150 off 200 leaves 50");
+  assert.equal(bestRealPercent(r, lines), 75);
+  assert.equal(bannerText(r, lines), "خصومات تصل لحد 75٪");
+});
+
+test("offers: his pin still wins over every line of every offer", () => {
+  const d = offerData();
+  const lines = linesOf(d);
+  const r = resolveProducts([{ id: 1, cat: CAT, price: 1000, offer: 950, handOffer: 950 }], lines);
+  assert.equal(at(r, 1).offer, 950, "his own 950 stands even though the 20% line gives 800");
+  assert.equal(at(r, 1).offerBy, undefined);
+});
+
+test("offers: a line with an end date that has passed does not resolve", () => {
+  const d = offerData();
+  d.offers[0].rules[2].schedule = { on: true, to: "2020-01-01T00:00" };
+  const lines = linesOf(d);
+  const r = resolveProducts([{ id: 9, cat: "غيرها", price: 1000 }], lines);
+  assert.equal(at(r, 9).offer, 900, "the ended 150 off line is out, so the 10% campaign applies");
 });

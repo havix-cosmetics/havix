@@ -11,7 +11,7 @@ import {
   cartTotals,
   discountLabel,
   discountPercent as discountPercentOf,
-  campaignsOf,
+  linesOf,
   campaignLive,
   bannerText,
 } from "../public/pricing.js";
@@ -104,7 +104,7 @@ function co(e) {
       Array.isArray(t.categories) && t.categories.length > 0
         ? t.categories
         : Array.from(new Set(r.map((i) => i.cat))),
-    cmp = campaignsOf(t).filter((c) => normalizeCampaign(c)).map((c) => normalizeCampaign(c)),
+    cmp = linesOf(t).filter((c) => normalizeCampaign(c)).map((c) => normalizeCampaign(c)),
     pr = cmp.some((c) => campaignLive(c)) ? r : r.map((i) => (i.offerBy === "campaign" ? { ...i, offer: null } : i));
   return {
     products: pr,
