@@ -356,6 +356,37 @@ function gp(e, t, n) {
 function yp(e) {
   return "https://wa.me/" + waNumber() + "?text=" + encodeURIComponent(e);
 }
+// Every WhatsApp button outside the checkout sends the cart and nothing else: no name, no
+// phone, no address, nothing typed in the checkout form. The checkout send is the one place
+// the customer's own details travel, because there they typed them on purpose.
+function cartOrderText(lines, subtotal) {
+  if (!lines || lines.length === 0)
+    return "أهلاً HAVIX، عايز أعرف تفاصيل المنتجات والتوصيل";
+  const rows = lines.map((line) => {
+    const p = line.product,
+      size = p.size ? " (" + p.size + ")" : "",
+      price = effectivePrice(p),
+      note = hasOffer(p) ? " (بدل " + Te(p.price) + ")" : "";
+    return (
+      "• " +
+      p.name +
+      size +
+      " — " +
+      ce(String(line.qty)) +
+      " × " +
+      Te(price) +
+      note +
+      " = " +
+      Te(line.total)
+    );
+  });
+  return (
+    "أهلاً HAVIX، عايز أطلب:\n" + rows.join("\n") + "\n\nإجمالي المنتجات: " + Te(subtotal)
+  );
+}
+function cartWaHref(cart) {
+  return "https://wa.me/" + waNumber() + "?text=" + encodeURIComponent(cartOrderText(cart.lines, cart.subtotal));
+}
 function ui() {
   const e = window.location.hash.replace(/^#\/?/, ""),
     t = Number(window.__HV_PRODUCT__);
@@ -2161,29 +2192,11 @@ function useHideOnScrollDown() {
 }
 function Tp({ cart: e }) {
   const hidden = useHideOnScrollDown();
-  const t = e.lines.map(
-      (r) =>
-        "• " +
-        r.product.name +
-        (r.product.size ? " — " + r.product.size : "") +
-        " × " +
-        ce(String(r.qty)),
-    ),
-    n =
-      e.count > 0
-        ? `أهلاً HAVIX، عايز أطلب:
-` +
-          t.join(`
-`) +
-          `
 
-الإجمالي: ` +
-          Te(e.subtotal)
-        : "أهلاً HAVIX، عايز أعرف تفاصيل المنتجات والتوصيل";
   return u.jsxs("a", {
     className: "hv-sticky-wa" + (hidden ? " hv-sticky-hidden" : ""),
     tabIndex: hidden ? -1 : void 0,
-    href: "https://wa.me/" + waNumber() + "?text=" + encodeURIComponent(n),
+    href: cartWaHref(e),
     target: "_blank",
     rel: "noreferrer",
     "aria-label": e.count > 0 ? "اطلب السلة على واتساب" : "اطلب على واتساب",
@@ -2442,7 +2455,7 @@ function Mp() {
                 }),
                 u.jsxs("a", {
                   className: "hv-head-link",
-                  href: $t(),
+                  href: cartWaHref(t),
                   target: "_blank",
                   rel: "noreferrer",
                   children: [
