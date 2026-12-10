@@ -5,9 +5,10 @@ import { useEffect, useRef } from "react";
 // dragged backwards, snapped to a card and resumed without fighting itself.
 const SPEED = 24; // px per second - slow enough to read a product name
 
-export default function Band({ label, items, renderItem, apiRef }) {
+export default function Band({ label, items, renderItem }) {
   const viewport = useRef(null);
   const track = useRef(null);
+  const api = useRef(null);
   const st = useRef({ offset: 0, setW: 0, step: 0, dragging: false, hovering: false, startX: 0, startOffset: 0, moved: 0, rtl: true, tween: null });
 
   useEffect(() => {
@@ -21,7 +22,16 @@ export default function Band({ label, items, renderItem, apiRef }) {
       const item = el.querySelector(".hv-band-item");
       if (!set || !item) return;
       st.current.setW = set.getBoundingClientRect().width;
-      st.current.step = item.getBoundingClientRect().width + 14;
+      // step = the real distance between two neighbouring cards (width + gap),
+      // read from the layout instead of assuming a gap, so a press lands on a card edge
+      const pair = el.querySelectorAll(".hv-band-item");
+      if (pair.length > 1) {
+        const a = pair[0].getBoundingClientRect();
+        const b = pair[1].getBoundingClientRect();
+        st.current.step = Math.abs(a.left - b.left) || a.width;
+      } else {
+        st.current.step = item.getBoundingClientRect().width;
+      }
     };
     measure();
     const ro = new ResizeObserver(measure);
@@ -79,7 +89,7 @@ export default function Band({ label, items, renderItem, apiRef }) {
       s.tween = { from, to, start: performance.now(), dur: 300 };
       paint();
     };
-    if (apiRef) apiRef.current = { next: () => go(1), prev: () => go(-1) };
+    api.current = { next: () => go(1), prev: () => go(-1) };
 
     const onDown = (e) => {
       const s = st.current;
@@ -136,17 +146,41 @@ export default function Band({ label, items, renderItem, apiRef }) {
       vp.removeEventListener("pointerleave", onLeave);
       vp.removeEventListener("click", onClick, true);
     };
-  }, [apiRef]);
+  }, []);
+
+  const press = (dir) => (e) => {
+    e.preventDefault();
+    if (dir > 0) api.current && api.current.next();
+    else api.current && api.current.prev();
+  };
 
   return (
-    <div className="hv-band-viewport" ref={viewport} role="group" aria-label={label}>
-      <div className="hv-band-track" ref={track}>
-        {[0, 1, 2].map((copy) => (
-          <div className="hv-band-set" key={copy} aria-hidden={copy === 0 ? undefined : true}>
-            {items.map((item) => renderItem(item, copy))}
-          </div>
-        ))}
+    <div className="hv-band-stage">
+      <div className="hv-band-viewport" ref={viewport} role="group" aria-label={label}>
+        <div className="hv-band-track" ref={track}>
+          {[0, 1, 2].map((copy) => (
+            <div className="hv-band-set" key={copy} aria-hidden={copy === 0 ? undefined : true}>
+              {items.map((item) => renderItem(item, copy))}
+            </div>
+          ))}
+        </div>
       </div>
+      <button
+        type="button"
+        className="hv-band-arrow hv-band-arrow-start"
+        aria-label="المنتج السابق"
+        onClick={press(-1)}
+      >
+        <span aria-hidden="true">{"\u203A"}</span>
+      </button>
+      <button
+        type="button"
+        className="hv-band-arrow hv-band-arrow-end"
+        aria-label="المنتج التالي"
+        onClick={press(1)}
+      >
+        <span aria-hidden="true">{"\u2039"}</span>
+      </button>
     </div>
   );
 }

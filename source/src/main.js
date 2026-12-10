@@ -2033,7 +2033,6 @@ function Tp({ cart: e }) {
 }
 const mo = 14;
 function Rp({ go: e }) {
-  const bandApi = _.useRef(null);
   const { products: t, campaign } = Gs();
   if (t.length === 0) return null;
   const n = Math.max(1, Math.floor(t.length / mo)),
@@ -2063,35 +2062,9 @@ function Rp({ go: e }) {
                 className: "hv-band-rule",
                 "aria-hidden": "true",
               }),
-              u.jsxs("div", {
-                className: "hv-band-nav",
-                children: [
-                  u.jsx("button", {
-                    type: "button",
-                    className: "hv-band-arrow",
-                    "aria-label": "المنتج السابق",
-                    onClick: () => bandApi.current && bandApi.current.prev(),
-                    children: u.jsx("span", {
-                      "aria-hidden": "true",
-                      children: "\u203A",
-                    }),
-                  }),
-                  u.jsx("button", {
-                    type: "button",
-                    className: "hv-band-arrow",
-                    "aria-label": "المنتج التالي",
-                    onClick: () => bandApi.current && bandApi.current.next(),
-                    children: u.jsx("span", {
-                      "aria-hidden": "true",
-                      children: "\u2039",
-                    }),
-                  }),
-                ],
-              }),
             ],
           }),
           u.jsx(Band, {
-            apiRef: bandApi,
             label: headLabel,
             items: row,
             renderItem: (i, copy) =>

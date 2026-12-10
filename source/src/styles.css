@@ -2860,12 +2860,22 @@ select option:disabled {
   }
 }
 
-/* featured strip: small prev/next arrows in the header row, clear of the cards */
-.hv-band-nav {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex: none;
+/* featured strip: small prev/next arrows sitting on the strip, one at each edge */
+.hv-band-stage {
+  position: relative;
+}
+.hv-band-arrow-start,
+.hv-band-arrow-end {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
+}
+.hv-band-arrow-start {
+  inset-inline-start: 6px;
+}
+.hv-band-arrow-end {
+  inset-inline-end: 6px;
 }
 .hv-band-arrow {
   width: 32px;
@@ -2876,7 +2886,10 @@ select option:disabled {
   padding: 0;
   border-radius: 50%;
   border: 1px solid var(--hv-line-2);
-  background: transparent;
+  background: rgba(18, 15, 17, 0.82);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
   color: var(--hv-rose-soft);
   font-size: 19px;
   line-height: 1;
@@ -2893,7 +2906,7 @@ select option:disabled {
   color: var(--hv-text-1);
 }
 .hv-band-arrow:active {
-  transform: scale(0.94);
+  transform: translateY(-50%) scale(0.94);
 }
 .hv-band-arrow:focus-visible {
   outline: 2px solid var(--hv-rose-soft);
@@ -2904,5 +2917,43 @@ select option:disabled {
     width: 34px;
     height: 34px;
     font-size: 20px;
+  }
+  .hv-band-arrow-start {
+    inset-inline-start: 2px;
+  }
+  .hv-band-arrow-end {
+    inset-inline-end: 2px;
+  }
+}
+
+/* ---- category chips: wrap onto lines at every width, never a horizontal scroller ---- */
+.hv .hv-rail {
+  padding-inline: 0;
+}
+.hv .hv-rail-scroll {
+  overflow: visible;
+}
+.hv .hv-rail-scroll .hv-chips {
+  display: flex;
+  flex-wrap: wrap;
+  overflow: visible;
+  row-gap: 8px;
+  padding-bottom: 0;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.hv .hv-rail-btn {
+  display: none;
+}
+/* phones: keep the wrapped chips compact so the block does not push the products down */
+@media (max-width: 760px) {
+  .hv .hv-rail-scroll .hv-chips {
+    gap: 6px;
+    row-gap: 6px;
+  }
+  .hv .hv-chip {
+    min-height: 34px;
+    padding: 0 12px;
+    font-size: 12.5px;
   }
 }
