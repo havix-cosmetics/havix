@@ -206,13 +206,21 @@ function orderRow(p, qty) {
   );
 }
 const GREETING_TEXT = "أهلاً HAVIX، عايز أعرف تفاصيل المنتجات والتوصيل";
-function orderText(rows, subtotal) {
+// A line with no price cannot be summed. Saying "0 ج.م" there would be a wrong number in a
+// real order, so the total says the price is on WhatsApp instead.
+function priceUnknown(lines) {
+  return (lines || []).some((l) => l && l.product && effectivePrice(l.product) === null);
+}
+function totalText(lines, subtotal) {
+  return priceUnknown(lines) ? "السعر على واتساب" : Te(subtotal);
+}
+function orderText(rows, subtotal, unknown) {
   if (!rows || rows.length === 0) return GREETING_TEXT;
   return (
     "أهلاً HAVIX، عايز أطلب:\n" +
     rows.join("\n") +
     "\n\nإجمالي المنتجات: " +
-    Te(subtotal)
+    (unknown ? "السعر على واتساب" : Te(subtotal))
   );
 }
 function waText(text) {
@@ -308,6 +316,7 @@ function pp(catalogReady) {
     b4 = totals.before;
   return {
     lines: s,
+    unknownPrice: priceUnknown(s),
     count: o,
     subtotal: a,
     before: b4,
@@ -398,7 +407,7 @@ function gp(e, t, n) {
           Te(l.total),
       );
     }),
-    r.push("", "إجمالي المنتجات: " + Te(n)),
+    r.push("", "إجمالي المنتجات: " + (e.some((l) => effectivePrice(l.product) === null) ? "السعر على واتساب" : Te(n))),
     r.push("التوصيل: يتأكد معاكم حسب المحافظة"),
     r.push("", "الاسم: " + t.name.trim()),
     r.push("الموبايل: " + normalizePhone(t.phone)),
@@ -418,7 +427,8 @@ function yp(e) {
 function cartOrderText(lines, subtotal) {
   return orderText(
     (lines || []).map((line) => orderRow(line.product, line.qty)),
-    subtotal
+    subtotal,
+    priceUnknown(lines)
   );
 }
 function cartWaHref(cart) {
@@ -1907,7 +1917,11 @@ function zp({ cart: e, go: t, back: n }) {
                     className: "hv-cart-sum-total",
                     children: [
                       u.jsx("span", { children: "إجمالي المنتجات" }),
-                      u.jsx("b", { children: Te(e.subtotal) }),
+                      u.jsx("b", {
+                        children: e.unknownPrice
+                          ? "السعر على واتساب"
+                          : Te(e.subtotal),
+                      }),
                     ],
                   }),
                   u.jsx("p", {
@@ -2191,7 +2205,9 @@ function _p({ cart: e, go: t, back: n }) {
                                   children: [
                                     y.product.size ? y.product.size + " · " : "",
                                     ce(String(y.qty)) + " × ",
-                                    Te(effectivePrice(y.product)),
+                                    effectivePrice(y.product) != null
+                                      ? Te(effectivePrice(y.product))
+                                      : "السعر على واتساب",
                                   ],
                                 }),
                               ],
@@ -2226,7 +2242,11 @@ function _p({ cart: e, go: t, back: n }) {
                         className: "hv-checkout-total",
                         children: [
                           u.jsx("span", { children: "إجمالي المنتجات" }),
-                          u.jsx("b", { children: Te(e.subtotal) }),
+                          u.jsx("b", {
+                            children: e.unknownPrice
+                              ? "السعر على واتساب"
+                              : Te(e.subtotal),
+                          }),
                         ],
                       }),
                     ],
@@ -2428,7 +2448,8 @@ function Rp({ go: e }) {
     r = t.filter((l, i) => i % n === 0).slice(0, mo);
   // One slot, two fills: while a campaign is running the row shows the discounted
   // products, otherwise it shows the featured picks. Same component either way.
-  const deals = t.filter(hasOffer);
+  // capped: a site-wide campaign used to put all 109 products in the strip three times over
+  const deals = t.filter(hasOffer).slice(0, mo);
   // normalizeCampaign only yields a campaign while one is switched on in admin
   const showDeals = !!(campaigns && campaigns.some((c) => campaignLive(c)) && deals.length >= 2);
   // the picks he makes in admin, in his order; empty means the automatic spread
@@ -2926,7 +2947,7 @@ function Mp() {
                     }),
                     u.jsx("a", {
                       className: "hv-foot-phone",
-                      href: "tel:+201555036015",
+                      href: "tel:+" + String(Gs().whatsapp || "").replace(/\D/g, ""),
                       children: u.jsx("bdi", { dir: "ltr", children: displayPhone() }),
                     }),
                   ],

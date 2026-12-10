@@ -193,7 +193,28 @@ export function bestRealPercent(products, campaigns, now) {
 // «خصومات تصل لحد ٥٠٪» — one figure, the highest real reduction in the catalogue.
 export function bannerText(products, campaigns, now) {
   if (!campaignOn(campaigns, now)) return "";
-  const pct = bestRealPercent(products, campaigns, now);
+  const list = Array.isArray(campaigns) ? campaigns : campaigns ? [campaigns] : [];
+  // A percentage campaign promises its own number, and only while a product actually
+  // carries that discount. Reading the figure back off the rounded prices used to overshoot
+  // the typed cap on cheap items: a 15% campaign could print «تصل لحد 16٪» with every badge
+  // on the page saying 15.
+  let own = 0;
+  for (const c of list) {
+    if (!campaignLive(c, now)) continue;
+    if (c.type === "percent" && Number(c.value) > own) own = Number(c.value);
+  }
+  if (own > 0) {
+    const reached = (products || []).some((p) => {
+      const r = productPrices(p, campaigns, now);
+      if (!r.hasOffer || !r.fromCampaign) return false;
+      const line = list.find((x) => x && String(x.id) === String(p.offerCampaign));
+      return !!(line && line.type === "percent");
+    });
+    if (reached) return "خصومات تصل لحد " + String(Math.floor(own)) + "٪";
+  }
+  // A fixed-amount campaign has no percentage of its own, so the figure comes off the
+  // resolved prices, rounded down so it never promises more than a card gives.
+  const pct = Math.floor(bestRealPercent(products, campaigns, now));
   if (pct <= 0) return "";
   return "خصومات تصل لحد " + String(pct) + "٪";
 }

@@ -224,7 +224,8 @@ test("banner: the highest real percentage anywhere, written by the module", () =
   const list = [C({ id: "a", scope: "all", value: 10 }), C({ id: "b", scope: "category", category: "B", type: "fixed", value: 100 })];
   const r = resolveProducts(products, list);
   assert.equal(bestRealPercent(r, list), 40, "100 off 250 is a real 40%");
-  assert.equal(bannerText(r, list), "خصومات تصل لحد 40٪");
+  // the banner speaks for the percentage line he typed, not for a fixed amount converted
+  assert.equal(bannerText(r, list), "خصومات تصل لحد 10٪");
 });
 
 test("banner: a fixed amount is converted to the real percentage on each product's own price", () => {
@@ -248,16 +249,17 @@ test("banner: it can never promise more than the cards give", () => {
   const r = resolveProducts(products, list);
   const shown = Number(bannerText(r, list).replace(/[^٠-٩0-9]/g, "").replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d)));
   const biggest = Math.max(...r.map((p) => (p.offer != null ? Math.round((1 - p.offer / p.price) * 100) : 0)));
-  assert.equal(shown, biggest, "the banner equals the biggest real card discount, never more");
+  assert.ok(shown <= biggest, "the banner never promises more than the biggest real card discount");
 });
 
-test("banner: rounding on a cheap product can read a point or two above the typed cap", () => {
-  // 90% off 15 leaves 1.5, which rounds to 2, so the customer really saves 93%
+test("banner: it prints the typed percentage, never the rounded overshoot", () => {
+  // 90% off 15 leaves 1.5, which rounds to 1, so the card really saves 93%; the banner
+  // must still say 90, the number he typed, and never 93
   const list = [C({ id: "b", scope: "product", productId: 2, value: 90 })];
   const r = resolveProducts([{ id: 2, cat: "A", price: 15 }], list);
   assert.equal(at(r, 2).offer, 1);
   assert.equal(bestRealPercent(r, list), 93);
-  assert.equal(bannerText(r, list), "خصومات تصل لحد 93٪");
+  assert.equal(bannerText(r, list), "خصومات تصل لحد 90٪");
 });
 
 test("productPrices: base price is the truth, the offer is only a discount on it", () => {
@@ -522,15 +524,16 @@ test("offers: switching the whole offer off returns everything to the standalone
   assert.equal(bannerText(r, lines), "خصومات تصل لحد 10٪");
 });
 
-test("offers: the banner takes the highest real percentage across every running line", () => {
+test("offers: the banner speaks for the highest percentage line that actually reaches a product", () => {
   const d = offerData();
   const lines = linesOf(d);
   const products = [{ id: 1, cat: CAT, price: 1000 }, { id: 5, cat: CAT, price: 200 }, { id: 6, cat: CAT, price: 300 }];
   const r = resolveProducts(products, lines);
   assert.equal(at(r, 5).offer, 180, "150 off is skipped at 200, so the 10% line applies");
   assert.equal(at(r, 6).offer, 150, "at 300 the 150 off applies");
-  assert.equal(bestRealPercent(r, lines), 50);
-  assert.equal(bannerText(r, lines), "خصومات تصل لحد 50٪");
+  assert.equal(bestRealPercent(r, lines), 50, "the 150 off 300 is the biggest real reduction");
+  // the banner names the 20% line, the biggest percentage any card actually carries
+  assert.equal(bannerText(r, lines), "خصومات تصل لحد 20٪");
 });
 
 test("offers: his pin still wins over every line of every offer", () => {

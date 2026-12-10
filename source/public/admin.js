@@ -50,12 +50,33 @@ function clearToken() {
   localStorage.removeItem(TOKEN_KEY);
 }
 
+let statusAction = null;
 function say(message, isError) {
   const el = $("status");
   el.textContent = message;
+  if (statusAction && statusAction.message === message) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "btn btn-ghost";
+    btn.style.marginInlineStart = "10px";
+    btn.textContent = statusAction.label;
+    btn.addEventListener("click", statusAction.run);
+    el.appendChild(btn);
+  } else if (statusAction) {
+    statusAction = null;
+  }
   el.className = "status on" + (isError ? " err" : "");
   clearTimeout(say.timer);
   say.timer = setTimeout(() => (el.className = "status"), isError ? 9000 : 4000);
+}
+
+// A message with a way out of it: used when the key expires, so he is not left reading
+// "make a new key" with no button to the sign-in screen.
+// say() is called from several catch blocks with the same message, so the way out is kept
+// here and re-attached whenever that message is shown again.
+function sayAction(message, label, run) {
+  statusAction = { message, label, run };
+  say(message, true);
 }
 
 class ApiError extends Error {
@@ -81,6 +102,10 @@ async function api(path, options = {}) {
     token = "";
     const expired = new ApiError("انتهت صلاحية المفتاح. اعمل مفتاح جديد بنفس الخطوات وادخل تاني.", 401);
     expired.expired = true;
+    sayAction(expired.message, "ادخل من جديد", () => {
+      clearToken();
+      location.reload();
+    });
     throw expired;
   }
   if (!response.ok) {
@@ -110,7 +135,14 @@ async function load() {
   parsed.products = Array.isArray(parsed.products) ? parsed.products : [];
   parsed.categories = Array.isArray(parsed.categories) ? parsed.categories : [];
   // several campaigns can run at once; an older file carried one, so fold it into the list
+  // instead of dropping it. Dropping it left products marked offerBy:"campaign" with no
+  // campaign behind them, and the discount vanished from the site on the next save.
   parsed.campaigns = Array.isArray(parsed.campaigns) ? parsed.campaigns : [];
+  if (parsed.campaign && typeof parsed.campaign === "object") {
+    const legacy = parsed.campaign;
+    const known = parsed.campaigns.some((c) => c && String(c.id) === String(legacy.id));
+    if (legacy.active !== false && !known) parsed.campaigns.push(legacy);
+  }
   parsed.offers = offersOf(parsed);
   delete parsed.campaign;
   data = parsed;
@@ -224,7 +256,9 @@ function openEditor(index) {
   fillCategories($("fCat"), editing.cat);
   $("fNewCat").value = "";
   $("fPrice").value = editing.price ?? "";
-  $("fWas").value = (editing.handOffer != null ? editing.handOffer : editing.offer) ?? "";
+  // only his own hand price goes in this field. A price that a campaign produced must never
+  // be loaded here, because saving it back would turn a live campaign into a permanent pin.
+  $("fWas").value = editing.handOffer ?? "";
   renderPriceSource();
   $("fSize").value = editing.size || "";
   $("fStock").value = editing.stock || "متوفر";
@@ -267,6 +301,8 @@ $("saveProduct").addEventListener("click", async () => {
   if (offer.value != null && price.value == null) return say("اكتب السعر قبل الخصم الأول", true);
   if (offer.value != null && offer.value >= price.value) return say("السعر بعد الخصم لازم يكون أقل من السعر قبل الخصم", true);
   if (offer.value === 0) return say("السعر بعد الخصم لازم يكون أكبر من صفر", true);
+  if (price.value == null) return say("اكتب سعر المنتج. المنتج من غير سعر بيكسر صفحة الطلب.", true);
+  if (price.value === 0) return say("السعر لازم يكون أكبر من صفر.", true);
 
   const newCat = $("fNewCat").value.trim();
   const cat = newCat || $("fCat").value;
@@ -282,10 +318,10 @@ $("saveProduct").addEventListener("click", async () => {
     note: $("fNote").value.trim() || null,
   };
   // what he types in «السعر بعد الخصم» is the product's own offer; a campaign may beat it,
-  // and the bigger discount is what the customer pays. Nothing is ever stacked.
+  // and the bigger discount is what the customer pays. Nothing is ever stacked. offerBy and
+  // offerCampaign stay untouched here: resolveProducts recomputes them from the live lines,
+  // so opening a discounted product and pressing save leaves the campaign alone.
   product.handOffer = offer.value;
-  delete product.offerBy;
-  delete product.offerCampaign;
   product = resolveProducts([product], linesOf(data || {}))[0];
 
   $("saveProduct").disabled = true;
@@ -556,14 +592,19 @@ function previewCampaign(form) {
   let changed = 0;
   let sample = null;
   let manual = 0;
+  let noPrice = 0;
+  let noEffect = 0;
   for (let i = 0; i < before.length; i++) {
     const a = before[i];
     const b = after[i];
     if (b.offerBy === "campaign" && b.offerCampaign === "preview") {
       if (b.offer !== a.offer) { changed++; if (!sample) sample = b; }
+      else noEffect++;                       // it reaches the product but the price stays put
     } else if (a.offer != null && b.offerBy !== "campaign") manual++;
+    else if (typeof a.price !== "number" || !(a.price > 0)) noPrice++;
+    else noEffect++;
   }
-  return { changed, sample, skipped: Array.from({ length: manual }, () => ({ reason: "manual-offer" })) };
+  return { changed, sample, manual, noPrice, noEffect };
 }
 
 function updateCampaignPreview() {
@@ -577,12 +618,13 @@ function updateCampaignPreview() {
   }
   const result = previewCampaign(form);
   const sample = result.sample;
-  const manual = result.skipped.filter((s) => s.reason === "manual-offer").length;
-  const none = result.skipped.filter((s) => s.reason === "no-effect").length;
-  let text = `هيتخفض سعر ${result.changed} منتج.`;
+  let text = result.changed
+    ? `هيتخفض سعر ${result.changed} منتج.`
+    : "الخصم ده مش بيغيّر سعر أي منتج، فمش هينزل في الموقع.";
   if (sample) text += ` مثال: ${sample.name} من ${money(sample.price)} إلى ${money(sample.offer)} ج.م.`;
-  if (manual) text += ` ${manual} منتج ليه خصم مكتوب بإيدك، مش هيتغير.`;
-  if (none) text += ` ${none} منتج مفيش خصم يتطبق عليه (من غير سعر أو الخصم مش بيغير السعر).`;
+  if (result.manual) text += ` ${result.manual} منتج ليه خصم مكتوب بإيدك، ومكتوبك بيكسب فمش هيتغير.`;
+  if (result.noPrice) text += ` ${result.noPrice} منتج من غير سعر، مفيش حاجة يتحسب عليها.`;
+  if (result.noEffect) text += ` ${result.noEffect} منتج الخصم مش بيوصل لسعر أقل (المبلغ أكبر من سعره، أو النسبة بتقرّب لنفس السعر).`;
   out.textContent = text;
   $("cApply").disabled = result.changed === 0;
 }
