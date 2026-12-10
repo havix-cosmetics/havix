@@ -74,3 +74,46 @@ t2("activity: off or empty renders nothing; text kept verbatim", () => {
   assert.equal(validateActivity(false, ""), "");
   assert.equal(activityRecord(true, "x".repeat(300)).text.length, 140);
 });
+
+// ---- discounts are always a function of the product's own original price ----
+import { repriceCampaignOffer } from "../public/pricing.js";
+
+const baseProduct = { id: 1, name: "ميكس كوفي", cat: "البروتينات", price: 1100 };
+
+test("editing the original price recalculates a fixed-amount campaign discount", () => {
+  const applied = applyCampaign([baseProduct], { scope: "all", type: "fixed", value: 50 }).products[0];
+  assert.equal(applied.offer, 1050);
+  const edited = repriceCampaignOffer({ ...applied, price: 1200 }, { type: "fixed", value: 50 });
+  assert.equal(edited.price, 1200, "the base price is what he typed, never the discounted price");
+  assert.equal(edited.offer, 1150);
+  // saving again with the same price changes nothing
+  assert.equal(repriceCampaignOffer({ ...edited }, { type: "fixed", value: 50 }).offer, 1150);
+});
+
+test("editing the original price recalculates a percentage campaign discount", () => {
+  const applied = applyCampaign([baseProduct], { scope: "all", type: "percent", value: 15 }).products[0];
+  assert.equal(applied.offer, 935);
+  assert.equal(repriceCampaignOffer({ ...applied, price: 1200 }, { type: "percent", value: 15 }).offer, 1020);
+});
+
+test("a hand-typed offer is never recalculated or replaced", () => {
+  const hand = { ...baseProduct, offer: 900 };
+  assert.equal(repriceCampaignOffer({ ...hand, price: 1200 }, { type: "fixed", value: 50 }).offer, 900);
+});
+
+test("a fixed amount that would not lower the price leaves no offer behind", () => {
+  const applied = applyCampaign([baseProduct], { scope: "all", type: "fixed", value: 50 }).products[0];
+  const tiny = repriceCampaignOffer({ ...applied, price: 40 }, { type: "fixed", value: 50 });
+  assert.equal(tiny.offer, null);
+  assert.equal(tiny.offerBy, undefined);
+});
+
+test("re-applying or switching campaigns never compounds", () => {
+  let products = [baseProduct];
+  for (let i = 0; i < 4; i++) {
+    products = applyCampaign(products, { scope: "all", type: "percent", value: 5 }).products;
+    products = applyCampaign(products, { scope: "all", type: "fixed", value: 50 }).products;
+  }
+  assert.equal(products[0].offer, 1050, "50 off 1100, computed from 1100 every time");
+  assert.equal(products[0].price, 1100);
+});

@@ -64,6 +64,20 @@ export function applyCampaign(products, c) {
   return { products: out, changed, skipped };
 }
 
+// A campaign discount is a function of the product's own original price, so it is recalculated
+// whenever that price changes. Hand-typed offers (no offerBy) are left alone.
+export function repriceCampaignOffer(product, campaign) {
+  if (!product || product.offerBy !== "campaign") return product;
+  if (!campaign || product.price == null) return product;
+  const offer = computeOffer(product.price, campaign.type, Number(campaign.value));
+  if (offer == null) {
+    const next = { ...product, offer: null };
+    delete next.offerBy;
+    return next;
+  }
+  return { ...product, offer };
+}
+
 export function clearCampaign(products) {
   return products.map((p) => {
     if (p.offerBy !== "campaign") return p;

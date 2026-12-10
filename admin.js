@@ -3,7 +3,7 @@
 // and only replaces the local data when GitHub accepted it. A sha conflict (the file changed
 // somewhere else) reloads the newest file and asks you to repeat the change, so nothing is
 // silently overwritten and the screen never shows data that was not saved.
-import { activityRecord, applyCampaign, campaignRecord, clearCampaign, validateActivity, validateCampaign } from "./pricing.js";
+import { activityRecord, applyCampaign, campaignRecord, clearCampaign, repriceCampaignOffer, validateActivity, validateCampaign } from "./pricing.js";
 
 const OWNER = "havix-cosmetics";
 const REPO = "havix";
@@ -265,7 +265,7 @@ $("saveProduct").addEventListener("click", async () => {
   const newCat = $("fNewCat").value.trim();
   const cat = newCat || $("fCat").value;
   if (!cat) return say("اختار القسم", true);
-  const product = {
+  let product = {
     ...editing,
     name,
     cat,
@@ -276,6 +276,12 @@ $("saveProduct").addEventListener("click", async () => {
   };
   // a hand-typed offer belongs to this product; campaigns do not touch it
   if (product.offer !== editing.offer || product.offer == null) delete product.offerBy;
+  // a campaign discount always follows the original price, so a price edit recalculates it
+  if (product.offerBy === "campaign") {
+    const before = product.offer;
+    product = repriceCampaignOffer(product, data && data.campaign);
+    if (product.offer !== before) $("fWas").value = product.offer ?? "";
+  }
 
   $("saveProduct").disabled = true;
   try {

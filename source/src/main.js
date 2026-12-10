@@ -33,9 +33,12 @@ function normalizeCampaign(c) {
   if (!c || c.active !== true || typeof c.title !== "string") return null;
   const title = c.title.trim();
   if (!title) return null;
+  const v = Number(c.value);
   return {
     title,
     text: typeof c.text == "string" ? c.text.trim() : "",
+    type: c.type === "fixed" || c.type === "percent" ? c.type : "",
+    value: Number.isFinite(v) && v > 0 ? v : 0,
   };
 }
 // Hero activity line: typed by hand in admin, shown verbatim. Off or empty means nothing renders.
@@ -77,13 +80,15 @@ function co(e) {
     l =
       Array.isArray(t.categories) && t.categories.length > 0
         ? t.categories
-        : Array.from(new Set(r.map((i) => i.cat)));
+        : Array.from(new Set(r.map((i) => i.cat))),
+    cmp = normalizeCampaign(t.campaign),
+    pr = cmp ? r : r.map((i) => (i.offerBy === "campaign" ? { ...i, offer: null } : i));
   return {
-    products: r,
+    products: pr,
     categories: l,
     whatsapp: typeof t.whatsapp == "string" ? t.whatsapp : "201555036015",
     currency: typeof t.currency == "string" ? t.currency : "EGP",
-    campaign: normalizeCampaign(t.campaign),
+    campaign: cmp,
     activity: normalizeActivity(t.activity),
   };
 }
@@ -140,6 +145,18 @@ function discountPercent(product) {
   return hasOffer(product)
     ? Math.round((1 - product.offer / product.price) * 100)
     : 0;
+}
+// The badge text for a discounted product. A campaign that ran as a fixed amount
+// reads «خصم ٥٠ ج.م»; a percentage campaign and any hand-typed offer read «خصم ٥٪».
+function offerLabel(product) {
+  if (!hasOffer(product)) return "";
+  const c = Gs().campaign;
+  if (product.offerBy === "campaign" && c && c.value > 0 && c.type) {
+    return c.type === "fixed"
+      ? "خصم " + ce(String(c.value)) + " ج.م"
+      : "خصم " + ce(String(c.value)) + "٪";
+  }
+  return "خصم " + ce(String(discountPercent(product))) + "٪";
 }
 function Js(e) {
   const t = e.size ? " — " + e.size : "",
@@ -223,11 +240,18 @@ function pp(catalogReady) {
       [e, catalogReady],
     ),
     o = s.reduce((c, v) => c + v.qty, 0),
-    a = s.reduce((c, v) => c + v.total, 0);
+    a = s.reduce((c, v) => c + v.total, 0),
+    // what the same lines would cost at their original prices, so the cart can show the saving
+    b4 = s.reduce(
+      (c, v) => c + (typeof v.product.price === "number" ? v.product.price : 0) * v.qty,
+      0,
+    );
   return {
     lines: s,
     count: o,
     subtotal: a,
+    before: b4,
+    saved: Math.max(0, b4 - a),
     add: n,
     added,
     dismissAdded: () => setAdded(null),
@@ -405,7 +429,7 @@ function fo({ product: e, onOpen: t, onAdd: n, go: r }) {
           hasOffer(e)
             ? u.jsx("span", {
                 className: "hv-off-badge",
-                children: "خصم " + ce(String(discountPercent(e))) + "٪",
+                children: offerLabel(e),
               })
             : null,
         ],
@@ -433,11 +457,16 @@ function fo({ product: e, onOpen: t, onAdd: n, go: r }) {
               e.price !== null
                 ? hasOffer(e)
                   ? u.jsxs("span", {
-                      className: "hv-price",
+                      className: "hv-price hv-price-off",
                       children: [
-                        Vn(e.offer),
-                        u.jsx("i", { children: "ج.م" }),
-                        u.jsx("s", { children: Vn(e.price) }),
+                        u.jsxs("b", {
+                          className: "hv-price-now",
+                          children: [Vn(e.offer), u.jsx("i", { children: "ج.م" })],
+                        }),
+                        u.jsxs("s", {
+                          className: "hv-price-old",
+                          children: [Vn(e.price), u.jsx("i", { children: "ج.م" })],
+                        }),
                       ],
                     })
                   : u.jsxs("span", {
@@ -1240,13 +1269,21 @@ function Cp({ product: e, cart: t, go: n, back: r }) {
           u.jsx("div", {
             className: "hv-pdp-media",
             style: { "--shot": `url("${e.img}")` },
-            children: u.jsx("img", {
-              src: e.img,
-              alt: "عبوة " + e.name + (e.size ? "، " + e.size : ""),
-              width: 680,
-              height: 900,
-              decoding: "async",
-            }),
+            children: [
+              u.jsx("img", {
+                src: e.img,
+                alt: "عبوة " + e.name + (e.size ? "، " + e.size : ""),
+                width: 680,
+                height: 900,
+                decoding: "async",
+              }),
+              hasOffer(e)
+                ? u.jsx("span", {
+                    className: "hv-off-badge hv-off-badge-pdp",
+                    children: offerLabel(e),
+                  })
+                : null,
+            ],
           }),
           u.jsxs("div", {
             className: "hv-pdp-info",
@@ -1263,13 +1300,7 @@ function Cp({ product: e, cart: t, go: n, back: r }) {
                       Te(effectivePrice(e)),
                       u.jsx("i", { children: e.size ? " · " + e.size : "" }),
                       hasOffer(e)
-                        ? u.jsx("s", { children: Te(e.price) })
-                        : null,
-                      hasOffer(e)
-                        ? u.jsx("span", {
-                            className: "hv-off-badge hv-off-badge-inline",
-                            children: "خصم " + ce(String(discountPercent(e))) + "٪",
-                          })
+                        ? u.jsx("s", { children: "بدل " + Te(e.price) })
                         : null,
                     ],
                   })
@@ -1525,11 +1556,46 @@ function zp({ cart: e, go: t, back: n }) {
                               children: r.product.name,
                             }),
                             u.jsxs("p", {
+                              className: "hv-cart-line-price",
                               children: [
-                                r.product.size ? r.product.size + " · " : "",
-                                r.product.price !== null
-                                  ? Te(effectivePrice(r.product))
-                                  : "السعر على واتساب",
+                                r.product.size
+                                  ? u.jsx("span", {
+                                      className: "hv-cart-line-size",
+                                      children: r.product.size + " · ",
+                                    })
+                                  : null,
+                                r.product.price === null
+                                  ? u.jsx("span", { children: "السعر على واتساب" })
+                                  : hasOffer(r.product)
+                                    ? [
+                                        u.jsx(
+                                          "s",
+                                          {
+                                            className: "hv-cart-line-old",
+                                            children: Te(r.product.price),
+                                          },
+                                          "old",
+                                        ),
+                                        u.jsx(
+                                          "span",
+                                          {
+                                            className: "hv-cart-line-off",
+                                            children: offerLabel(r.product),
+                                          },
+                                          "off",
+                                        ),
+                                        u.jsx(
+                                          "b",
+                                          {
+                                            className: "hv-cart-line-now",
+                                            children: Te(effectivePrice(r.product)),
+                                          },
+                                          "now",
+                                        ),
+                                      ]
+                                    : u.jsx("span", {
+                                        children: Te(effectivePrice(r.product)),
+                                      }),
                               ],
                             }),
                             u.jsxs("div", {
@@ -1568,6 +1634,24 @@ function zp({ cart: e, go: t, back: n }) {
                       u.jsx("b", { children: ce(String(e.count)) }),
                     ],
                   }),
+                  e.saved > 0
+                    ? u.jsxs("p", {
+                        className: "hv-cart-sum-saved",
+                        children: [
+                          u.jsx("span", { children: "الإجمالي قبل الخصم" }),
+                          u.jsx("b", { children: Te(e.before) }),
+                        ],
+                      })
+                    : null,
+                  e.saved > 0
+                    ? u.jsxs("p", {
+                        className: "hv-cart-sum-saved",
+                        children: [
+                          u.jsx("span", { children: "خصم العروض" }),
+                          u.jsx("b", { children: "− " + Te(e.saved) }),
+                        ],
+                      })
+                    : null,
                   u.jsxs("p", {
                     className: "hv-cart-sum-total",
                     children: [
@@ -2088,6 +2172,12 @@ function Rp({ go: e }) {
                       decoding: "async",
                       draggable: false,
                     }),
+                    hasOffer(i)
+                      ? u.jsx("span", {
+                          className: "hv-off-ribbon",
+                          children: offerLabel(i),
+                        })
+                      : null,
                     u.jsx("span", { className: "hv-band-name", children: i.name }),
                   ],
                 },
