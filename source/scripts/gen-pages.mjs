@@ -39,7 +39,7 @@ function page(p) {
   const ld = {
     "@context": "https://schema.org", "@type": "Product", name: `${p.name}${size}`, category: p.cat,
     brand: { "@type": "Brand", name: "HAVIX" }, image: [img], description: desc,
-    ...(price != null ? { offers: { "@type": "Offer", price, priceCurrency: "EGP", availability: "https://schema.org/InStock", url } } : {}),
+    ...(price != null ? { offers: { "@type": "Offer", price, priceCurrency: "EGP", availability: p.stock === "خلص" ? "https://schema.org/OutOfStock" : p.stock === "آخر قطعة" ? "https://schema.org/LimitedAvailability" : "https://schema.org/InStock", url } } : {}),
   };
   const waText = encodeURIComponent(`أهلاً HAVIX، عايز أطلب ${p.name}${p.size ? ` — ${p.size}` : ""}${hasOffer(p) ? ` — السعر ${money(p.offer)} ج.م بدل ${money(p.price)} ج.م` : ""}`);
   const priceHtml = price != null

@@ -227,6 +227,7 @@ function openEditor(index) {
   $("fWas").value = (editing.handOffer != null ? editing.handOffer : editing.offer) ?? "";
   renderPriceSource();
   $("fSize").value = editing.size || "";
+  $("fStock").value = editing.stock || "متوفر";
   $("fNote").value = editing.note || "";
   $("fImage").value = "";
   $("fImageName").textContent = "مفيش صورة مختارة";
@@ -277,6 +278,7 @@ $("saveProduct").addEventListener("click", async () => {
     price: price.value,
     offer: offer.value,
     size: $("fSize").value.trim() || null,
+    stock: $("fStock").value || "متوفر",
     note: $("fNote").value.trim() || null,
   };
   // what he types in «السعر بعد الخصم» is the product's own offer; a campaign may beat it,

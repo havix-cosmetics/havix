@@ -3394,3 +3394,39 @@ select option:disabled {
 .hv .hv-more-btn {
   min-height: 44px;
 }
+
+/* stock: متوفر is the default and shows nothing, آخر قطعة is a label, خلص closes the add button */
+.hv .hv-stock-badge {
+  position: absolute;
+  inset-inline-start: 8px;
+  top: 8px;
+  z-index: 2;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-family: var(--hv-text-face);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  background: #16121a;
+  color: var(--hv-text);
+  border: 1px solid var(--hv-line-2);
+}
+.hv .hv-stock-badge.hv-stock-out {
+  background: #2a1b1b;
+  border-color: #6d4a4a;
+  color: #f0d9d9;
+}
+.hv .hv-stock-line {
+  margin: 14px 0 0;
+  font-family: var(--hv-text-face);
+  font-size: 13px;
+  color: var(--hv-text-2);
+}
+.hv .hv-stock-line.hv-stock-out {
+  color: #f0d9d9;
+}
+.hv .hv-add:disabled,
+.hv .hv-pdp-add:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}

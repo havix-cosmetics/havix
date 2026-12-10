@@ -164,6 +164,12 @@ function priceOf(product) {
 function hasOffer(product) {
   return priceOf(product).hasOffer;
 }
+function stockOf(product) {
+  const v = String((product && product.stock) || "").trim();
+  if (v === "خلص") return "out";
+  if (v === "آخر قطعة") return "last";
+  return "in";
+}
 function effectivePrice(product) {
   return priceOf(product).final;
 }
@@ -555,7 +561,12 @@ function hvHeadFor(route, product) {
                   "@type": "Offer",
                   price: effectivePrice(product),
                   priceCurrency: "EGP",
-                  availability: "https://schema.org/InStock",
+                  availability:
+                    stockOf(product) === "out"
+                      ? "https://schema.org/OutOfStock"
+                      : stockOf(product) === "last"
+                        ? "https://schema.org/LimitedAvailability"
+                        : "https://schema.org/InStock",
                   itemCondition: "https://schema.org/NewCondition",
                   url: url,
                 },
@@ -630,6 +641,12 @@ function fo({ product: e, onOpen: t, onAdd: n, go: r }) {
                 children: offerLabel(e),
               })
             : null,
+          stockOf(e) !== "in"
+            ? u.jsx("span", {
+                className: "hv-stock-badge hv-stock-" + stockOf(e),
+                children: stockOf(e) === "out" ? "خلص" : "آخر قطعة",
+              })
+            : null,
         ],
       }),
       u.jsxs("div", {
@@ -688,12 +705,19 @@ function fo({ product: e, onOpen: t, onAdd: n, go: r }) {
           u.jsxs("button", {
             type: "button",
             className: "hv-add",
+            disabled: stockOf(e) === "out",
             onClick: () => n(e),
-            "aria-label": "ضيف " + e.name + " للسلة",
-            children: [
-              u.jsx("span", { "aria-hidden": "true", children: "+" }),
-              " ضيف للسلة",
-            ],
+            "aria-label":
+              stockOf(e) === "out"
+                ? e.name + " خلص من المخزن"
+                : "ضيف " + e.name + " للسلة",
+            children:
+              stockOf(e) === "out"
+                ? "خلص من المخزن"
+                : [
+                    u.jsx("span", { "aria-hidden": "true", children: "+" }),
+                    " ضيف للسلة",
+                  ],
           }),
         ],
       }),
@@ -1510,6 +1534,13 @@ function Cp({ product: e, cart: t, go: n, back: r }) {
                 className: "hv-pdp-lede",
                 children: [e.note ? e.note + ". " : "", c],
               }),
+              stockOf(e) !== "in"
+                ? u.jsx("p", {
+                    className: "hv-stock-line hv-stock-" + stockOf(e),
+                    children:
+                      stockOf(e) === "out" ? "خلص من المخزن" : "آخر قطعة",
+                  })
+                : null,
               u.jsxs("div", {
                 className: "hv-pdp-buy",
                 children: [
@@ -1520,8 +1551,14 @@ function Cp({ product: e, cart: t, go: n, back: r }) {
                   u.jsx("button", {
                     type: "button",
                     className: "hv-btn hv-btn-solid hv-pdp-add",
+                    disabled: stockOf(e) === "out",
                     onClick: v,
-                    children: s ? "اتضاف للسلة ✓" : "ضيف للسلة",
+                    children:
+                      stockOf(e) === "out"
+                        ? "خلص من المخزن"
+                        : s
+                          ? "اتضاف للسلة ✓"
+                          : "ضيف للسلة",
                   }),
                 ],
               }),
