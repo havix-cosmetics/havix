@@ -3063,10 +3063,23 @@ select option:disabled {
   align-items: baseline;
   gap: 4px 8px;
 }
+.hv .hv-cart-line-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 7px;
+}
+.hv .hv-cart-line-name .hv-cart-line-size {
+  color: #f3ece799;
+  font-size: 0.74rem;
+}
+.hv .hv-cart-line-sep {
+  color: #f3ece759;
+}
 .hv .hv-cart-line-old {
-  color: #f3ece777;
+  color: #f3ece7b3;
   text-decoration: line-through;
-  text-decoration-color: #f3ece766;
+  text-decoration-color: #f3ece799;
 }
 .hv .hv-cart-line-off {
   padding: 1px 7px;
@@ -3253,4 +3266,34 @@ select option:disabled {
 }
 .hv .hv-checkout-hint {
   margin: 10px 0 0;
+}
+
+/* A percentage is the one number a customer must never misread. In this font the Arabic ٥ is a
+   small ring, and at 10-12px it passes for ٠, so every place we print a percent gets a bigger,
+   heavier figure. Same trap caught twice by two different readers. */
+.hv .hv-campaign-title {
+  font-size: clamp(17px, 2.8vw, 21px);
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+.hv .hv-off-badge,
+.hv .hv-off-badge-inline {
+  font-size: 13px;
+  font-weight: 800;
+}
+.hv .hv-off-badge-strip {
+  font-size: 11.5px;
+  font-weight: 800;
+}
+.hv .hv-off-badge-pdp {
+  font-size: 14px;
+  font-weight: 800;
+}
+.hv .hv-off-ribbon {
+  font-size: 12px;
+  font-weight: 800;
+}
+.hv .hv-cart-line-off {
+  font-size: 0.76rem;
+  font-weight: 800;
 }

@@ -21,21 +21,153 @@ export function arMoney(value) {
 }
 
 // ---- the one place a price is resolved --------------------------------------
-export function campaignOn(campaign) {
-  return !!(campaign && campaign.active === true);
+// A campaign runs until he stops it. The window is optional: when it is off there is no
+// start and no end, and nothing is left behind to expire later.
+export function scheduleOn(c) {
+  const s = c && c.schedule;
+  return !!(s && s.on === true && s.to);
+}
+
+// Is this campaign taking effect right now?
+export function campaignLive(c, now) {
+  if (!c || c.active !== true) return false;
+  if (!scheduleOn(c)) return true;
+  const t = now == null ? Date.now() : now;
+  const from = Date.parse(c.schedule.from || "");
+  const to = Date.parse(c.schedule.to);
+  if (!Number.isFinite(to)) return true;
+  return (Number.isFinite(from) ? t >= from : true) && t <= to;
+}
+
+// «١ يوم / ٢ يوم / أسبوع / شهر» are turned into a real end time the moment he starts the
+// campaign, so he sees the exact date and nothing is guessed. يدوي means no end at all.
+export const DURATIONS = [["manual", "يدوي"], ["1", "١ يوم"], ["2", "٢ يوم"], ["7", "أسبوع"], ["30", "شهر"]];
+
+export function durationWindow(days, now) {
+  const d = Number(days);
+  if (!d || !Number.isFinite(d) || d <= 0) return { on: false };
+  const start = now == null ? Date.now() : now;
+  const end = start + Math.round(d * 24 * 60 * 60 * 1000);
+  const iso = (t) => {
+    const x = new Date(t);
+    const p = (n) => String(n).padStart(2, "0");
+    return x.getFullYear() + "-" + p(x.getMonth() + 1) + "-" + p(x.getDate()) + "T" + p(x.getHours()) + ":" + p(x.getMinutes());
+  };
+  return { on: true, from: iso(start), to: iso(end) };
+}
+
+export function campaignOn(campaign, now) {
+  const list = Array.isArray(campaign) ? campaign : campaign ? [campaign] : [];
+  return list.some((c) => campaignLive(c, now));
+}
+
+// Several campaigns can run at once. `campaigns` is the list; older files carry a single
+// `campaign` record, so everything reads through here.
+export function campaignsOf(data) {
+  if (!data || typeof data !== "object") return [];
+  if (Array.isArray(data.campaigns)) return data.campaigns.filter((c) => c && typeof c === "object");
+  return data.campaign && typeof data.campaign === "object" ? [data.campaign] : [];
+}
+
+// The offer he typed on the product himself. A campaign never overwrites it; the bigger
+// discount of the two is what the customer pays.
+export function handOfferOf(product) {
+  if (!product) return null;
+  if (typeof product.handOffer === "number") return product.handOffer;
+  if (product.offerBy === "campaign") return null;
+  return typeof product.offer === "number" ? product.offer : null;
+}
+
+// The single best discount for one product across every running campaign.
+// Returns { offer, campaign } or null.
+export function bestCampaignOffer(product, campaigns, now) {
+  let best = null;
+  for (const c of campaigns || []) {
+    if (!campaignLive(c, now)) continue;
+    if (!inScope(product, c)) continue;
+    const offer = computeOffer(product.price, c.type, Number(c.value));
+    if (offer == null) continue;
+    if (best == null || offer < best.offer) best = { offer, campaign: c };
+  }
+  return best;
+}
+
+// Writes the resolved price onto the product: offer / offerBy / offerCampaign.
+export function resolveProduct(product, campaigns, now) {
+  const next = { ...product };
+  const hand = handOfferOf(product);
+  const best = bestCampaignOffer(product, campaigns, now);
+  const usableHand =
+    hand != null && typeof product.price === "number" && hand > 0 && hand < product.price ? hand : null;
+  let offer = usableHand;
+  let by = usableHand != null ? "hand" : undefined;
+  let from = undefined;
+  // A price he typed by hand is a pin: it wins over any campaign on that product, whether the
+  // campaign would give more or less, because he set it deliberately. Clearing the pin puts the
+  // product back under the campaigns. Campaigns only ever compete with each other.
+  if (usableHand == null && best) {
+    offer = best.offer;
+    by = "campaign";
+    from = best.campaign.id;
+  }
+  if (offer == null) {
+    delete next.offer;
+    delete next.offerBy;
+    delete next.offerCampaign;
+  } else {
+    next.offer = offer;
+    if (by === "hand") {
+      delete next.offerBy;
+      delete next.offerCampaign;
+    } else {
+      next.offerBy = "campaign";
+      next.offerCampaign = from;
+    }
+  }
+  return next;
+}
+
+export function resolveProducts(products, campaigns, now) {
+  return (products || []).map((p) => resolveProduct(p, campaigns, now));
+}
+
+// The biggest real percentage any customer can get on a product they can actually buy.
+// It is read off the resolved prices, so the banner can never promise more than the cards give.
+export function bestRealPercent(products, campaigns, now) {
+  let best = 0;
+  for (const p of products || []) {
+    const r = productPrices(p, campaigns, now);
+    if (!r.hasOffer || typeof r.base !== "number" || !(r.base > 0)) continue;
+    const pct = Math.round((1 - r.final / r.base) * 100);
+    if (pct > best) best = pct;
+  }
+  return best;
+}
+
+// «خصومات تصل لحد ٥٠٪» — one figure, the highest real reduction in the catalogue.
+export function bannerText(products, campaigns, now) {
+  if (!campaignOn(campaigns, now)) return "";
+  const pct = bestRealPercent(products, campaigns, now);
+  if (pct <= 0) return "";
+  return "خصومات تصل لحد " + arDigits(pct) + "٪";
 }
 
 // { base, final, offer, hasOffer, fromCampaign }
-export function productPrices(product, campaign) {
+export function productPrices(product, campaign, now) {
   const base = product && typeof product.price === "number" ? product.price : null;
   const stored = product && typeof product.offer === "number" ? product.offer : null;
   const fromCampaign = !!(product && product.offerBy === "campaign");
+  const list = Array.isArray(campaign) ? campaign : campaign ? [campaign] : [];
+  const live = list.filter((c) => campaignLive(c, now));
+  const stillRunning = product && product.offerCampaign != null
+    ? live.some((c) => String(c.id) === String(product.offerCampaign))
+    : live.length > 0;
   const usable =
     base != null &&
     stored != null &&
     stored > 0 &&
     stored < base &&
-    (fromCampaign ? campaignOn(campaign) : true);
+    (fromCampaign ? stillRunning : true);
   return {
     base,
     final: usable ? stored : base,
@@ -74,7 +206,10 @@ export function discountPercent(product, campaign) {
 export function discountLabel(product, campaign) {
   const p = productPrices(product, campaign);
   if (!p.hasOffer) return "";
-  const c = campaign;
+  const list = Array.isArray(campaign) ? campaign : campaign ? [campaign] : [];
+  const c = p.fromCampaign
+    ? list.find((x) => x && String(x.id) === String(product.offerCampaign)) || list.find((x) => campaignLive(x))
+    : null;
   if (p.fromCampaign && c && Number(c.value) > 0 && c.type) {
     return c.type === "fixed"
       ? "خصم " + arDigits(Number(c.value)) + " ج.م"
@@ -93,11 +228,18 @@ export function computeOffer(price, type, value) {
 export function validateCampaign(c, categories = [], products = []) {
   const errors = [];
   if (!c || typeof c !== "object") return ["بيانات الخصم ناقصة"];
-  if (!c.title || !String(c.title).trim()) errors.push("اكتب عنوان البانر");
   if (c.type !== "percent" && c.type !== "fixed") errors.push("اختار نوع الخصم");
   const v = Number(c.value);
   if (!Number.isFinite(v) || v <= 0) errors.push("قيمة الخصم لازم تكون أكبر من صفر");
   else if (c.type === "percent" && v > 90) errors.push("النسبة لازم تكون من ١ لـ ٩٠٪");
+  const sch = c.schedule;
+  if (sch && sch.on === true) {
+    const from = Date.parse(sch.from || "");
+    const to = Date.parse(sch.to || "");
+    if (!Number.isFinite(to)) errors.push("اختار تاريخ نهاية الخصم");
+    if (sch.from && !Number.isFinite(from)) errors.push("تاريخ البداية مش مفهوم");
+    if (Number.isFinite(from) && Number.isFinite(to) && to <= from) errors.push("النهاية لازم تكون بعد البداية");
+  }
   if (c.scope === "category") {
     if (!categories.includes(c.category)) errors.push("اختار القسم");
   } else if (c.scope === "product") {
@@ -114,7 +256,7 @@ export function validateCampaign(c, categories = [], products = []) {
 export function inScope(product, c) {
   if (c.scope === "all") return true;
   if (c.scope === "category") return product.cat === c.category;
-  if (c.scope === "product") return product.id === Number(c.id);
+  if (c.scope === "product") return product.id === Number(c.productId != null ? c.productId : c.id);
   if (c.scope === "products") return Array.isArray(c.ids) && c.ids.includes(product.id);
   return false;
 }
@@ -174,17 +316,43 @@ export function clearCampaign(products) {
 // The record stored in products.json. The banner only needs title/text/active.
 export function campaignRecord(c) {
   const rec = {
+    id: typeof c.id === "string" && c.id ? c.id : nextCampaignId(c),
     active: true,
-    title: String(c.title).trim(),
-    text: String(c.text || "").trim(),
+    title: String(c.title || "").trim() || autoTitle(c),
     scope: c.scope,
     type: c.type,
     value: Number(c.value),
   };
   if (c.scope === "category") rec.category = c.category;
-  if (c.scope === "product") rec.id = Number(c.id);
+  if (c.scope === "product") rec.productId = Number(c.id);
   if (c.scope === "products") rec.ids = [...c.ids];
+  // no window means no dates at all, so nothing can expire later behind his back
+  if (c.schedule && c.schedule.on === true && c.schedule.to) {
+    rec.schedule = { on: true, to: String(c.schedule.to) };
+    if (c.schedule.from) rec.schedule.from = String(c.schedule.from);
+  } else {
+    delete rec.schedule;
+  }
   return rec;
+}
+
+// A readable label when he does not type one: «خصم ١٠٪ على قسم كامل».
+export function autoTitle(c) {
+  const v = Number(c.value) || 0;
+  const amount = c.type === "fixed" ? arDigits(v) + " ج.م" : arDigits(v) + "٪";
+  const where =
+    c.scope === "category" ? String(c.category || "قسم")
+      : c.scope === "product" ? "منتج واحد"
+        : c.scope === "products" ? (Array.isArray(c.ids) ? arDigits(c.ids.length) + " منتجات" : "منتجات محددة")
+          : "كل الموقع";
+  return "خصم " + amount + " على " + where;
+}
+
+// A stable id for a campaign record so products can point at the one that won.
+let campaignSeq = 0;
+function nextCampaignId(c) {
+  campaignSeq += 1;
+  return "c" + Date.now().toString(36) + campaignSeq.toString(36) + String(Math.round(Number(c.value) || 0));
 }
 
 // Hero activity line ("last order ..."). Typed by hand in admin, shown verbatim. No data source.

@@ -11,6 +11,9 @@ import {
   cartTotals,
   discountLabel,
   discountPercent as discountPercentOf,
+  campaignsOf,
+  campaignLive,
+  bannerText,
 } from "../public/pricing.js";
 import Rail from "./Rail.jsx";
 import Band from "./Band.jsx";
@@ -37,17 +40,28 @@ function ao(e) {
 // A running campaign shows a banner under the header. It never changes prices:
 // prices come from each product's own `offer`.
 function normalizeCampaign(c) {
-  if (!c || c.active !== true || typeof c.title !== "string") return null;
-  const title = c.title.trim();
-  if (!title) return null;
+  if (!c || c.active !== true) return null;
+  const title = typeof c.title === "string" ? c.title.trim() : "";
   const v = Number(c.value);
-  return {
+  const scope = ["product", "products", "category", "all"].includes(c.scope) ? c.scope : "all";
+  const out = {
+    id: c.id != null ? String(c.id) : undefined,
     active: true,
     title,
-    text: typeof c.text == "string" ? c.text.trim() : "",
     type: c.type === "fixed" || c.type === "percent" ? c.type : "",
     value: Number.isFinite(v) && v > 0 ? v : 0,
+    scope,
   };
+  // the scope fields decide which products the campaign reaches, so they have to survive
+  if (scope === "category" && typeof c.category === "string") out.category = c.category;
+  if (scope === "products" && Array.isArray(c.ids)) out.ids = c.ids.map(Number).filter((n) => Number.isFinite(n));
+  if (scope === "product" && Number.isFinite(Number(c.productId))) out.productId = Number(c.productId);
+  // and a campaign with an end date must stop on the site when that date passes
+  if (c.schedule && c.schedule.on === true && c.schedule.to) {
+    out.schedule = { on: true, to: String(c.schedule.to) };
+    if (c.schedule.from) out.schedule.from = String(c.schedule.from);
+  }
+  return out;
 }
 // Hero activity line: typed by hand in admin, shown verbatim. Off or empty means nothing renders.
 function normalizeActivity(a) {
@@ -60,7 +74,7 @@ let Un = {
   categories: [],
   whatsapp: "201555036015",
   currency: "EGP",
-  campaign: null,
+  campaigns: [],
   featured: [],
   activity: null,
 };
@@ -90,14 +104,14 @@ function co(e) {
       Array.isArray(t.categories) && t.categories.length > 0
         ? t.categories
         : Array.from(new Set(r.map((i) => i.cat))),
-    cmp = normalizeCampaign(t.campaign),
-    pr = cmp ? r : r.map((i) => (i.offerBy === "campaign" ? { ...i, offer: null } : i));
+    cmp = campaignsOf(t).filter((c) => normalizeCampaign(c)).map((c) => normalizeCampaign(c)),
+    pr = cmp.some((c) => campaignLive(c)) ? r : r.map((i) => (i.offerBy === "campaign" ? { ...i, offer: null } : i));
   return {
     products: pr,
     categories: l,
     whatsapp: typeof t.whatsapp == "string" ? t.whatsapp : "201555036015",
     currency: typeof t.currency == "string" ? t.currency : "EGP",
-    campaign: cmp,
+    campaigns: cmp,
     featured: Array.isArray(t.featured)
       ? t.featured.filter((id) => typeof id == "number")
       : [],
@@ -145,7 +159,7 @@ function Te(e) {
 // Prices are resolved in public/pricing.js and nowhere else: these are the only entry
 // points the site uses, and each one just forwards to the shared module.
 function priceOf(product) {
-  return productPrices(product, Gs().campaign);
+  return productPrices(product, Gs().campaigns);
 }
 function hasOffer(product) {
   return priceOf(product).hasOffer;
@@ -154,11 +168,11 @@ function effectivePrice(product) {
   return priceOf(product).final;
 }
 function discountPercent(product) {
-  return discountPercentOf(product, Gs().campaign);
+  return discountPercentOf(product, Gs().campaigns);
 }
 // The badge text for a discounted product.
 function offerLabel(product) {
-  return discountLabel(product, Gs().campaign);
+  return discountLabel(product, Gs().campaigns);
 }
 // ---- WhatsApp order messages -------------------------------------------------
 // Every WhatsApp link on the site is built here. None of them ever carry a name, phone or
@@ -180,7 +194,7 @@ function orderRow(p, qty) {
     Te(price) +
     note +
     " = " +
-    Te(lineTotal(p, qty, Gs().campaign))
+    Te(lineTotal(p, qty, Gs().campaigns))
   );
 }
 const GREETING_TEXT = "أهلاً HAVIX، عايز أعرف تفاصيل المنتجات والتوصيل";
@@ -272,7 +286,7 @@ function pp(catalogReady) {
           .map((c) => {
             const v = ml(c.id);
             return v
-              ? { ...c, product: v, total: lineTotal(v, c.qty, Gs().campaign) }
+              ? { ...c, product: v, total: lineTotal(v, c.qty, Gs().campaigns) }
               : null;
           })
           .filter((c) => !!c),
@@ -280,7 +294,7 @@ function pp(catalogReady) {
       [e, catalogReady],
     ),
     o = s.reduce((c, v) => c + v.qty, 0),
-    totals = cartTotals(s, Gs().campaign),
+    totals = cartTotals(s, Gs().campaigns),
     a = totals.subtotal,
     // what the same lines would cost at their original prices, so the cart can show the saving
     b4 = totals.before;
@@ -1597,23 +1611,28 @@ function zp({ cart: e, go: t, back: n }) {
                         u.jsxs("div", {
                           className: "hv-cart-line-main",
                           children: [
-                            u.jsx("a", {
-                              href: Ze({ name: "product", id: r.id }),
-                              onClick: (l) => {
-                                (l.preventDefault(),
-                                  t({ name: "product", id: r.id }));
-                              },
-                              children: r.product.name,
+                            u.jsxs("div", {
+                              className: "hv-cart-line-name",
+                              children: [
+                                u.jsx("a", {
+                                  href: Ze({ name: "product", id: r.id }),
+                                  onClick: (l) => {
+                                    (l.preventDefault(),
+                                      t({ name: "product", id: r.id }));
+                                  },
+                                  children: r.product.name,
+                                }),
+                                r.product.size
+                                  ? u.jsx("span", {
+                                      className: "hv-cart-line-size",
+                                      children: r.product.size,
+                                    })
+                                  : null,
+                              ],
                             }),
                             u.jsxs("p", {
                               className: "hv-cart-line-price",
                               children: [
-                                r.product.size
-                                  ? u.jsx("span", {
-                                      className: "hv-cart-line-size",
-                                      children: r.product.size + " · ",
-                                    })
-                                  : null,
                                 r.product.price === null
                                   ? u.jsx("span", { children: "السعر على واتساب" })
                                   : hasOffer(r.product)
@@ -1625,6 +1644,15 @@ function zp({ cart: e, go: t, back: n }) {
                                             children: Te(r.product.price),
                                           },
                                           "old",
+                                        ),
+                                        u.jsx(
+                                          "span",
+                                          {
+                                            className: "hv-cart-line-sep",
+                                            "aria-hidden": "true",
+                                            children: "·",
+                                          },
+                                          "sep",
                                         ),
                                         u.jsx(
                                           "span",
@@ -2106,17 +2134,15 @@ function Lr() {
   });
 }
 function CampaignBanner({ onShop }) {
-  const campaign = Gs().campaign;
-  if (!campaign) return null;
-  return u.jsxs("aside", {
+  const { products, campaigns } = Gs();
+  // the figure is read off the resolved prices, never typed, so it cannot promise more
+  // than the cards actually give
+  const text = bannerText(products, campaigns);
+  if (!text) return null;
+  return u.jsx("aside", {
     className: "hv-campaign",
     role: "note",
-    children: [
-      u.jsx("strong", { className: "hv-campaign-title", children: campaign.title }),
-      campaign.text
-        ? u.jsx("span", { className: "hv-campaign-text", children: campaign.text })
-        : null,
-    ],
+    children: u.jsx("strong", { className: "hv-campaign-title", children: text }),
   });
 }
 function ho({ count: e }) {
@@ -2223,7 +2249,7 @@ function Tp({ cart: e }) {
 }
 const mo = 14;
 function Rp({ go: e }) {
-  const { products: t, campaign } = Gs();
+  const { products: t, campaigns } = Gs();
   if (t.length === 0) return null;
   const n = Math.max(1, Math.floor(t.length / mo)),
     r = t.filter((l, i) => i % n === 0).slice(0, mo);
@@ -2231,7 +2257,7 @@ function Rp({ go: e }) {
   // products, otherwise it shows the featured picks. Same component either way.
   const deals = t.filter(hasOffer);
   // normalizeCampaign only yields a campaign while one is switched on in admin
-  const showDeals = !!(campaign && deals.length >= 2);
+  const showDeals = !!(campaigns && campaigns.some((c) => campaignLive(c)) && deals.length >= 2);
   // the picks he makes in admin, in his order; empty means the automatic spread
   const picks = Gs().featured.map((id) => ml(id)).filter((x) => !!x);
   const row = showDeals ? deals : picks.length ? picks : r;

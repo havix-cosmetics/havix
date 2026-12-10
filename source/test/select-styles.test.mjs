@@ -19,5 +19,5 @@ test("inventory: number of selects (update the list below when you add one)", ()
   const storefront = (src.match(/jsxs?\("select"/g) || []).length;
   const adminSel = (admin.match(/<select\b/g) || []).length;
   assert.equal(storefront, 3, "storefront: price filter, sort, governorate");
-  assert.equal(adminSel, 4, "admin: fCat, cType, cScope, cCat");
+  assert.equal(adminSel, 5, "admin: fCat, cType, cScope, cCat, cDur");
 });

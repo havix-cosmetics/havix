@@ -3,7 +3,7 @@
 // and only replaces the local data when GitHub accepted it. A sha conflict (the file changed
 // somewhere else) reloads the newest file and asks you to repeat the change, so nothing is
 // silently overwritten and the screen never shows data that was not saved.
-import { activityRecord, applyCampaign, campaignRecord, clearCampaign, repriceCampaignOffer, validateActivity, validateCampaign } from "./pricing.js";
+import { activityRecord, campaignLive, campaignsOf, campaignRecord, durationWindow, resolveProducts, scheduleOn, validateActivity, validateCampaign } from "./pricing.js";
 
 const OWNER = "havix-cosmetics";
 const REPO = "havix";
@@ -109,6 +109,9 @@ async function load() {
   const parsed = JSON.parse(b64decode(file.content));
   parsed.products = Array.isArray(parsed.products) ? parsed.products : [];
   parsed.categories = Array.isArray(parsed.categories) ? parsed.categories : [];
+  // several campaigns can run at once; an older file carried one, so fold it into the list
+  parsed.campaigns = campaignsOf(parsed);
+  delete parsed.campaign;
   data = parsed;
   render();
 }
@@ -220,7 +223,8 @@ function openEditor(index) {
   fillCategories($("fCat"), editing.cat);
   $("fNewCat").value = "";
   $("fPrice").value = editing.price ?? "";
-  $("fWas").value = editing.offer ?? "";
+  $("fWas").value = (editing.handOffer != null ? editing.handOffer : editing.offer) ?? "";
+  renderPriceSource();
   $("fSize").value = editing.size || "";
   $("fNote").value = editing.note || "";
   $("fImage").value = "";
@@ -274,14 +278,12 @@ $("saveProduct").addEventListener("click", async () => {
     size: $("fSize").value.trim() || null,
     note: $("fNote").value.trim() || null,
   };
-  // a hand-typed offer belongs to this product; campaigns do not touch it
-  if (product.offer !== editing.offer || product.offer == null) delete product.offerBy;
-  // a campaign discount always follows the original price, so a price edit recalculates it
-  if (product.offerBy === "campaign") {
-    const before = product.offer;
-    product = repriceCampaignOffer(product, data && data.campaign);
-    if (product.offer !== before) $("fWas").value = product.offer ?? "";
-  }
+  // what he types in «السعر بعد الخصم» is the product's own offer; a campaign may beat it,
+  // and the bigger discount is what the customer pays. Nothing is ever stacked.
+  product.handOffer = offer.value;
+  delete product.offerBy;
+  delete product.offerCampaign;
+  product = resolveProducts([product], data && data.campaigns)[0];
 
   $("saveProduct").disabled = true;
   try {
@@ -352,26 +354,132 @@ $("deleteProduct").addEventListener("click", async () => {
 // ---- discounts ----------------------------------------------------------
 let picked = new Set();
 
+const SCOPE_LABEL = { product: "منتج واحد", products: "مجموعة منتجات", category: "قسم كامل", all: "كل الموقع" };
+
 function renderCampaignState() {
   const el = $("campaignState");
   if (!el) return;
-  const c = data && data.campaign;
-  const active = data ? data.products.filter((p) => p.offerBy === "campaign").length : 0;
-  el.textContent = c && c.active ? `في خصم شغال دلوقتي: «${c.title}» على ${active} منتج.` : "مفيش خصم شغال دلوقتي.";
-  $("openCampaign").classList.toggle("pill-on", !!(c && c.active));
+  const running = (data && data.campaigns ? data.campaigns : []).filter((c) => c && c.active);
+  const discounted = data ? data.products.filter((p) => p.offerBy === "campaign").length : 0;
+  el.textContent = running.length
+    ? `${running.length} خصم شغال دلوقتي، بيخفضوا ${discounted} منتج.`
+    : "مفيش خصم شغال دلوقتي.";
+  $("openCampaign").classList.toggle("pill-on", running.length > 0);
+  const list = $("campaignList");
+  if (!list) return;
+  list.replaceChildren();
+  for (const c of running) {
+    const li = document.createElement("li");
+    li.className = "item";
+    const box = document.createElement("div");
+    const name = document.createElement("div");
+    name.className = "name";
+    name.textContent = c.title;
+    const meta = document.createElement("div");
+    meta.className = "meta";
+    const value = c.type === "fixed" ? money(c.value) + " ج.م" : money(c.value) + "٪";
+    const where = c.scope === "category" ? c.category : c.scope === "product" ? "منتج واحد" : c.scope === "products" ? (c.ids || []).length + " منتجات" : "كل الموقع";
+    const when = scheduleOn(c)
+      ? (campaignLive(c) ? " · شغال دلوقتي" : " · مجدول")
+      : "";
+    meta.textContent = value + " · " + where + when;
+    box.append(name, meta);
+    const stop = document.createElement("button");
+    stop.type = "button";
+    stop.className = "btn btn-ghost";
+    stop.textContent = "إيقاف";
+    stop.addEventListener("click", () => stopCampaign(c.id));
+    li.append(box, stop);
+    list.append(li);
+  }
+}
+
+async function stopCampaign(id) {
+  try {
+    await commit((next) => {
+      next.campaigns = (next.campaigns || []).filter((c) => c.id !== id);
+      next.products = resolveProducts(next.products, next.campaigns);
+    }, "admin: stop one discount");
+    say("الخصم اتوقف، والباقي زي ما هو.");
+  } catch (error) {
+    say("فشل: " + error.message, true);
+  }
+}
+
+function readSchedule() {
+  if (!$("cSchedOn").checked) return { on: false };
+  return { on: true, from: $("cFrom").value, to: $("cTo").value };
+}
+
+// the shortcuts only fill the date in; he can change it afterwards
+function applyDurationShortcut() {
+  const days = $("cDur").value;
+  if (days === "manual") {
+    $("cSchedOn").checked = false;
+    $("cTo").value = "";
+    $("cFrom").value = "";
+    $("cSchedWrap").classList.add("hidden");
+  } else {
+    const w = durationWindow(days);
+    $("cSchedOn").checked = true;
+    $("cSchedWrap").classList.remove("hidden");
+    $("cTo").value = w.to;
+    if (!$("cFrom").value) $("cFrom").value = w.from;
+  }
+  renderDurationHint();
+  updateCampaignPreview();
+}
+
+function renderDurationHint() {
+  const el = $("cDurHint");
+  if (!el) return;
+  const w = readSchedule();
+  if (!w.on) {
+    el.textContent = "من غير تاريخ: الخصم شغال لحد ما توقفه بنفسك.";
+    return;
+  }
+  const to = Date.parse(w.to || "");
+  if (!Number.isFinite(to)) {
+    el.textContent = "اختار تاريخ النهاية.";
+    return;
+  }
+  const when = new Date(to).toLocaleString("ar-EG", { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" });
+  el.textContent = "هيخلص: " + when + " — وتقدر توقفه في أي وقت قبله.";
 }
 
 function readCampaignForm() {
   return {
     title: $("cTitle").value,
-    text: $("cText").value,
     type: $("cType").value,
     value: $("cValue").value,
     scope: $("cScope").value,
     category: $("cCat").value,
     id: picked.size ? [...picked][0] : null,
     ids: [...picked],
+    schedule: readSchedule(),
   };
+}
+
+// what this one campaign would do on its own, for the preview line
+function previewCampaign(form) {
+  // build the record the same way a real campaign is built, then tag it so the preview can
+  // tell its own offers apart. Passing a fake id would break the single-product scope.
+  const rec = campaignRecord({ ...form });
+  rec.id = "preview";
+  const list = [...(data.campaigns || []), rec];
+  const before = data.products;
+  const after = resolveProducts(before, list);
+  let changed = 0;
+  let sample = null;
+  let manual = 0;
+  for (let i = 0; i < before.length; i++) {
+    const a = before[i];
+    const b = after[i];
+    if (b.offerBy === "campaign" && b.offerCampaign === "preview") {
+      if (b.offer !== a.offer) { changed++; if (!sample) sample = b; }
+    } else if (a.offer != null && b.offerBy !== "campaign") manual++;
+  }
+  return { changed, sample, skipped: Array.from({ length: manual }, () => ({ reason: "manual-offer" })) };
 }
 
 function updateCampaignPreview() {
@@ -383,8 +491,8 @@ function updateCampaignPreview() {
     $("cApply").disabled = true;
     return;
   }
-  const result = applyCampaign(data.products, form);
-  const sample = result.products.find((p) => p.offerBy === "campaign");
+  const result = previewCampaign(form);
+  const sample = result.sample;
   const manual = result.skipped.filter((s) => s.reason === "manual-offer").length;
   const none = result.skipped.filter((s) => s.reason === "no-effect").length;
   let text = `هيتخفض سعر ${result.changed} منتج.`;
@@ -393,6 +501,24 @@ function updateCampaignPreview() {
   if (none) text += ` ${none} منتج مفيش خصم يتطبق عليه (من غير سعر أو الخصم مش بيغير السعر).`;
   out.textContent = text;
   $("cApply").disabled = result.changed === 0;
+}
+
+// Where the price on this product comes from, so nothing is invisible to him.
+function renderPriceSource() {
+  const el = $("fSource");
+  const clear = $("fClear");
+  if (!el) return;
+  const p = editing || {};
+  const pin = p.handOffer != null;
+  if (pin) {
+    el.textContent = "السعر ده من خصمك المكتوب بإيدك، وهو اللي بيظهر في الموقع ومبيتأثرش بأي عرض. سايبه أو امسحه ورجع للسعر الأصلي.";
+  } else if (p.offerBy === "campaign") {
+    const c = (data.campaigns || []).find((x) => x.id === p.offerCampaign);
+    el.textContent = "السعر ده من العرض: «" + (c ? c.title : "عرض شغال") + "» — بيتغير لوحده لو العرض اتوقف.";
+  } else {
+    el.textContent = "السعر ده هو السعر الأصلي، مفيش عليه خصم.";
+  }
+  clear.classList.toggle("hidden", !pin);
 }
 
 function renderPickList() {
@@ -437,17 +563,20 @@ function syncScopeFields() {
 }
 
 function openCampaign() {
-  const c = data.campaign;
-  fillCategories($("cCat"), c && c.category);
+  // starting a campaign never touches the ones already running
   picked = new Set();
-  if (c && c.active && c.scope === "product" && c.id != null) picked.add(Number(c.id));
-  if (c && c.active && Array.isArray(c.ids)) c.ids.forEach((id) => picked.add(id));
-  $("cTitle").value = (c && c.title) || "";
-  $("cText").value = (c && c.text) || "";
-  $("cType").value = (c && c.type) || "percent";
-  $("cValue").value = (c && c.value) || "";
-  $("cScope").value = (c && c.scope) || "all";
-  $("cStop").classList.toggle("hidden", !(c && c.active));
+  fillCategories($("cCat"));
+  $("cTitle").value = "";
+  $("cType").value = "percent";
+  $("cValue").value = "";
+  $("cScope").value = "all";
+  $("cProdSearch").value = "";
+  $("cDur").value = "manual";
+  $("cSchedOn").checked = false;
+  $("cTo").value = "";
+  $("cFrom").value = "";
+  $("cSchedWrap").classList.add("hidden");
+  renderDurationHint();
   hide("app");
   show("campaign");
   syncScopeFields();
@@ -461,7 +590,44 @@ function closeCampaign() {
 
 $("openCampaign").addEventListener("click", openCampaign);
 $("cBack").addEventListener("click", closeCampaign);
-for (const id of ["cTitle", "cText", "cType", "cValue", "cCat"]) $(id).addEventListener("input", updateCampaignPreview);
+$("fClear").addEventListener("click", async () => {
+  $("fClear").disabled = true;
+  try {
+    await commit((next) => {
+      next.products = next.products.map((p) => {
+        if (p.id !== editing.id) return p;
+        const n = { ...p };
+        delete n.handOffer;
+        delete n.offer;
+        delete n.offerBy;
+        delete n.offerCampaign;
+        return n;
+      });
+      next.products = resolveProducts(next.products, next.campaigns);
+    }, "admin: clear a hand price");
+    const back = data.products.find((p) => p.id === editing.id);
+    editing = back;
+    $("fWas").value = back.offer ?? "";
+    renderPriceSource();
+    say("رجع للسعر الأصلي، ولو فيه عرض شغال بيتحسب عليه.");
+  } catch (error) {
+    say("فشل: " + error.message, true);
+  } finally {
+    $("fClear").disabled = false;
+  }
+});
+
+for (const id of ["cTitle", "cType", "cValue", "cCat", "cFrom", "cTo"]) $(id).addEventListener("input", () => {
+  renderDurationHint();
+  updateCampaignPreview();
+});
+$("cSchedOn").addEventListener("change", () => {
+  $("cSchedWrap").classList.toggle("hidden", !$("cSchedOn").checked);
+  if (!$("cSchedOn").checked) { $("cTo").value = ""; $("cFrom").value = ""; $("cDur").value = "manual"; }
+  renderDurationHint();
+  updateCampaignPreview();
+});
+$("cDur").addEventListener("change", applyDurationShortcut);
 $("cScope").addEventListener("change", syncScopeFields);
 $("cProdSearch").addEventListener("input", renderPickList);
 
@@ -472,8 +638,8 @@ $("cApply").addEventListener("click", async () => {
   try {
     say("بنفعّل الخصم…");
     await commit((next) => {
-      next.products = applyCampaign(next.products, form).products;
-      next.campaign = campaignRecord(form);
+      next.campaigns = [...(next.campaigns || []), campaignRecord(form)];
+      next.products = resolveProducts(next.products, next.campaigns);
     }, "admin: start discount");
     say("الخصم اشتغل. الموقع بيتحدث في خلال دقيقتين.");
     closeCampaign();
@@ -483,21 +649,7 @@ $("cApply").addEventListener("click", async () => {
   }
 });
 
-$("cStop").addEventListener("click", async () => {
-  $("cStop").disabled = true;
-  try {
-    await commit((next) => {
-      next.products = clearCampaign(next.products);
-      delete next.campaign;
-    }, "admin: stop discount");
-    say("الخصم اتلغى والأسعار رجعت.");
-    closeCampaign();
-  } catch (error) {
-    say("فشل: " + error.message, true);
-  } finally {
-    $("cStop").disabled = false;
-  }
-});
+
 
 // ---- featured picks for the moving strip -----------------------------------
 // The strip shows these products, in this order, whenever no campaign is running.
