@@ -1,3 +1,4 @@
+import { activityRecord, validateActivity } from "../public/pricing.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { computeOffer, validateCampaign, applyCampaign, clearCampaign } from "../public/pricing.js";
@@ -61,4 +62,15 @@ test("clear removes only campaign offers", () => {
   const cleared = clearCampaign(applied);
   assert.equal(cleared[0].offer, null); assert.equal("offerBy" in cleared[0], false);
   assert.equal(cleared[2].offer, 400);
+});
+
+import { test as t2 } from "node:test";
+t2("activity: off or empty renders nothing; text kept verbatim", () => {
+  assert.deepEqual(activityRecord(false, "x"), { on: false, text: "x" });
+  assert.deepEqual(activityRecord(true, "   "), { on: false, text: "" });
+  assert.deepEqual(activityRecord(true, "  اتباع النهارده ٣ علب  "), { on: true, text: "اتباع النهارده ٣ علب" });
+  assert.equal(activityRecord(true, "a\nb").text, "a b");
+  assert.equal(validateActivity(true, ""), "اكتب السطر الأول أو اقفل الزرار.");
+  assert.equal(validateActivity(false, ""), "");
+  assert.equal(activityRecord(true, "x".repeat(300)).text.length, 140);
 });

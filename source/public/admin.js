@@ -3,7 +3,7 @@
 // and only replaces the local data when GitHub accepted it. A sha conflict (the file changed
 // somewhere else) reloads the newest file and asks you to repeat the change, so nothing is
 // silently overwritten and the screen never shows data that was not saved.
-import { applyCampaign, campaignRecord, clearCampaign, validateCampaign } from "./pricing.js";
+import { activityRecord, applyCampaign, campaignRecord, clearCampaign, validateActivity, validateCampaign } from "./pricing.js";
 
 const OWNER = "havix-cosmetics";
 const REPO = "havix";
@@ -475,6 +475,47 @@ $("cStop").addEventListener("click", async () => {
     say("فشل: " + error.message, true);
   } finally {
     $("cStop").disabled = false;
+  }
+});
+
+// ---- hero activity line -----------------------------------------------------
+function openActivity() {
+  const a = data.activity;
+  $("aOn").checked = !!(a && a.on);
+  $("aText").value = (a && a.text) || "";
+  hide("app");
+  show("activity");
+  updateActivityPreview();
+  window.scrollTo({ top: 0 });
+}
+function closeActivity() {
+  hide("activity");
+  show("app");
+}
+function updateActivityPreview() {
+  const err = validateActivity($("aOn").checked, $("aText").value);
+  const rec = activityRecord($("aOn").checked, $("aText").value);
+  $("aPreview").textContent = err || (rec.on ? "هيظهر: " + rec.text : "مش هيظهر حاجة في الموقع.");
+  $("aSave").disabled = !!err;
+}
+$("openActivity").addEventListener("click", openActivity);
+$("aBack").addEventListener("click", closeActivity);
+$("aOn").addEventListener("change", updateActivityPreview);
+$("aText").addEventListener("input", updateActivityPreview);
+$("aSave").addEventListener("click", async () => {
+  if (validateActivity($("aOn").checked, $("aText").value)) return;
+  $("aSave").disabled = true;
+  try {
+    const rec = activityRecord($("aOn").checked, $("aText").value);
+    await commit((next) => {
+      next.activity = rec;
+    }, "admin: activity line");
+    say(rec.on ? "السطر اتحفظ. الموقع بيتحدث في خلال دقيقتين." : "السطر مقفول. مش هيظهر حاجة.");
+    closeActivity();
+  } catch (error) {
+    say("فشل: " + error.message, true);
+  } finally {
+    updateActivityPreview();
   }
 });
 

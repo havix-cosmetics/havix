@@ -4,6 +4,10 @@ import { createRoot as _c } from "react-dom/client";
 import "./styles.css";
 import Hero from "./Hero.jsx";
 import { initAnalytics } from "./analytics.js";
+import { haystack, matchesQuery } from "./search.js";
+import Rail from "./Rail.jsx";
+const haystackCache = new WeakMap();
+const haystackOf = (p) => haystackCache.get(p) ?? (haystackCache.set(p, haystack(p)), haystackCache.get(p));
 initAnalytics();
 import hl from "./photos/havix-emblem.png";
 import caviarPhoto from "./photos/caviar-botox.jpg";
@@ -33,12 +37,19 @@ function normalizeCampaign(c) {
     text: typeof c.text == "string" ? c.text.trim() : "",
   };
 }
+// Hero activity line: typed by hand in admin, shown verbatim. Off or empty means nothing renders.
+function normalizeActivity(a) {
+  if (!a || a.on !== true || typeof a.text !== "string") return null;
+  const text = a.text.trim();
+  return text ? text : null;
+}
 let Un = {
   products: [],
   categories: [],
   whatsapp: "201555036015",
   currency: "EGP",
   campaign: null,
+  activity: null,
 };
 function Gs() {
   return Un;
@@ -72,6 +83,7 @@ function co(e) {
     whatsapp: typeof t.whatsapp == "string" ? t.whatsapp : "201555036015",
     currency: typeof t.currency == "string" ? t.currency : "EGP",
     campaign: normalizeCampaign(t.campaign),
+    activity: normalizeActivity(t.activity),
   };
 }
 async function cp() {
@@ -754,8 +766,7 @@ function Sp({ cart: e, go: t }) {
           (Q) =>
             (i === "all" || Q.cat === i) &&
             (P === "" ||
-              Q.name.includes(P) ||
-              (Q.latin ?? "").toLowerCase().includes(P.toLowerCase())) &&
+              matchesQuery(haystackOf(Q), P)) &&
             ze.test(effectivePrice(Q) ?? 0),
         );
       if (h === "default") return xe;
@@ -896,11 +907,12 @@ function Sp({ cart: e, go: t }) {
           }),
         ],
       }),
-      u.jsxs("div", {
-        className: "hv-chips",
-        role: "group",
-        "aria-label": "أقسام المنتجات",
-        children: [
+      u.jsx(Rail, {
+        label: "أقسام المنتجات",
+        children: u.jsxs("div", {
+          className: "hv-chips",
+          "data-rail-items": "",
+          children: [
           u.jsxs("button", {
             type: "button",
             className: "hv-chip",
@@ -925,6 +937,7 @@ function Sp({ cart: e, go: t }) {
             ),
           ),
         ],
+        }),
       }),
       C && x.length > 0
         ? u.jsxs("section", {
@@ -2246,7 +2259,7 @@ function Mp() {
           : n.name === "home"
             ? u.jsxs(u.Fragment, {
                 children: [
-                  u.jsx(Hero, { waHref: $t(), products: Gs().products, sections: Gs().categories.length }),
+                  u.jsx(Hero, { waHref: $t(), products: Gs().products, sections: Gs().categories.length, activity: Gs().activity }),
                   u.jsx(Rp, { go: r }),
                   u.jsx(Lr, {}),
                   u.jsxs("section", {

@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
     <head>
+        <link rel="icon" href="data:," />
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <meta name="robots" content="noindex,nofollow" />
@@ -65,6 +66,11 @@
                 color: var(--text);
             }
             textarea { resize: vertical; }
+            /* dropdowns: readable open list (same rule as the storefront; see test/select-styles.test.mjs) */
+            select { color-scheme: dark; background-color: #1b1618; color: #f3ece7; }
+            select option, select optgroup { background-color: #1b1618; color: #f3ece7; }
+            select option:checked { background-color: #6b3d33; color: #ffffff; }
+            select option:disabled { color: #a99c95; }
             label > span.file-box {
                 display: flex;
                 align-items: center;
@@ -195,6 +201,7 @@
                 <div class="toolbar">
                     <input type="search" id="search" placeholder="ابحث باسم المنتج" />
                     <button class="btn btn-ghost" id="openCampaign" type="button">خصومات</button>
+                    <button class="btn btn-ghost" id="openActivity" type="button">سطر النشاط</button>
                     <button class="btn" id="newProduct" type="button">+ منتج</button>
                 </div>
                 <p class="hint" id="count"></p>
@@ -261,6 +268,19 @@
                     <button class="btn" id="cApply" type="button">فعّل الخصم</button>
                     <button class="btn btn-danger" id="cStop" type="button">إلغاء الخصم</button>
                     <button class="btn btn-ghost" id="cBack" type="button">رجوع</button>
+                </div>
+            </section>
+
+            <!-- hero activity line -->
+            <section id="activity" class="card hidden">
+                <h2>سطر النشاط في أول الموقع</h2>
+                <p class="hint">اللي تكتبه بيظهر زي ما هو تحت زرار الطلب. مفيش أرقام ولا وقت بيتحسبوا لوحدهم. لو مقفول أو فاضي الموقع مش بيظهر حاجة.</p>
+                <label class="check"><input type="checkbox" id="aOn" /> <span style="display:inline">اظهر السطر في الموقع</span></label>
+                <label><span>السطر</span><input type="text" id="aText" maxlength="140" placeholder="مثال: اتباع النهارده ٣ علب نانو كولاجين" /></label>
+                <p class="hint" id="aPreview"></p>
+                <div class="row" style="margin-top: 14px">
+                    <button class="btn" id="aSave" type="button">احفظ</button>
+                    <button class="btn btn-ghost" id="aBack" type="button">رجوع</button>
                 </div>
             </section>
         </main>

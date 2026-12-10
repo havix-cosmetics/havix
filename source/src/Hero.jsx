@@ -12,7 +12,7 @@ function fromPrice(products) {
   return list.length ? Math.min(...list) : null;
 }
 
-export default function Hero({ waHref, products = [], sections = 0 }) {
+export default function Hero({ waHref, products = [], sections = 0, activity = null }) {
   const from = fromPrice(products);
   const count = products.length;
   return (
@@ -39,6 +39,12 @@ export default function Hero({ waHref, products = [], sections = 0 }) {
           <a className="hvA2-btn" href={waHref} target="_blank" rel="noreferrer">اطلب على واتساب</a>
           <a className="hvA2-link" href="#products">تصفح الكتالوج</a>
         </div>
+        {activity && (
+          <p className="hvA2-activity" role="status" dir="auto">
+            <i aria-hidden="true" />
+            {activity}
+          </p>
+        )}
         <ul className="hvA2-stats">
           <li><b>{fmt(count)}</b><span>منتج</span></li>
           <li><b>{fmt(sections)}</b><span>قسم</span></li>

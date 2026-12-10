@@ -2530,7 +2530,7 @@ html.hv-motion .hv-mote {
 .hv .hv-brand-img-foot{height:auto}
 
 /* ---- category chips: wrap on desktop, scroll with an edge fade on phones ---- */
-@media (min-width: 761px){.hv .hv-chips{flex-wrap:wrap;overflow:visible}}
+@media (min-width: 761px){.hv .hv-chips{flex-wrap:nowrap;overflow:visible}}
 @media (max-width: 760px){.hv .hv-chips{-webkit-mask-image:linear-gradient(to left,#000 88%,transparent);mask-image:linear-gradient(to left,#000 88%,transparent)}}
 
 /* ---- sticky order bubble gets out of the way while scrolling down ---- */
@@ -2614,27 +2614,124 @@ html.hv-motion .hv-mote {
   .hv-added { animation: none; }
 }
 
-/* ---- dropdowns: the open list must be readable (light text was landing on a white list) ---- */
-.hv-select select,
-.hv-field select {
+/* ---- dropdowns: the open list must be readable (light text was landing on a white list) ----
+   Global on purpose: every <select> in the storefront gets this, including ones added later.
+   test/select-styles.test.mjs fails if this block is removed or a select is styled without it. */
+select {
   color-scheme: dark;
-}
-.hv-field select {
-  background-color: #1b1618;
-}
-.hv-select select option,
-.hv-field select option,
-.hv-select select optgroup,
-.hv-field select optgroup {
   background-color: #1b1618;
   color: #f3ece7;
 }
-.hv-select select option:checked,
-.hv-field select option:checked {
+select option,
+select optgroup {
+  background-color: #1b1618;
+  color: #f3ece7;
+}
+select option:checked {
   background-color: #6b3d33;
   color: #ffffff;
 }
-.hv-select select option:disabled,
-.hv-field select option:disabled {
+select option:disabled {
   color: #a99c95;
+}
+.hv-select select {
+  background-color: transparent;
+}
+
+/* ---- hero activity line (typed in admin; rendered only when on and not empty) ---- */
+.hvA2-activity {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  margin: 16px auto 0;
+  padding: 8px 14px;
+  border: 1px solid var(--hv-line-2);
+  border-radius: 999px;
+  background: #ffffff08;
+  color: var(--hv-text-2);
+  font-size: 0.84rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.hvA2-activity i {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--hv-rose);
+}
+
+/* ---- horizontal card row with one-card arrows (Rail.jsx) ---- */
+.hv-rail {
+  position: relative;
+  padding-inline: 38px;
+  margin-bottom: clamp(18px, 4vw, 26px);
+}
+.hv-rail-scroll {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-behavior: smooth;
+}
+.hv-rail-scroll::-webkit-scrollbar {
+  display: none;
+}
+.hv-rail-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--hv-line);
+  border-radius: 50%;
+  background: #17141a;
+  color: var(--hv-text);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  transition: opacity 0.15s, border-color 0.15s;
+}
+.hv-rail-btn:hover:not(:disabled) {
+  border-color: var(--hv-rose);
+  color: var(--hv-rose);
+}
+.hv-rail-btn:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+.hv-rail-btn:focus-visible {
+  outline: 2px solid var(--hv-rose);
+  outline-offset: 2px;
+}
+.hv-rail-prev {
+  inset-inline-start: 0;
+}
+.hv-rail-next {
+  inset-inline-end: 0;
+}
+@media (max-width: 760px) {
+  .hv-rail {
+    padding-inline: 0;
+  }
+  .hv-rail-btn {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hv-rail-scroll {
+    scroll-behavior: auto;
+  }
+}
+
+/* the rail owns the scrolling; the chips row inside it stays on one line */
+.hv-rail-scroll .hv-chips {
+  flex-wrap: nowrap;
+  overflow: visible;
+  margin-bottom: 0;
 }

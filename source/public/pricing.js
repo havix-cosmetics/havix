@@ -87,3 +87,16 @@ export function campaignRecord(c) {
   if (c.scope === "products") rec.ids = [...c.ids];
   return rec;
 }
+
+// Hero activity line ("last order ..."). Typed by hand in admin, shown verbatim. No data source.
+export const ACTIVITY_MAX = 140;
+export function activityRecord(on, text) {
+  const t = String(text ?? "").replace(/[\r\n]+/g, " ").trim().slice(0, ACTIVITY_MAX);
+  return { on: on === true && t !== "", text: t };
+}
+export function validateActivity(on, text) {
+  const t = String(text ?? "").trim();
+  if (on && !t) return "اكتب السطر الأول أو اقفل الزرار.";
+  if (t.length > ACTIVITY_MAX) return "السطر أطول من " + ACTIVITY_MAX + " حرف.";
+  return "";
+}
