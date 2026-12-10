@@ -3,6 +3,8 @@ import * as u from "react/jsx-runtime";
 import { createRoot as _c } from "react-dom/client";
 import "./styles.css";
 import Hero from "./Hero.jsx";
+import { initAnalytics } from "./analytics.js";
+initAnalytics();
 import hl from "./photos/havix-emblem.png";
 import caviarPhoto from "./photos/caviar-botox.jpg";
 
