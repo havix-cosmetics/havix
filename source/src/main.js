@@ -39,6 +39,12 @@ import {
 } from "../public/pricing.js";
 import Rail from "./Rail.jsx";
 import Band from "./Band.jsx";
+import { WhatsAppIcon } from "./components/WhatsAppIcon.jsx";
+import { QtyStepper } from "./components/QtyStepper.jsx";
+import { useHideOnScrollDown } from "./app/useHideOnScrollDown.js";
+// the product page stops the stepper at 1; a cart line may reach 0 to drop the line
+const Np = (props) => u.jsx(QtyStepper, { ...props, floor: 1 });
+const Ep = (props) => u.jsx(QtyStepper, props);
 const haystackCache = new WeakMap();
 const haystackOf = (p) => haystackCache.get(p) ?? (haystackCache.set(p, haystack(p)), haystackCache.get(p));
 initAnalytics();
@@ -59,18 +65,6 @@ const Pc = op(),
   hvLandedAt = window.history.length;
 function ao(e) {
   return new URL(e, Pc).href;
-}
-function Rl() {
-  return u.jsx("svg", {
-    className: "hv-wa",
-    viewBox: "0 0 24 24",
-    "aria-hidden": "true",
-    focusable: "false",
-    children: u.jsx("path", {
-      fill: "currentColor",
-      d: "M12.04 2.4a9.5 9.5 0 0 0-8.1 14.44L2.4 21.6l4.88-1.5a9.5 9.5 0 1 0 4.76-17.7Zm0 1.72a7.78 7.78 0 0 1 6.6 11.88 7.78 7.78 0 0 1-10.9 2.3l-.3-.19-2.86.88.88-2.8-.2-.3A7.78 7.78 0 0 1 12.04 4.12Zm-3.1 3.5c-.18 0-.46.06-.7.32-.24.26-.9.88-.9 2.12 0 1.24.9 2.44 1.02 2.6.12.16 1.72 2.74 4.24 3.72 2.1.82 2.52.66 2.98.62.46-.04 1.48-.6 1.7-1.2.2-.58.2-1.08.14-1.18-.06-.1-.22-.16-.46-.28-.24-.12-1.44-.7-1.66-.78-.22-.08-.38-.12-.54.12-.16.24-.62.78-.76.94-.14.16-.28.18-.52.06-.24-.12-1.02-.38-1.94-1.2-.72-.64-1.2-1.42-1.34-1.66-.14-.24-.02-.38.1-.5.12-.12.28-.32.42-.48.14-.16.18-.28.28-.46.1-.18.04-.34-.02-.46-.06-.12-.54-1.32-.74-1.8-.18-.44-.36-.44-.5-.45h-.46Z",
-    }),
-  });
 }
 // ---- pricing: `price` is the base price, `offer` the discounted price ----
 // Prices are resolved in public/pricing.js and nowhere else: these are the only entry
@@ -435,7 +429,7 @@ function fo({ product: e, onOpen: t, onAdd: n, go: r }) {
                 target: "_blank",
                 rel: "noreferrer",
                 "aria-label": "اطلب " + e.name + " على واتساب",
-                children: [u.jsx(Rl, {}), u.jsx("span", { children: "اطلب" })],
+                children: [u.jsx(WhatsAppIcon, {}), u.jsx("span", { children: "اطلب" })],
               }),
             ],
           }),
@@ -740,7 +734,7 @@ function kp({ items: e, index: t, anchorTop: n, onClose: r, onMove: l }) {
                 target: "_blank",
                 rel: "noreferrer",
                 children: [
-                  u.jsx(Rl, {}),
+                  u.jsx(WhatsAppIcon, {}),
                   u.jsx("span", { children: "اطلب على واتساب" }),
                 ],
               }),
@@ -1054,29 +1048,6 @@ const jp = {
     "كرسي مصري لوكس": "كرسي مصري لوكس.",
     الرفايع: "من رفايع الصالون.",
   };
-function Np({ value: e, onChange: t }) {
-  return u.jsxs("div", {
-    className: "hv-qty",
-    role: "group",
-    "aria-label": "الكمية",
-    children: [
-      u.jsx("button", {
-        type: "button",
-        onClick: () => t(e - 1),
-        "aria-label": "قلل الكمية",
-        disabled: e <= 1,
-        children: "−",
-      }),
-      u.jsx("span", { "aria-live": "polite", children: ce(String(e)) }),
-      u.jsx("button", {
-        type: "button",
-        onClick: () => t(e + 1),
-        "aria-label": "زود الكمية",
-        children: "+",
-      }),
-    ],
-  });
-}
 function Cp({ product: e, cart: t, go: n, back: r }) {
   const [l, i] = _.useState(1),
     [s, o] = _.useState(!1),
@@ -1206,7 +1177,7 @@ function Cp({ product: e, cart: t, go: n, back: r }) {
                 target: "_blank",
                 rel: "noreferrer",
                 children: [
-                  u.jsx(Rl, {}),
+                  u.jsx(WhatsAppIcon, {}),
                   u.jsx("span", { children: "أو اطلبه على واتساب على طول" }),
                 ],
               }),
@@ -1343,28 +1314,6 @@ function Cp({ product: e, cart: t, go: n, back: r }) {
             ],
           })
         : null,
-    ],
-  });
-}
-function Ep({ value: e, onChange: t }) {
-  return u.jsxs("div", {
-    className: "hv-qty",
-    role: "group",
-    "aria-label": "الكمية",
-    children: [
-      u.jsx("button", {
-        type: "button",
-        onClick: () => t(e - 1),
-        "aria-label": "قلل الكمية",
-        children: "−",
-      }),
-      u.jsx("span", { "aria-live": "polite", children: ce(String(e)) }),
-      u.jsx("button", {
-        type: "button",
-        onClick: () => t(e + 1),
-        "aria-label": "زود الكمية",
-        children: "+",
-      }),
     ],
   });
 }
@@ -1920,7 +1869,7 @@ function _p({ cart: e, go: t, back: n }) {
                       e.clear();
                     },
                     children: [
-                      u.jsx(Rl, {}),
+                      u.jsx(WhatsAppIcon, {}),
                       u.jsx("span", { children: "أرسل الطلب على واتساب" }),
                     ],
                   }),
@@ -2052,21 +2001,6 @@ function Lp(e) {
     ),
     t
   );
-}
-function useHideOnScrollDown() {
-  const [hidden, setHidden] = _.useState(false);
-  _.useEffect(() => {
-    let lastY = window.scrollY;
-    const onScroll = () => {
-      const y = window.scrollY;
-      if (Math.abs(y - lastY) < 8) return;
-      setHidden(y > lastY && y > 120);
-      lastY = y;
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-  return hidden;
 }
 function Tp({ cart: e }) {
   const hidden = useHideOnScrollDown();
