@@ -27,6 +27,7 @@ import {
   loadCatalog,
 } from "./catalog/catalog.js";
 import { useCart } from "./app/cart.js";
+import { routeHref, readRoute, useRouter } from "./app/router.js";
 import {
   productPrices,
   lineTotal,
@@ -60,9 +61,7 @@ function op() {
   const e = import.meta;
   return e.url ? new URL("../", e.url) : new URL(".", document.baseURI);
 }
-const Pc = op(),
-  // how deep the history was when this page loaded; anything above it came from our own links
-  hvLandedAt = window.history.length;
+const Pc = op();
 function ao(e) {
   return new URL(e, Pc).href;
 }
@@ -143,21 +142,6 @@ function vp(e) {
 }
 function yp(e) {
   return "https://wa.me/" + waNumber() + "?text=" + encodeURIComponent(e);
-}
-function ui() {
-  const e = window.location.hash.replace(/^#\/?/, ""),
-    t = Number(window.__HV_PRODUCT__);
-  // /p/N.html opens straight on its product, but only until the visitor navigates (any hash, even "#/")
-  if (window.location.hash === "" && t && productById(t)) return { name: "product", id: t };
-  if (e.startsWith("p/")) {
-    const n = Number(e.slice(2));
-    return productById(n) ? { name: "product", id: n } : { name: "home" };
-  }
-  return e === "cart"
-    ? { name: "cart" }
-    : e === "checkout"
-      ? { name: "checkout" }
-      : { name: "home" };
 }
 // ---- head: the title, description and canonical follow the route --------------------
 // The static /p/N.html pages carry their own head; when the visitor moves inside the app
@@ -304,40 +288,6 @@ function hvHeadFor(route, product) {
       : null,
   );
 }
-function Ze(e) {
-  return e.name === "product"
-    ? "#/p/" + e.id
-    : e.name === "cart"
-      ? "#/cart"
-      : e.name === "checkout"
-        ? "#/checkout"
-        : "#/";
-}
-function wp() {
-  const [e, t] = _.useState(ui);
-  (_.useEffect(() => {
-    const i = () => t(ui());
-    return (
-      window.addEventListener("hashchange", i),
-      () => window.removeEventListener("hashchange", i)
-    );
-  }, []),
-    _.useEffect(() => {
-      window.scrollTo({ top: 0, behavior: "auto" });
-    }, [e]));
-  const n = _.useCallback((i) => {
-      window.location.hash = Ze(i);
-    }, []),
-    r = _.useCallback(() => {
-      // only step back if this tab really moved inside the site; a shared product link opened
-      // from WhatsApp has nowhere of ours to go back to, so it goes to the catalog instead
-      window.history.length > hvLandedAt
-        ? window.history.back()
-        : (window.location.hash = "#/");
-    }, []),
-    l = _.useCallback(() => t(ui()), []);
-  return { route: e, go: n, back: r, resync: l };
-}
 const oi = [
   { key: "all", label: "كل الأسعار", test: () => !0 },
   { key: "u500", label: "أقل من 500", test: (e) => e < 500 },
@@ -386,7 +336,7 @@ function fo({ product: e, onOpen: t, onAdd: n, go: r }) {
           u.jsx("h3", {
             className: "hv-card-name",
             children: u.jsx("a", {
-              href: Ze({ name: "product", id: e.id }),
+              href: routeHref({ name: "product", id: e.id }),
               onClick: (l) => {
                 (l.preventDefault(), r({ name: "product", id: e.id }));
               },
@@ -1276,7 +1226,7 @@ function Cp({ product: e, cart: t, go: n, back: r }) {
                     "li",
                     {
                       children: u.jsxs("a", {
-                        href: Ze({ name: "product", id: h.id }),
+                        href: routeHref({ name: "product", id: h.id }),
                         onClick: (m) => {
                           (m.preventDefault(),
                             n({ name: "product", id: h.id }));
@@ -1385,7 +1335,7 @@ function zp({ cart: e, go: t, back: n }) {
                               className: "hv-cart-line-name",
                               children: [
                                 u.jsx("a", {
-                                  href: Ze({ name: "product", id: r.id }),
+                                  href: routeHref({ name: "product", id: r.id }),
                                   onClick: (l) => {
                                     (l.preventDefault(),
                                       t({ name: "product", id: r.id }));
@@ -2079,7 +2029,7 @@ function Rp({ go: e }) {
                 {
                   className: "hv-band-item",
                   style: { "--shot": `url("${i.thumb}")` },
-                  href: Ze({ name: "product", id: i.id }),
+                  href: routeHref({ name: "product", id: i.id }),
                   tabIndex: copy === 0 ? undefined : -1,
                   onClick: (ev) => {
                     (ev.preventDefault(), e({ name: "product", id: i.id }));
@@ -2168,7 +2118,7 @@ function Mp() {
   const e = Lp("all"),
     [s, o] = _.useState("loading"),
     t = useCart(s === "ready"),
-    { route: n, go: r, back: l, resync: i } = wp();
+    { route: n, go: r, back: l, resync: i } = useRouter();
   _.useEffect(() => {
     let c = !0;
     return (
@@ -2229,7 +2179,7 @@ function Mp() {
           children: [
             u.jsx("a", {
               className: "hv-brand",
-              href: Ze({ name: "home" }),
+              href: routeHref({ name: "home" }),
               onClick: (c) => {
                 (c.preventDefault(), r({ name: "home" }));
               },
@@ -2251,7 +2201,7 @@ function Mp() {
               children: [
                 u.jsxs("a", {
                   className: "hv-cart-btn",
-                  href: Ze({ name: "cart" }),
+                  href: routeHref({ name: "cart" }),
                   onClick: (c) => {
                     (c.preventDefault(), r({ name: "cart" }));
                   },
@@ -2577,7 +2527,7 @@ function Mp() {
                     }),
                     u.jsx("a", {
                       className: "hv-foot-link",
-                      href: Ze({ name: "home" }),
+                      href: routeHref({ name: "home" }),
                       onClick: (c) => {
                         (c.preventDefault(), r({ name: "home" }));
                       },
@@ -2585,7 +2535,7 @@ function Mp() {
                     }),
                     u.jsx("a", {
                       className: "hv-foot-link",
-                      href: Ze({ name: "cart" }),
+                      href: routeHref({ name: "cart" }),
                       onClick: (c) => {
                         (c.preventDefault(), r({ name: "cart" }));
                       },
