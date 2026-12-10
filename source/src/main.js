@@ -76,6 +76,7 @@ let Un = {
   currency: "EGP",
   campaigns: [],
   featured: [],
+  featuredOn: true,
   activity: null,
 };
 function Gs() {
@@ -115,6 +116,7 @@ function co(e) {
     featured: Array.isArray(t.featured)
       ? t.featured.filter((id) => typeof id == "number")
       : [],
+    featuredOn: t.featuredOn !== false,
     activity: normalizeActivity(t.activity),
   };
 }
@@ -2435,6 +2437,9 @@ function Rp({ go: e }) {
   // fixed heading on purpose: the campaign title already shows in the banner under the header
   const headLabel = showDeals ? "خصومات HAVIX" : "مختارات من HAVIX";
   const need = showDeals ? 2 : picks.length ? 1 : 4;
+  // he can hide the strip from التحكم; a running campaign still shows, because a sale is
+  // a promise the site is making right now
+  if (!showDeals && Gs().featuredOn === false) return null;
   return row.length < need
     ? null
     : u.jsxs("section", {

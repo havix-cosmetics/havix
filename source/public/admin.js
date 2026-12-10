@@ -776,6 +776,7 @@ function openFeatured() {
     ? data.featured.filter((id) => data.products.some((p) => p.id === id))
     : [];
   featDirty = false;
+  $("featOn").checked = data.featuredOn !== false;
   $("featSearch").value = "";
   renderFeatured();
   hide("app");
@@ -883,6 +884,10 @@ function renderFeatured() {
 $("openFeatured").addEventListener("click", openFeatured);
 $("featBack").addEventListener("click", closeFeatured);
 $("featSearch").addEventListener("input", renderFeatured);
+$("featOn").addEventListener("change", () => {
+  featDirty = true;
+  renderFeatured();
+});
 $("featClear").addEventListener("click", () => {
   feat = [];
   featDirty = true;
@@ -891,8 +896,10 @@ $("featClear").addEventListener("click", () => {
 $("featSave").addEventListener("click", async () => {
   $("featSave").disabled = true;
   try {
+    const on = $("featOn").checked;
     await commit((next) => {
       next.featured = [...feat];
+      next.featuredOn = on;
     }, "admin: featured picks");
     featDirty = false;
     renderFeatured();
