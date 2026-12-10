@@ -2541,3 +2541,100 @@ html.hv-motion .hv-mote {
 .hv .hv-price i,.hv .hv-pdp-price i{margin-inline-start:0}
 .hv .hv-price s,.hv .hv-pdp-price s{margin-inline-start:4px}
 .hv .hv-brand{text-decoration:none;color:inherit}
+
+/* ---- "added to cart" bar: confirmation + direct way into the cart ---- */
+.hv-added {
+  position: fixed;
+  z-index: 60;
+  inset-inline: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  max-width: 560px;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 10px 10px 12px;
+  border: 1px solid var(--hv-line-2);
+  border-radius: 18px;
+  background: #141011f7;
+  box-shadow: 0 18px 40px #000000a6;
+  animation: hv-added-in 0.22s ease-out;
+}
+.hv-added-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.hv-added-text strong {
+  font-size: 0.9rem;
+  color: var(--hv-rose-soft);
+}
+.hv-added-text span {
+  font-size: 0.78rem;
+  opacity: 0.8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hv-added-go {
+  flex: none;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #e8b9a6, #c98b78);
+  color: #1a1012;
+  font-family: var(--hv-text-face);
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.hv-added-x {
+  flex: none;
+  width: 36px;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 1.3rem;
+  opacity: 0.6;
+  cursor: pointer;
+}
+.hv-added-open .hv-sticky-wa {
+  opacity: 0;
+  pointer-events: none;
+}
+@keyframes hv-added-in {
+  from { transform: translateY(14px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hv-added { animation: none; }
+}
+
+/* ---- dropdowns: the open list must be readable (light text was landing on a white list) ---- */
+.hv-select select,
+.hv-field select {
+  color-scheme: dark;
+}
+.hv-field select {
+  background-color: #1b1618;
+}
+.hv-select select option,
+.hv-field select option,
+.hv-select select optgroup,
+.hv-field select optgroup {
+  background-color: #1b1618;
+  color: #f3ece7;
+}
+.hv-select select option:checked,
+.hv-field select option:checked {
+  background-color: #6b3d33;
+  color: #ffffff;
+}
+.hv-select select option:disabled,
+.hv-field select option:disabled {
+  color: #a99c95;
+}

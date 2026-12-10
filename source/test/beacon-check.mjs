@@ -1,0 +1,20 @@
+import puppeteer from '/tmp/rb/node_modules/puppeteer-core/lib/puppeteer/puppeteer-core.js';
+import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
+const root='/tmp/havix';
+const srv=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]); if(p==='/')p='/index.html'; let f=path.join(root,p); if(!fs.existsSync(f)||fs.statSync(f).isDirectory()) f=path.join(root,'index.html'); const ext=path.extname(f); r.setHeader('content-type',{'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json'}[ext]||'application/octet-stream'); r.end(fs.readFileSync(f));}).listen(8099);
+const run=async(host)=>{
+ const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox',`--host-resolver-rules=MAP ${host} 127.0.0.1:8099`]});
+ const pg=await b.newPage(); const seen=[]; const errs=[];
+ pg.on('request',r=>{if(r.url().includes('cloudflareinsights'))seen.push('REQ '+r.url())});
+ pg.on('requestfailed',r=>{if(r.url().includes('cloudflareinsights'))seen.push('FAILED '+r.failure()?.errorText)});
+ pg.on('response',r=>{if(r.url().includes('cloudflareinsights'))seen.push('RESP '+r.status()+' '+r.url())});
+ pg.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
+ await pg.setRequestInterception(true);
+ pg.on('request',async r=>{const u=new URL(r.url()); if(u.hostname===host){let p=decodeURIComponent(u.pathname); if(p==='/')p='/index.html'; let f=path.join(root,p); if(!fs.existsSync(f)||fs.statSync(f).isDirectory()) f=path.join(root,'index.html'); const ext=path.extname(f); r.respond({status:200,contentType:{'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json'}[ext]||'application/octet-stream',body:fs.readFileSync(f)});} else if(u.hostname.includes('cloudflareinsights')){ r.respond({status:200,contentType:'text/javascript',body:'window.__beacon_loaded=1;'}); } else r.continue().catch(()=>{});});
+ await pg.goto(`https://${host}/`,{waitUntil:'networkidle2',timeout:30000}).catch(e=>errs.push(String(e)));
+ await new Promise(r=>setTimeout(r,4000));
+ const loaded=await pg.evaluate(()=>window.__beacon_loaded||0); const tag=await pg.evaluate(()=>document.querySelector('script[data-cf-beacon]')?.outerHTML||null);
+ console.log(host,'\n loaded:',loaded,'\n tag:',tag,'\n net:',seen,'\n errs:',errs.slice(0,3));
+ await b.close();};
+await run('havix-cosmetics.vercel.app'); await run('havixcosmetics.pages.dev');
+srv.close();
