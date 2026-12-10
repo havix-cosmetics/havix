@@ -16,6 +16,7 @@ import {
   campaignLive,
   scheduleOn,
   durationWindow,
+  fixedApplies,
   offersOf,
   linesOf,
   inScope,
@@ -227,10 +228,10 @@ test("banner: the highest real percentage anywhere, written by the module", () =
 });
 
 test("banner: a fixed amount is converted to the real percentage on each product's own price", () => {
-  const products = [{ id: 1, cat: "A", price: 250 }, { id: 2, cat: "A", price: 1000 }];
+  const products = [{ id: 1, cat: "A", price: 400 }, { id: 2, cat: "A", price: 1000 }];
   const list = [C({ id: "a", type: "fixed", value: 200 })];
   const r = resolveProducts(products, list);
-  assert.equal(bestRealPercent(r, list), 80, "200 off 250 leaves 50, which is 80%");
+  assert.equal(bestRealPercent(r, list), 50, "200 off 400 is the most a fixed amount may take");
   assert.equal(at(r, 2).offer, 800);
 });
 
@@ -524,11 +525,12 @@ test("offers: switching the whole offer off returns everything to the standalone
 test("offers: the banner takes the highest real percentage across every running line", () => {
   const d = offerData();
   const lines = linesOf(d);
-  const products = [{ id: 1, cat: CAT, price: 1000 }, { id: 5, cat: CAT, price: 200 }];
+  const products = [{ id: 1, cat: CAT, price: 1000 }, { id: 5, cat: CAT, price: 200 }, { id: 6, cat: CAT, price: 300 }];
   const r = resolveProducts(products, lines);
-  assert.equal(at(r, 5).offer, 50, "150 off 200 leaves 50");
-  assert.equal(bestRealPercent(r, lines), 75);
-  assert.equal(bannerText(r, lines), "خصومات تصل لحد 75٪");
+  assert.equal(at(r, 5).offer, 180, "150 off is skipped at 200, so the 10% line applies");
+  assert.equal(at(r, 6).offer, 150, "at 300 the 150 off applies");
+  assert.equal(bestRealPercent(r, lines), 50);
+  assert.equal(bannerText(r, lines), "خصومات تصل لحد 50٪");
 });
 
 test("offers: his pin still wins over every line of every offer", () => {
@@ -545,4 +547,44 @@ test("offers: a line with an end date that has passed does not resolve", () => {
   const lines = linesOf(d);
   const r = resolveProducts([{ id: 9, cat: "غيرها", price: 1000 }], lines);
   assert.equal(at(r, 9).offer, 900, "the ended 150 off line is out, so the 10% campaign applies");
+});
+
+// ---- a fixed amount may never take half a product or more ----
+test("fixed floor: 150 off applies from 300 up and skips anything cheaper", () => {
+  assert.equal(fixedApplies(299, 150), false);
+  assert.equal(fixedApplies(300, 150), true);
+  assert.equal(fixedApplies(1000, 150), true);
+  assert.equal(fixedApplies(100, 50), true, "exactly double is allowed");
+  assert.equal(fixedApplies(99, 50), false);
+  const lines = [{ id: "f", active: true, scope: "all", type: "fixed", value: 150 }];
+  const r = resolveProducts([{ id: 1, cat: "A", price: 299 }, { id: 2, cat: "A", price: 300 }], lines);
+  assert.equal(at(r, 1).offer, undefined, "299 is skipped entirely");
+  assert.equal(at(r, 1).offerBy, undefined);
+  assert.equal(at(r, 2).offer, 150);
+});
+
+test("fixed floor: a skipped product falls through to whatever else applies", () => {
+  const lines = [
+    { id: "f", active: true, scope: "all", type: "fixed", value: 150 },
+    { id: "p", active: true, scope: "all", type: "percent", value: 10 },
+  ];
+  const r = resolveProducts([{ id: 1, cat: "A", price: 200 }], lines);
+  assert.equal(at(r, 1).offer, 180, "the 10% line still applies to the cheap one");
+  assert.equal(at(r, 1).offerCampaign, "p");
+});
+
+test("fixed floor: a fixed line can never take 50% or more, so the banner stays sane", () => {
+  const lines = [{ id: "f", active: true, scope: "all", type: "fixed", value: 150 }];
+  const products = [{ id: 1, cat: "A", price: 160 }, { id: 2, cat: "A", price: 300 }, { id: 3, cat: "A", price: 5000 }];
+  const r = resolveProducts(products, lines);
+  assert.equal(at(r, 1).offer, undefined);
+  const pct = bestRealPercent(r, lines);
+  assert.ok(pct <= 50, "the headline can never pass 50% from a fixed amount, got " + pct);
+  assert.equal(pct, 50);
+});
+
+test("fixed floor: a percent line is untouched by the rule", () => {
+  const lines = [{ id: "p", active: true, scope: "all", type: "percent", value: 90 }];
+  const r = resolveProducts([{ id: 1, cat: "A", price: 10 }], lines);
+  assert.equal(at(r, 1).offer, 1, "90% of 10 still applies");
 });

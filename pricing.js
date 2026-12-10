@@ -114,11 +114,23 @@ export function handOfferOf(product) {
 
 // The single best discount for one product across every running campaign.
 // Returns { offer, campaign } or null.
+// A fixed amount is only allowed to take less than half a product's price, so a cheap item can
+// never be gutted by a line meant for the expensive ones: 150 off applies from 300 up.
+export const FIXED_FLOOR_FACTOR = 2;
+
+export function fixedApplies(price, value) {
+  if (typeof price !== "number" || !(price > 0)) return false;
+  const v = Number(value);
+  if (!Number.isFinite(v) || v <= 0) return false;
+  return price >= FIXED_FLOOR_FACTOR * v;
+}
+
 export function bestCampaignOffer(product, campaigns, now) {
   let best = null;
   for (const c of campaigns || []) {
     if (!campaignLive(c, now)) continue;
     if (!inScope(product, c)) continue;
+    if (c.type === "fixed" && !fixedApplies(product.price, c.value)) continue;
     const offer = computeOffer(product.price, c.type, Number(c.value));
     if (offer == null) continue;
     if (best == null || offer < best.offer) best = { offer, campaign: c };
