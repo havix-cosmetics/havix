@@ -350,7 +350,7 @@ $("deleteProduct").addEventListener("click", async () => {
 });
 
 // ---- discounts ----------------------------------------------------------
-const picked = new Set();
+let picked = new Set();
 
 function renderCampaignState() {
   const el = $("campaignState");
@@ -369,6 +369,7 @@ function readCampaignForm() {
     value: $("cValue").value,
     scope: $("cScope").value,
     category: $("cCat").value,
+    id: picked.size ? [...picked][0] : null,
     ids: [...picked],
   };
 }
@@ -396,15 +397,26 @@ function updateCampaignPreview() {
 
 function renderPickList() {
   const query = $("cProdSearch").value.trim();
+  const single = $("cScope").value === "product";
+  $("cProdHint").textContent = single
+    ? "اختار منتج واحد. دوس على منتج تاني وهو اللي هيتحسب."
+    : "اختار أي عدد من المنتجات.";
   const list = $("cProdList");
   list.replaceChildren();
   for (const p of data.products.filter((p) => !query || p.name.includes(query))) {
     const li = document.createElement("li");
     const box = document.createElement("input");
-    box.type = "checkbox";
+    box.type = single ? "radio" : "checkbox";
+    if (single) box.name = "cProdOne";
     box.checked = picked.has(p.id);
     box.addEventListener("change", () => {
-      box.checked ? picked.add(p.id) : picked.delete(p.id);
+      if (single) {
+        picked.clear();
+        if (box.checked) picked.add(p.id);
+        renderPickList();
+      } else {
+        box.checked ? picked.add(p.id) : picked.delete(p.id);
+      }
       updateCampaignPreview();
     });
     const label = document.createElement("span");
@@ -417,15 +429,18 @@ function renderPickList() {
 function syncScopeFields() {
   const scope = $("cScope").value;
   $("cCatWrap").classList.toggle("hidden", scope !== "category");
-  $("cProdWrap").classList.toggle("hidden", scope !== "products");
-  if (scope === "products") renderPickList();
+  $("cProdWrap").classList.toggle("hidden", scope !== "products" && scope !== "product");
+  // one product and a picked set share the picker but never share a selection
+  if (scope === "product" && picked.size > 1) picked = new Set([[...picked][0]]);
+  if (scope === "product" || scope === "products") renderPickList();
   updateCampaignPreview();
 }
 
 function openCampaign() {
   const c = data.campaign;
   fillCategories($("cCat"), c && c.category);
-  picked.clear();
+  picked = new Set();
+  if (c && c.active && c.scope === "product" && c.id != null) picked.add(Number(c.id));
   if (c && c.active && Array.isArray(c.ids)) c.ids.forEach((id) => picked.add(id));
   $("cTitle").value = (c && c.title) || "";
   $("cText").value = (c && c.text) || "";

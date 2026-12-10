@@ -254,13 +254,15 @@
                 </div>
                 <label><span>على إيه؟</span>
                     <select id="cScope">
-                        <option value="all">كل المنتجات</option>
+                        <option value="product">منتج واحد</option>
+                        <option value="products">مجموعة منتجات بختارها</option>
                         <option value="category">قسم كامل</option>
-                        <option value="products">منتجات محددة</option>
+                        <option value="all">كل الموقع</option>
                     </select>
                 </label>
                 <label id="cCatWrap" class="hidden"><span>القسم</span><select id="cCat"></select></label>
                 <div id="cProdWrap" class="hidden">
+                    <p class="hint" id="cProdHint"></p>
                     <input type="search" id="cProdSearch" placeholder="ابحث عن منتج" />
                     <ul class="list pick" id="cProdList"></ul>
                 </div>

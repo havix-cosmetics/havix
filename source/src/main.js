@@ -5,6 +5,13 @@ import "./styles.css";
 import Hero from "./Hero.jsx";
 import { initAnalytics } from "./analytics.js";
 import { haystack, matchesQuery } from "./search.js";
+import {
+  productPrices,
+  lineTotal,
+  cartTotals,
+  discountLabel,
+  discountPercent as discountPercentOf,
+} from "../public/pricing.js";
 import Rail from "./Rail.jsx";
 import Band from "./Band.jsx";
 const haystackCache = new WeakMap();
@@ -35,6 +42,7 @@ function normalizeCampaign(c) {
   if (!title) return null;
   const v = Number(c.value);
   return {
+    active: true,
     title,
     text: typeof c.text == "string" ? c.text.trim() : "",
     type: c.type === "fixed" || c.type === "percent" ? c.type : "",
@@ -134,38 +142,27 @@ function Te(e) {
   return Vn(e) + " ج.م";
 }
 // ---- pricing: `price` is the base price, `offer` the discounted price ----
+// Prices are resolved in public/pricing.js and nowhere else: these are the only entry
+// points the site uses, and each one just forwards to the shared module.
+function priceOf(product) {
+  return productPrices(product, Gs().campaign);
+}
 function hasOffer(product) {
-  return (
-    typeof product.price === "number" &&
-    typeof product.offer === "number" &&
-    product.offer > 0 &&
-    product.offer < product.price
-  );
+  return priceOf(product).hasOffer;
 }
 function effectivePrice(product) {
-  return hasOffer(product) ? product.offer : product.price;
+  return priceOf(product).final;
 }
 function discountPercent(product) {
-  return hasOffer(product)
-    ? Math.round((1 - product.offer / product.price) * 100)
-    : 0;
+  return discountPercentOf(product, Gs().campaign);
 }
-// The badge text for a discounted product. A campaign that ran as a fixed amount
-// reads «خصم ٥٠ ج.م»; a percentage campaign and any hand-typed offer read «خصم ٥٪».
+// The badge text for a discounted product.
 function offerLabel(product) {
-  if (!hasOffer(product)) return "";
-  const c = Gs().campaign;
-  if (product.offerBy === "campaign" && c && c.value > 0 && c.type) {
-    return c.type === "fixed"
-      ? "خصم " + ce(String(c.value)) + " ج.م"
-      : "خصم " + ce(String(c.value)) + "٪";
-  }
-  return "خصم " + ce(String(discountPercent(product))) + "٪";
+  return discountLabel(product, Gs().campaign);
 }
 // ---- WhatsApp order messages -------------------------------------------------
-// Every WhatsApp link on the site is built here, so the wording can never drift
-// between buttons. None of them ever carry a name, phone or address: those travel
-// only from the checkout send, where the customer typed them on purpose.
+// Every WhatsApp link on the site is built here. None of them ever carry a name, phone or
+// address: those travel only from the checkout send, where the customer typed them.
 // One line: name (size) — qty × price (بدل old) = total
 function orderRow(p, qty) {
   const size = p.size ? " (" + p.size + ")" : "",
@@ -183,7 +180,7 @@ function orderRow(p, qty) {
     Te(price) +
     note +
     " = " +
-    Te(price * qty)
+    Te(lineTotal(p, qty, Gs().campaign))
   );
 }
 const GREETING_TEXT = "أهلاً HAVIX، عايز أعرف تفاصيل المنتجات والتوصيل";
@@ -275,7 +272,7 @@ function pp(catalogReady) {
           .map((c) => {
             const v = ml(c.id);
             return v
-              ? { ...c, product: v, total: (effectivePrice(v) ?? 0) * c.qty }
+              ? { ...c, product: v, total: lineTotal(v, c.qty, Gs().campaign) }
               : null;
           })
           .filter((c) => !!c),
@@ -283,12 +280,10 @@ function pp(catalogReady) {
       [e, catalogReady],
     ),
     o = s.reduce((c, v) => c + v.qty, 0),
-    a = s.reduce((c, v) => c + v.total, 0),
+    totals = cartTotals(s, Gs().campaign),
+    a = totals.subtotal,
     // what the same lines would cost at their original prices, so the cart can show the saving
-    b4 = s.reduce(
-      (c, v) => c + (typeof v.product.price === "number" ? v.product.price : 0) * v.qty,
-      0,
-    );
+    b4 = totals.before;
   return {
     lines: s,
     count: o,
