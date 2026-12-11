@@ -4,6 +4,7 @@
 // somewhere else) reloads the newest file and asks you to repeat the change, so nothing is
 // silently overwritten and the screen never shows data that was not saved.
 import { latinizeDeep, toLatinDigits } from "./digits.js";
+import { removeProduct } from "./catalogue-edit.js";
 import { activityRecord, campaignLive, campaignProblem, campaignRecord, durationWindow, linesOf, offersOf, resolveProducts, scheduleLabel, scheduleOn, scheduleStamp, validateActivity, validateCampaign } from "./pricing.js";
 
 const OWNER = "havix-cosmetics";
@@ -279,15 +280,63 @@ function render() {
       (product.price != null ? " · " + money(product.price) + " ج.م" : "") +
       (product.offer != null ? " · بعد الخصم " + money(product.offer) : "");
     box.append(name, meta);
+    const actions = document.createElement("div");
+    actions.className = "acts";
     const button = document.createElement("button");
     button.className = "btn btn-ghost";
     button.type = "button";
     button.textContent = "تعديل";
     button.addEventListener("click", () => openEditor(data.products.indexOf(product)));
-    li.append(img, box, button);
+    const del = document.createElement("button");
+    del.className = "btn btn-danger";
+    del.type = "button";
+    del.textContent = "حذف";
+    del.addEventListener("click", () => armRowDelete(actions, product));
+    actions.append(button, del);
+    li.append(img, box, actions);
     list.append(li);
   }
   renderCampaignState();
+}
+
+// Deleting a product from its row: the first press asks, the second one does it, and
+// «إلغاء» puts the row back exactly as it was. Nothing is removed until the second press.
+function armRowDelete(actions, product) {
+  if (actions.dataset.armed === "1") return;
+  actions.dataset.armed = "1";
+  const kept = [...actions.children];
+  actions.replaceChildren();
+  const yes = document.createElement("button");
+  yes.className = "btn btn-danger armed";
+  yes.type = "button";
+  yes.textContent = "متأكد؟ حذف نهائي";
+  const no = document.createElement("button");
+  no.className = "btn btn-ghost";
+  no.type = "button";
+  no.textContent = "إلغاء";
+  const disarm = () => {
+    clearTimeout(timer);
+    actions.dataset.armed = "";
+    actions.replaceChildren(...kept);
+  };
+  const timer = setTimeout(disarm, 15000);
+  no.addEventListener("click", () => {
+    disarm();
+    say("مفيش حاجة اتغيرت.");
+  });
+  yes.addEventListener("click", async () => {
+    clearTimeout(timer);
+    yes.disabled = true;
+    no.disabled = true;
+    try {
+      await commit((next) => Object.assign(next, removeProduct(next, product.id)), "admin: delete product " + product.id);
+      say("اتحذف نهائي: " + product.name);
+    } catch (error) {
+      say("الحذف فشل: " + error.message, true);
+      disarm();
+    }
+  });
+  actions.append(yes, no);
 }
 
 function fillCategories(select, selected) {
@@ -460,7 +509,7 @@ $("deleteProduct").addEventListener("click", async () => {
   try {
     await commit((next) => {
       next.lastId = Math.max(next.lastId || 0, ...next.products.map((p) => p.id));
-      next.products = next.products.filter((p) => p.id !== id);
+      Object.assign(next, removeProduct(next, id));
     }, "admin: delete product " + id);
     say("اتحذف: " + editing.name);
     closeEditor();
