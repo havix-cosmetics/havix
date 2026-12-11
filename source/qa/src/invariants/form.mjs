@@ -18,13 +18,13 @@ export function checkForm() {
     checks++;
     if (!bad({ name })) problems.push("form: the name " + JSON.stringify(name) + " was accepted");
   }
-  // any writing of a number passes: no length rule, no prefix rule, no conversion
-  const phones = ["01000000000", "0100 000 0000", "0100-000-0000", "+201000000000", "00201000000000", "٠١٠٠٠٠٠٠٠٠٠", "1", "abc", "(010) 00"];
+  // any writing of a number passes as long as 10 to 15 digits survive; a short or non-numeric one does not
+  const phones = ["01000000000", "0100 000 0000", "0100-000-0000", "+201000000000", "00201000000000", "٠١٠٠٠٠٠٠٠٠٠", "(010) 0000-0000", "+447700900123", "0044 7700 900123"];
   for (const phone of phones) {
     checks++;
     if (!ok({ phone })) problems.push("form: the phone " + JSON.stringify(phone) + " was refused");
   }
-  for (const phone of ["", " "]) {
+  for (const phone of ["", " ", "0100000", "abc", "010000000", "1234567890123456"]) {
     checks++;
     if (!bad({ phone })) problems.push("form: the empty phone " + JSON.stringify(phone) + " was accepted");
   }

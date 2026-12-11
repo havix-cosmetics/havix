@@ -48,7 +48,7 @@ export async function checkOrder() {
       if (sent[0].lines[0].qty !== 2 || sent[0].lines[0].total !== price.lines[0].total)
         problems.push("order: forwarded line is not the recomputed one");
       checks++;
-      if (sent[0].phone !== base.phone) problems.push("order: the phone was not stored as typed — " + sent[0].phone);
+      if (sent[0].phone !== "01555036015") problems.push("order: the phone was not stored as digits — " + sent[0].phone);
       checks++;
       if (sent[0].name !== good.name && sent[0].lines[0].name !== good.name)
         problems.push("order: the product name did not come from the catalogue");
@@ -97,15 +97,28 @@ export async function checkOrder() {
     checks++;
     if (cleanText("حسين", 60) !== "حسين") problems.push("order: cleanText changes ordinary text");
 
-    // 4b. a phone written any way at all is stored exactly as typed
-    for (const phone of ["0100 000 0000", "+20 (0)100-000-0000", "abc", "٠١٠٠٠٠٠٠٠٠٠"]) {
+    // 4b. any writing of a real number is accepted and stored as digits; a short or non-numeric one is not
+    for (const phone of ["0100 000 0000", "+20 (0)100-000-0000", "٠١٠٠٠٠٠٠٠٠٠", "+447700900123"]) {
       sent = [];
       const typed = await call({ ...base, phone, lines: [{ id: good.id, qty: 2 }] }, "2.2.3." + phone.length);
       checks++;
       if (typed.status !== 200) problems.push("order: the phone " + JSON.stringify(phone) + " was refused");
       checks++;
-      if (!sent.length || sent[0].phone.replace(/^'/, "") !== phone.replace(/^[=+\-@]/, (c) => c))
-        problems.push("order: the phone " + JSON.stringify(phone) + " was not stored as typed");
+      const want = phone
+        .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+        .replace(/[\u06f0-\u06f9]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
+        .replace(/\D/g, "");
+      if (!sent.length || sent[0].phone !== want)
+        problems.push("order: the phone " + JSON.stringify(phone) + " was not stored as digits");
+    }
+
+    for (const phone of ["0100000", "abc", "", "1234567890123456"]) {
+      sent = [];
+      const refused = await call({ ...base, phone, lines: [{ id: good.id, qty: 2 }] }, "2.2.4." + phone.length);
+      checks++;
+      if (refused.status !== 400) problems.push("order: the phone " + JSON.stringify(phone) + " was accepted");
+      checks++;
+      if (sent.length) problems.push("order: a refused phone still reached the sheet");
     }
 
     // 5. unknown product, silly quantity, unknown field, oversized body
