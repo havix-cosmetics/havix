@@ -28,7 +28,8 @@ export function checkEndpoint(file = "../api/order.js") {
   if (!/secret:\s*conf\.secret/.test(src)) problems.push("endpoint: does not send the shared secret with the order");
 
   // nothing tracked may carry the secret or a sheet url
-  const repo = path.resolve("../..");
+  // qa/ sits directly under the project root: one level up, not two (two would scan all of /tmp)
+  const repo = path.resolve("..");
   const skip = new Set(["node_modules", ".git", "dist", "dist-ssr", "dist-dev", "qa-artifacts"]);
   const files = [];
   const walk = (d) => {
