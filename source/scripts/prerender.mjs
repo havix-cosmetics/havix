@@ -49,5 +49,10 @@ html = html.replace(/ style="--shot:[^"]*"/g, "");
 // the renderer runs from a folder on disk, so relative asset paths come out as file:// URLs.
 // On the site they have to be relative to the page.
 html = html.replace(/file:\/\/[^"\s)]*?\/products\//g, "./products/").replace(/file:\/\/[^"\s)]*?\/assets\//g, "./assets/");
+// Only the cards a reader can actually see are in the first paint; the rest are rendered by
+// the app on hydration. This is what keeps the initial weight near the old page instead of
+// shipping every card photo before anyone scrolls.
+let seen = 0;
+html = html.replace(/<article class="hv-card">[\s\S]*?<\/article>/g, (m) => (++seen <= 8 ? m : ""));
 fs.writeFileSync(indexFile, html);
 console.log("prerender: rendered " + body.length + " bytes from the catalogue");
