@@ -176,6 +176,15 @@ async function load() {
   render();
 }
 
+// A category with no product in it is not a section: it is dropped on every save, from the
+// finished file, so adding the first product to a new one keeps it and deleting that product
+// takes it away.
+function dropEmptyCategories(next) {
+  if (!Array.isArray(next.categories)) return;
+  const used = new Set((next.products || []).map((p) => (p ? p.cat : "")).filter(Boolean));
+  next.categories = next.categories.filter((c) => used.has(c));
+}
+
 async function commit(mutate, message) {
   // A save reads the file as it is on the branch and applies the change to THAT copy, never to the
   // tab's memory. Before, a tab left open for a while wrote its old fields back over whatever had
@@ -186,6 +195,7 @@ async function commit(mutate, message) {
     const file = await readFile();
     const next = latinizeDeep(normalizeFile(file.parsed));
     mutate(next);
+    dropEmptyCategories(next);
     const saved = latinizeDeep(next);
     saved.updated = new Date().toISOString().slice(0, 10);
     const result = await api(`/repos/${OWNER}/${REPO}/contents/${DATA_PATH}`, {

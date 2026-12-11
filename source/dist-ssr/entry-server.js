@@ -1648,7 +1648,7 @@ function CatalogPage({ cart: e, go: t }) {
               },
               children: ["الكل", u.jsx("i", { children: ce(String(n.length)) })]
             }),
-            r.map(
+            r.filter((P) => (l.get(P) ?? 0) > 0).map(
               (P) => u.jsxs(
                 "button",
                 {
