@@ -7,7 +7,9 @@
 //
 // The two files must stay in step. A differential run over the same request bodies (see HANDOFF.md)
 // is what proves they still answer the same way.
-import catalogueJson from "../../api/catalogue.json" with { type: "json" };
+// esbuild (which builds Pages Functions) inlines a JSON import; Node needs the "with" attribute,
+// which this bundler does not accept, so the attribute stays out of the shipped file.
+import catalogueJson from "../../api/catalogue.json";
 import { resolveProducts, linesOf } from "../../pricing.js";
 
 const MAX_BYTES = 8192;
