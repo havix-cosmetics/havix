@@ -1141,5 +1141,8 @@
  "lastId": 111,
  "featured": [],
  "featuredOn": true,
- "catalogFeatured": []
+ "catalogFeatured": [
+  1,
+  2
+ ]
 }
