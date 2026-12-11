@@ -6,6 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { config } from "./config.mjs";
 import { runProperties } from "./src/properties.mjs";
+import { checkShell } from "./src/invariants/shell.mjs";
 import { runFocus, id as focusId } from "./src/invariants/focus.mjs";
 import { resolve, best, cartTotal } from "./src/model.mjs";
 
@@ -18,6 +19,11 @@ const seed = Number(args.seed || config.seed);
 function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const rnd = mulberry32(seed * 7919 + 13);
 
+if (mode === "shell") {
+  const r = checkShell(process.env.SHELL_ROOT || "../dist");
+  console.log(JSON.stringify({ checks: r.checks, problems: r.problems }));
+  process.exit(r.problems.length ? 1 : 0);
+}
 if (mode === "props") {
   const props = runProperties(rnd);
   // differential: the reference model against the site's own pricing module over generated input

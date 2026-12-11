@@ -79,6 +79,12 @@ export function normalizeCatalog(raw, resolveUrl) {
 }
 
 export async function loadCatalog(resolveUrl) {
+  // The generated index.html carries the catalogue inline, so the very first render already
+  // has products. Fetching it after the first paint is what pushed the page around.
+  if (typeof window !== "undefined" && window.__HV_CATALOG__) {
+    setSettings(normalizeCatalog(window.__HV_CATALOG__, resolveUrl));
+    return getSettings();
+  }
   try {
     const e = new URL("products.json", resolveUrl("./")).href,
       t = await fetch(e, { cache: "no-cache" });

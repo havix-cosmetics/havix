@@ -1,6 +1,6 @@
 import * as _ from "react";
 import * as u from "react/jsx-runtime";
-import { createRoot as _c } from "react-dom/client";
+import { createRoot as _c, hydrateRoot as _h } from "react-dom/client";
 import "./styles/index.css";
 import Hero from "./Hero.jsx";
 import { initAnalytics } from "./app/analytics.js";
@@ -43,9 +43,17 @@ const BASE_URL = siteRoot();
 function absoluteUrl(path) {
   return new URL(path, BASE_URL).href;
 }
-function App() {
+export function App() {
   const e = useReveal("all"),
-    [s, o] = _.useState("loading"),
+    // the generated page carries the catalogue, so the first render already has products:
+    // starting in "loading" and flipping a tick later is what moved the page under the reader
+    [s, o] = _.useState(() => {
+      if (typeof window !== "undefined" && window.__HV_CATALOG__) {
+        loadCatalog(absoluteUrl);
+        return "ready";
+      }
+      return "loading";
+    }),
     t = useCart(s === "ready"),
     { route: n, go: r, back: l, resync: i } = useRouter();
   _.useEffect(() => {
@@ -511,6 +519,12 @@ for (const [rel, type] of [["icon", "image/png"], ["apple-touch-icon", null]]) {
   link.href = hl;
   document.head.appendChild(link);
 }
-_c(document.getElementById("root")).render(
-  u.jsx(u.Fragment, { children: u.jsx(App, {}) }),
-);
+// The generated index.html already carries the real home markup, so the first paint is the
+// shop itself. Hydrate it instead of replacing it: replacing the nodes is what the browser
+// scores as layout shift, even when the pixels land in the same place.
+const _el = typeof document !== "undefined" && document.getElementById ? document.getElementById("root") : null;
+if (_el) {
+  (_el.firstElementChild ? _h : _c)(_el).render(
+    u.jsx(u.Fragment, { children: u.jsx(App, {}) }),
+  );
+}
