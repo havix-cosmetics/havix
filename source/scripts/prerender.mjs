@@ -58,5 +58,13 @@ html = html.replace(/file:\/\/[^"\s)]*?\/products\//g, "./products/").replace(/f
 // shipping every card photo before anyone scrolls.
 // trim only inside the main grid, so every other section matches what the client renders
 
+// A path from the machine that rendered the page is never a path a visitor can load: it means an
+// image, a stylesheet or a link would 404 for everyone without JS and for every crawler. Fail the
+// build instead of publishing it.
+const leaked = html.match(/(?:file:\/\/|\/(?:opt|home|Users|tmp|var|srv|root)\/)[^"\s)]*/g);
+if (leaked) {
+  console.error("prerender: absolute machine path reached the page: " + leaked.slice(0, 3).join(" "));
+  process.exit(1);
+}
 fs.writeFileSync(indexFile, html);
 console.log("prerender: rendered " + body.length + " bytes from the catalogue");

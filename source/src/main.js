@@ -47,7 +47,16 @@ const BASE_URL = siteRoot();
 // hydrate the generated page instead of throwing it away over a host name. Canonical and og
 // tags get their absolute form from site.json in head.js.
 function absoluteUrl(path) {
-  const u = new URL(path, BASE_URL);
+  const p = String(path || "");
+  // already absolute (http:, //host) or a hash/route: leave it alone
+  if (/^[a-z][a-z0-9+.-]*:|^\/\//i.test(p)) return p;
+  // The prerender runs from a folder on disk, so the URL constructor would hand back that
+  // folder's path (/opt/buildhome/repo/source/products/...) and bake it into the page. With no
+  // document there is no origin: the site root is the honest answer, and it is the same string
+  // the browser produces below, so the page hydrates instead of being thrown away.
+  const base = typeof document !== "undefined" ? document.baseURI : "";
+  if (!base) return "/" + p.replace(/^\.?\//, "");
+  const u = new URL(p, base);
   return u.pathname + u.search;
 }
 export function App() {

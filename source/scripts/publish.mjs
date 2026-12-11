@@ -64,6 +64,10 @@ fs.copyFileSync("api/catalogue.json", path.join(apiOut, "catalogue.json"));
 fs.writeFileSync(path.join(apiOut, "package.json"), JSON.stringify({ type: "module" }, null, 2) + "\n");
 console.log("published api/order.js, api/catalogue.json, api/package.json ->", apiOut);
 
+// The published assets folder is created here, once: the emblem below writes into it and the
+// small photo copies live in it. A catalogue with no thumbs must still leave a clean publish.
+fs.mkdirSync(path.join(target, "assets"), { recursive: true });
+
 // Two smaller copies of every product photo. The host has no image tools, so they are made here,
 // at publish time: 96px for a cart line, 256px for a card or a strip. The product page keeps the
 // 360px photo, and a product with no small copy falls back to it in the browser.
