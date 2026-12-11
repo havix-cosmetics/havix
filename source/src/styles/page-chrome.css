@@ -16,10 +16,13 @@
 }
 @media (max-width: 760px) {
   .hv {
-    padding-bottom: 84px;
+    padding-bottom: 28px;
   }
+  /* No floating order pill: a fixed pill always sits on top of whatever card is under it.
+     «اطلب» stays in the header, in the hero and on every product card. */
   .hv-sticky-wa {
-    position: fixed;
+    display: none !important;
+    position: static;
     inset-inline-start: 14px;
     bottom: calc(14px + env(safe-area-inset-bottom, 0px));
     z-index: 70;

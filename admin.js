@@ -107,13 +107,23 @@ async function api(path, options = {}) {
   if (response.status === 401) {
     clearToken();
     token = "";
-    const expired = new ApiError("انتهت صلاحية المفتاح. اعمل مفتاح جديد بنفس الخطوات وادخل تاني.", 401);
-    expired.expired = true;
-    sayAction(expired.message, "ادخل من جديد", () => {
+    // GitHub answers 401 with "Bad credentials" for a wrong key, a key without the repo, and an
+    // expired one. Only the word "expired" in the body is proof; anything else is not expiry.
+    let body = "";
+    try {
+      body = await response.clone().text();
+    } catch {}
+    const expired = /expired/i.test(body);
+    const text = expired
+      ? "انتهت صلاحية المفتاح. اعمل مفتاح جديد بنفس الخطوات وادخل تاني."
+      : "المفتاح غلط أو مش معاه صلاحية على الريبو (Contents: Read and write). اعمل مفتاح جديد وادخل تاني.";
+    const err = new ApiError(text, 401);
+    err.expired = expired;
+    sayAction(err.message, "ادخل من جديد", () => {
       clearToken();
       location.reload();
     });
-    throw expired;
+    throw err;
   }
   if (!response.ok) {
     let detail = String(response.status);
@@ -306,7 +316,8 @@ function render() {
     meta.textContent =
       (product.cat || "") +
       (product.price != null ? " · " + money(product.price) + " ج.م" : "") +
-      (product.offer != null ? " · بعد الخصم " + money(product.offer) : "");
+      (product.offer != null ? " · بعد الخصم " + money(product.offer) : "") +
+      (product.needsPhoto ? " · ناقص صورة" : "");
     box.append(name, meta);
     const actions = document.createElement("div");
     actions.className = "acts";
@@ -410,7 +421,9 @@ function openEditor(index) {
   $("fFeatures").value = (editing.features || []).join("\n");
   $("fUsage").value = (editing.usage || []).join("\n");
   $("fImage").value = "";
-  $("fImageName").textContent = "مفيش صورة مختارة";
+  $("fImageName").textContent = editing.needsPhoto
+    ? "ناقص صورة — الصورة الحالية هي شعار HAVIX"
+    : "مفيش صورة مختارة";
   $("preview").src = editing.img || "";
   $("preview").style.display = editing.img ? "block" : "none";
   $("deleteProduct").classList.toggle("hidden", index < 0);
@@ -496,7 +509,14 @@ $("saveProduct").addEventListener("click", async () => {
       product.img = files.img;
       product.thumb = files.thumb;
     }
-    if (editingIndex < 0 && !product.img) throw new Error("اختار صورة للمنتج الجديد");
+    if (editingIndex < 0 && !product.img) {
+      // he can put a product up from his phone and add the photo later: the HAVIX mark stands in,
+      // and the row keeps saying the photo is still missing until he picks one
+      product.img = "emblem.webp";
+      product.thumb = "emblem.webp";
+      product.needsPhoto = true;
+    }
+    if (newImage) delete product.needsPhoto;
     say("بنحفظ…");
     await commit((next) => {
       if (newCat && !next.categories.includes(newCat)) next.categories.push(newCat);
