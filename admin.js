@@ -11,7 +11,7 @@ const OWNER = "havix-cosmetics";
 const REPO = "havix";
 // The branch Cloudflare Pages builds from. /admin writes here so a price edit reaches the live
 // site; change this line if the site is ever built from another branch.
-const BRANCH = "rebuild-from-source";
+const BRANCH = "main";
 const DATA_PATH = "products.json";
 const API = "https://api.github.com";
 const TOKEN_KEY = "havix-admin-token";

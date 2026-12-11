@@ -5,8 +5,8 @@ server environment (see "What is waiting" below) and nowhere in this repo.
 
 ## Where the work lives
 
-- Branch: `rebuild-from-source`
-- Last commit before this file: `9373dc7` (orders: server prices the order, limits, formula-safe text, shared secret)
+- Branch: `main` — the only branch since 2026-12-11, when `rebuild-from-source` was fast-forwarded into it and deleted.
+- Last commit before this file: `deb94f1` (og: the old preview file is gone from the repo too)
 - Repo layout: the published site sits at the root (`index.html`, `p/*.html`, `assets/`), the source
   that produces it sits in `source/`, and the QA harness sits in `source/qa/`.
 - The site itself: Vite + React, catalogue-driven. `source/public/products.json` is the single source
@@ -39,12 +39,16 @@ The store is served by the Cloudflare Pages project `havixcosmetics` (https://ha
 git-connected to `havix-cosmetics/havix`. Vercel's free plan is for non-commercial use only, so Pages is
 the host the shop can actually sell on.
 
-- **Production branch: `rebuild-from-source`.** Every push to it is a production deployment. `main` is
-  the old build (the one GitHub Pages still serves) and is no longer where new work lands.
-- **Build command: `node source/scripts/gen-catalogue-root.mjs`, output `/`.** No framework, no install:
-  the repo root *is* the published site. The build command exists for one reason — it regenerates
-  `api/catalogue.json` from `products.json`, so a price edited in `/admin` cannot leave the order
-  function pricing from a stale catalogue and refusing real orders with "total mismatch".
+- **Production branch: `main`.** Every push to it is a production deployment. Until 2026-12-11 the
+  production branch was `rebuild-from-source`; that branch was fast-forwarded into `main` and deleted,
+  so there is one branch and the admin, the deploy and the work all point at it.
+- **Build command: `node source/scripts/cf-build.mjs`, output `/`.** The repo root *is* the published
+  site, so the build regenerates it: it syncs the root `products.json` into `source/public/`, runs
+  `npm ci && npm run build` (vite, ssr, prerender, `gen-pages.mjs`), copies `index.html`, `p/`,
+  `sitemap.xml`, `robots.txt`, `og-image.jpg` and `assets/` back to the root, and regenerates
+  `api/catalogue.json`. That last file is why the build exists at all: without it a price edited in
+  `/admin` leaves the order function pricing from a stale catalogue and refusing real orders with
+  "total mismatch".
 - **The order pipeline is a Pages Function: `functions/api/order.js`** (`export onRequestPost`).
   `api/order.js` stays as the Vercel form of the same handler. The rules are identical in both:
   the price of every line comes from the catalogue on the server, a total that disagrees is refused,
@@ -55,10 +59,14 @@ the host the shop can actually sell on.
 - **Environment (Pages -> Settings -> Variables and secrets, Production and Preview):** `ORDER_ENDPOINT`
   (the Apps Script web app `/exec` url) and `ORDER_SECRET` (the shared secret). Both are set as secrets
   and appear in no file here.
-- **`/admin` writes `products.json` to `rebuild-from-source`** (the `BRANCH` constant in `admin.js` and
+- **`/admin` writes `products.json` to `main`** (the `BRANCH` constant in `admin.js` and
   `source/public/admin.js`), because that is the branch that deploys. Point it elsewhere only if the
   production branch moves.
 - **Rollback:** Pages -> Deployments -> pick an earlier production deployment -> Rollback. No rebuild.
+- **GitHub Pages is still switched on for this repo** (source `main`, path `/`). It rebuilds on every
+  push to `main` and serves a second copy of the site at https://havix-cosmetics.github.io/havix/.
+  It is not the shop and nothing points customers at it, but it is a live duplicate and should be
+  turned off in the repo settings unless the owner wants it.
 - **Vercel is gone.** The owner asked for it to be deleted on 2026-12-11; the project `havix` (team
   `havix-cosmetics`) and its domains are removed, and `havix-cosmetics.vercel.app` returns
   DEPLOYMENT_NOT_FOUND. `vercel.json` was removed with it; `api/order.js` stays as the Node form of the
@@ -129,11 +137,9 @@ build look broken — it now points at `dist`.
 
 ## Open, not started
 
-- `source/.github/workflows/regen-pages.yml` still triggers on pushes to `main` only. The admin now
-  writes `products.json` to `rebuild-from-source`, so a price edit no longer regenerates the static
-  `p/*.html` pages, `sitemap.xml` and `robots.txt` (the shop itself is right, because the app reads
-  `products.json` at runtime and the build regenerates `api/catalogue.json`; the baked pages and the
-  sitemap go stale). Adding `rebuild-from-source` to the workflow's `branches` list fixes it.
+- The stale GitHub Actions workflow (`source/.github/workflows/regen-pages.yml`) is gone as of
+  2026-12-11. Regeneration now happens in the Pages build itself, so an admin edit is baked into
+  `p/*.html`, `sitemap.xml`, `robots.txt` and `api/catalogue.json` by the deploy that follows it.
 
 - One build-time-only React warning: `Each child in a list should have a unique "key" prop`, printed by
   the prerender step, never seen in the browser. The exact element was not pinned down; a `key` was
