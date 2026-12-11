@@ -4,7 +4,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-const css = fs.readFileSync("src/styles.css", "utf8");
+// the storefront styles are split into src/styles/*.css; read them in import order
+const styleParts = fs.readdirSync("src/styles").filter((f) => f.endsWith(".css") && f !== "index.css");
+const order = fs.readFileSync("src/styles/index.css", "utf8").match(/@import "\.\/([^"]+)"/g).map((m) => m.match(/\/([^"]+)"/)[1]);
+const css = order.map((f) => fs.readFileSync("src/styles/" + f, "utf8")).join("\n");
+if (order.length !== styleParts.length) throw new Error("index.css does not import every style part");
 // the storefront is more than one file now, so every select in src/ counts
 const srcFiles = [];
 (function walk(dir) {

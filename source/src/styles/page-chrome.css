@@ -1,0 +1,185 @@
+/* Notes, the sticky WhatsApp bubble and the small-screen chrome. */
+
+.hv-note-list li:before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0.72em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--hv-rose);
+  opacity: 0.8;
+}
+.hv-sticky-wa {
+  display: none;
+}
+@media (max-width: 760px) {
+  .hv {
+    padding-bottom: 84px;
+  }
+  .hv-sticky-wa {
+    position: fixed;
+    inset-inline-start: 14px;
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    z-index: 70;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 46px;
+    padding: 0 14px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #e6b6a6, #ce9a89);
+    color: #1a0d09;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 12px 28px #00000080;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  .hv-sticky-wa svg {
+    width: 18px;
+    height: 18px;
+  }
+  .hv-sticky-wa i {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #1a0d09d1;
+    color: #f3ece7;
+    font-size: 11px;
+    font-style: normal;
+    font-weight: 600;
+  }
+}
+.hv-skel {
+  padding: 22px clamp(18px, 5.2vw, 44px) 0;
+}
+.hv-skel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 30px;
+}
+.hv-skel-logo {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+}
+.hv-skel-pill {
+  width: 132px;
+  height: 38px;
+  border-radius: 999px;
+}
+.hv-skel-title {
+  width: min(74%, 460px);
+  height: 26px;
+  border-radius: 8px;
+  margin-bottom: 14px;
+}
+.hv-skel-title-2 {
+  width: min(52%, 320px);
+  margin-bottom: 20px;
+}
+.hv-skel-text {
+  width: min(88%, 560px);
+  height: 12px;
+  border-radius: 6px;
+  margin-bottom: 10px;
+}
+.hv-skel-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 34px;
+}
+@media (min-width: 760px) {
+  .hv-skel-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+  }
+}
+.hv-skel-card {
+  border: 1px solid var(--hv-line);
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--hv-surface);
+}
+.hv-skel-thumb {
+  aspect-ratio: 3 / 4;
+}
+.hv-skel-body {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.hv-skel-line {
+  height: 10px;
+  border-radius: 6px;
+}
+.hv-skel-line-sm {
+  width: 54%;
+}
+.hv-skel-logo,
+.hv-skel-pill,
+.hv-skel-title,
+.hv-skel-text,
+.hv-skel-thumb,
+.hv-skel-line {
+  background: linear-gradient(90deg, #f3ece70e, #f3ece71a, #f3ece70e);
+  background-size: 220% 100%;
+  animation: hv-skel 1.8s ease-in-out infinite;
+}
+@keyframes hv-skel {
+  0% {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -120% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hv-skel-logo,
+  .hv-skel-pill,
+  .hv-skel-title,
+  .hv-skel-text,
+  .hv-skel-thumb,
+  .hv-skel-line {
+    animation: none;
+  }
+}
+.hv-featured .hv-card {
+  border-color: #ce9a8952;
+  box-shadow:
+    0 14px 34px #0000006b,
+    inset 0 0 0 1px #ce9a8929;
+}
+.hv-featured-grid {
+  perspective: 1000px;
+}
+.hv-featured-cell {
+  transform-origin: 50% 100%;
+}
+.hv-featured[data-stage="armed"] .hv-featured-cell {
+  opacity: 0;
+  transform: translateY(30px) scale(0.94) rotateX(8deg);
+}
+.hv-featured[data-stage="in"] .hv-featured-cell {
+  animation: hv-feat-in 0.76s cubic-bezier(0.2, 0.72, 0.18, 1) both;
+  animation-delay: calc(var(--i, 0) * 80ms);
+}
+@keyframes hv-feat-in {
+  0% {
+    opacity: 0;
+    transform: translateY(30px) scale(0.94) rotateX(8deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotateX(0);
+  }
+}

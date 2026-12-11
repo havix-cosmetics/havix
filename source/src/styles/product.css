@@ -1,0 +1,204 @@
+/* The product page: media, title, price, details, the related row. */
+
+.hv-pdp-media {
+  position: relative;
+  border-radius: 22px;
+  overflow: hidden;
+  background: var(--hv-surface);
+  border: 1px solid var(--hv-line);
+}
+.hv-pdp-media img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.hv-pdp-title {
+  margin: 8px 0 0;
+  font-family: var(--hv-display);
+  font-size: clamp(1.6rem, 6vw, 2.6rem);
+  line-height: 1.15;
+  color: var(--hv-text);
+}
+.hv-pdp-latin {
+  margin: 6px 0 0;
+  font-size: 0.82rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #f3ece799;
+}
+.hv-pdp-price {
+  margin: 18px 0 0;
+  font-family: var(--hv-display);
+  font-size: clamp(1.3rem, 4.6vw, 1.9rem);
+  background: var(--hv-metal);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.hv-pdp-price i {
+  font-style: normal;
+  font-size: 0.62em;
+  color: #f3ece78c;
+  -webkit-text-fill-color: rgb(243 236 231 / 0.55);
+  margin-inline-start: 8px;
+}
+.hv-pdp-lede {
+  margin: 14px 0 0;
+  font-size: 0.95rem;
+  line-height: 1.85;
+  color: #f3ece7b8;
+  max-width: 34em;
+}
+.hv-pdp-buy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 24px;
+}
+.hv-pdp-add {
+  min-height: 54px;
+  padding: 0 26px;
+  border: 0;
+  cursor: pointer;
+  font-family: var(--hv-text-face);
+  font-size: 0.95rem;
+}
+.hv-pdp-wa {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  color: var(--hv-rose-soft);
+  font-size: 0.85rem;
+  text-decoration: none;
+}
+.hv-pdp-wa:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.hv-pdp-details {
+  margin: 28px 0 0;
+  border-top: 1px solid var(--hv-line);
+}
+.hv-pdp-details div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--hv-line);
+  font-size: 0.86rem;
+}
+.hv-pdp-details dt {
+  color: #f3ece799;
+}
+.hv-pdp-details dd {
+  margin: 0;
+  color: var(--hv-text);
+  text-align: end;
+}
+.hv-pdp-related {
+  margin-top: clamp(40px, 8vw, 70px);
+}
+.hv-pdp-related-title {
+  font-size: clamp(1.1rem, 3.4vw, 1.5rem);
+  margin-bottom: 18px;
+}
+.hv-pdp-related-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.hv-pdp-related-list a {
+  display: block;
+  padding: 12px;
+  border: 1px solid var(--hv-line);
+  border-radius: 16px;
+  text-decoration: none;
+  color: var(--hv-text);
+  background: #ffffff04;
+}
+/* The whole bottle, never a crop: the framed box holds the picture, a blurred copy of the
+   same picture fills whatever the frame has left over. */
+.hv-pdp-related-list .hv-rel-media {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 2 / 3;
+  border-radius: 10px;
+  background: #0d0a0b;
+}
+.hv-rel-media::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-size: cover;
+  background-position: center;
+  filter: blur(16px) brightness(0.42) saturate(1.15);
+  transform: scale(1.08);
+  pointer-events: none;
+}
+.hv-rel-media.is-loaded::before {
+  background-image: var(--shot);
+}
+.hv-pdp-related-list img {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: contain;
+  border-radius: 10px;
+  display: block;
+}
+.hv-pdp-related-name {
+  display: block;
+  margin-top: 10px;
+  font-size: 0.86rem;
+}
+.hv-pdp-related-price {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.78rem;
+  color: var(--hv-rose-soft);
+}
+.hv-qty {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--hv-line-2);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.hv-qty button {
+  width: 42px;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--hv-text);
+  font-size: 1.05rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.hv-qty button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.hv-qty span {
+  min-width: 34px;
+  text-align: center;
+  font-size: 0.92rem;
+  color: var(--hv-text);
+}
+.hv-qty button:hover:not(:disabled) {
+  background: #ce9a891f;
+}
+.hv-cart-title {
+  margin: 0 0 20px;
+  font-family: var(--hv-display);
+  font-size: clamp(1.5rem, 5.4vw, 2.2rem);
+  color: var(--hv-text);
+}

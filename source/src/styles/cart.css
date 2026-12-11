@@ -1,0 +1,205 @@
+/* The cart: lines, thumbnails, summary and actions. */
+
+.hv-cart-empty {
+  padding: 34px 20px;
+  border: 1px dashed var(--hv-line-2);
+  border-radius: 20px;
+  text-align: center;
+}
+.hv-cart-empty p {
+  margin: 0 0 18px;
+  color: #f3ece7a6;
+}
+.hv-cart-list {
+  list-style: none;
+  margin: 0 0 22px;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.hv-cart-line {
+  display: grid;
+  grid-template-columns: 76px 1fr auto;
+  gap: 14px;
+  align-items: start;
+  padding: 12px;
+  border: 1px solid var(--hv-line);
+  border-radius: 18px;
+  background: #ffffff04;
+}
+.hv-thumb {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 76px;
+  height: 100px;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.hv-thumb::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-size: cover;
+  background-position: center;
+  filter: blur(14px) brightness(0.42) saturate(1.15);
+  transform: scale(1.08);
+  pointer-events: none;
+}
+.hv-thumb.is-loaded::before {
+  background-image: var(--shot);
+}
+.hv-cart-line img {
+  position: relative;
+  z-index: 1;
+  width: 76px;
+  height: 100px;
+  object-fit: contain;
+  border-radius: 10px;
+  display: block;
+}
+.hv-cart-line-main a {
+  display: block;
+  color: var(--hv-text);
+  font-size: 0.92rem;
+  text-decoration: none;
+}
+.hv-cart-line-main a:hover {
+  color: var(--hv-rose-soft);
+}
+.hv-cart-line-main p {
+  margin: 4px 0 10px;
+  font-size: 0.76rem;
+  color: #f3ece799;
+}
+.hv-cart-line-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.hv-cart-remove {
+  border: 0;
+  background: transparent;
+  color: #f3ece799;
+  font-family: var(--hv-text-face);
+  font-size: 0.78rem;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.hv-cart-remove:hover {
+  color: var(--hv-rose-soft);
+}
+.hv-cart-line-total {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--hv-rose-soft);
+  white-space: nowrap;
+}
+.hv-cart-sum {
+  padding: 18px 16px;
+  border: 1px solid var(--hv-line);
+  border-radius: 18px;
+  background: #ffffff05;
+}
+.hv-cart-sum p {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 10px;
+  font-size: 0.86rem;
+  color: #f3ece799;
+}
+.hv-cart-sum-total {
+  padding-top: 10px;
+  border-top: 1px solid var(--hv-line);
+  font-size: 1rem !important;
+  color: var(--hv-text) !important;
+}
+.hv-cart-sum-total b {
+  font-family: var(--hv-display);
+  font-size: 1.2rem;
+  color: var(--hv-rose-soft);
+}
+.hv-cart-sum-note {
+  display: block !important;
+  margin: 0 !important;
+  font-size: 0.74rem !important;
+  color: #f3ece799 !important;
+  line-height: 1.7;
+}
+.hv-cart-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+.hv-btn-ghost {
+  border: 1px solid var(--hv-line-2);
+  background: transparent;
+  color: var(--hv-text);
+  cursor: pointer;
+  font-family: var(--hv-text-face);
+}
+.hv-btn-ghost:hover {
+  border-color: var(--hv-rose);
+}
+.hv-checkout-lede {
+  margin: -8px 0 22px;
+  font-size: 0.88rem;
+  line-height: 1.8;
+  color: #f3ece799;
+  max-width: 34em;
+}
+.hv-form {
+  display: grid;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+.hv-field {
+  display: grid;
+  gap: 7px;
+}
+.hv-field > span {
+  font-size: 0.78rem;
+  color: #f3ece78c;
+}
+.hv-field input,
+.hv-field select,
+.hv-field textarea {
+  width: 100%;
+  padding: 13px 14px;
+  border: 1px solid var(--hv-line-2);
+  border-radius: 14px;
+  background: #ffffff08;
+  color: var(--hv-text);
+  font-family: var(--hv-text-face);
+  font-size: 0.92rem;
+  resize: vertical;
+}
+.hv-field input::placeholder,
+.hv-field textarea::placeholder {
+  color: #f3ece799;
+}
+.hv-field input:focus-visible,
+.hv-field select:focus-visible,
+.hv-field textarea:focus-visible {
+  outline: 2px solid var(--hv-rose);
+  outline-offset: 1px;
+  border-color: transparent;
+}
+.hv-field [aria-invalid="true"] {
+  border-color: #d98a7c;
+}
+.hv-field i {
+  font-style: normal;
+  font-size: 0.74rem;
+  color: #e6a294;
+}
+.hv-checkout-send {
+  width: 100%;
+  margin-top: 18px;
+  text-decoration: none;
+}

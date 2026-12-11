@@ -1,7 +1,7 @@
 import * as _ from "react";
 import * as u from "react/jsx-runtime";
 import { createRoot as _c } from "react-dom/client";
-import "./styles.css";
+import "./styles/index.css";
 import Hero from "./Hero.jsx";
 import { initAnalytics } from "./app/analytics.js";
 import { getSettings } from "./app/settings.js";

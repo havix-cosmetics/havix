@@ -1,0 +1,200 @@
+/* The divider rule and the floating motes. */
+
+@media (max-width: 359px) {
+  .hv-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hv-card-note {
+    min-height: 0;
+  }
+}
+.hv-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+.hv-rule {
+  margin-inline: calc(-1 * clamp(18px, 5.2vw, 44px));
+  height: 1px;
+  overflow: hidden;
+}
+.hv-rule svg {
+  display: block;
+  width: 100%;
+  height: 1px;
+  overflow: visible;
+}
+.hv-rule path {
+  fill: none;
+  stroke: url(#hv-gold-line);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1000;
+  stroke-dashoffset: 1000;
+}
+html.hv-motion .hv-rule.hv-in path {
+  animation: hv-draw 1.4s cubic-bezier(0.33, 0, 0.2, 1) forwards;
+}
+html:not(.hv-motion) .hv-rule path {
+  stroke-dashoffset: 0;
+}
+@keyframes hv-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.hv-motes {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+.hv-mote {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--hv-rose);
+  opacity: 0;
+}
+.hv-mote-1 {
+  inset-inline-start: 8%;
+  top: 72%;
+  width: 2px;
+  height: 2px;
+  animation-delay: -1s;
+}
+.hv-mote-2 {
+  inset-inline-start: 26%;
+  top: 88%;
+  animation-delay: -5s;
+}
+.hv-mote-3 {
+  inset-inline-end: 12%;
+  top: 64%;
+  width: 2px;
+  height: 2px;
+  animation-delay: -9s;
+}
+.hv-mote-4 {
+  inset-inline-end: 30%;
+  top: 92%;
+  animation-delay: -13s;
+}
+.hv-mote-5 {
+  inset-inline-start: 48%;
+  top: 80%;
+  width: 4px;
+  height: 4px;
+  animation-delay: -7s;
+}
+.hv-mote-6 {
+  inset-inline-end: 4%;
+  top: 44%;
+  width: 2px;
+  height: 2px;
+  animation-delay: -3s;
+}
+html.hv-motion .hv-mote {
+  animation-name: hv-float;
+  animation-duration: 17s;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+@keyframes hv-float {
+  0% {
+    transform: translate3d(0, 12px, 0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.5;
+  }
+  75% {
+    opacity: 0.32;
+  }
+  to {
+    transform: translate3d(14px, -96px, 0);
+    opacity: 0;
+  }
+}
+.hv-hero-media,
+.hv-delivery > *:not(.hv-motes) {
+  position: relative;
+  z-index: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  html.hv-motion .hv-mote,
+  html.hv-motion .hv-btn-solid:after,
+  html.hv-motion .hv-hero-glow,
+  html.hv-motion .hv-brand-word,
+  html.hv-motion .hv-line-in,
+  html.hv-motion .hv-hero-title-2 .hv-line-in {
+    animation: none;
+  }
+  html.hv-motion .hv-rule.hv-in path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
+.hv {
+  position: relative;
+}
+.hv-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.hv-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--hv-line-2);
+  border-radius: 999px;
+  background: var(--hv-surface);
+  color: var(--hv-text-3);
+}
+.hv-search svg {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+}
+.hv-search input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--hv-text);
+  font-family: inherit;
+  font-size: 13.5px;
+  height: 100%;
+}
+.hv-search input::placeholder {
+  color: var(--hv-text-3);
+}
+.hv-search:focus-within {
+  border-color: var(--hv-rose);
+}
+.hv-count {
+  flex: 0 0 auto;
+  font-size: 11.5px;
+  letter-spacing: 0.02em;
+  color: var(--hv-text-3);
+}
+.hv-chip i {
+  font-style: normal;
+  font-size: 10.5px;
+  margin-inline-start: 6px;
+  opacity: 0.62;
+}

@@ -1,0 +1,204 @@
+/* The hero poster: headline, lede, buttons, glow and the meta line. */
+
+.hv-hero-copy > *:nth-child(5) {
+  animation-delay: 0.44s;
+}
+html:not(.hv-motion) .hv-hero-copy > *,
+html:not(.hv-motion) .hv-line-in {
+  animation: none;
+}
+@keyframes hv-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+.hv-eyebrow {
+  font-family: var(--hv-latin);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--hv-rose);
+  margin-bottom: 18px !important;
+}
+.hv-hero-title {
+  font-family: var(--hv-display);
+  font-weight: 600;
+  font-size: clamp(30px, 9.4vw, 56px);
+  line-height: 1.2;
+  color: var(--hv-text);
+  letter-spacing: 0;
+}
+.hv-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+}
+.hv-line-in {
+  display: block;
+}
+@supports (-webkit-background-clip: text) {
+  .hv-hero-title-2 .hv-line-in {
+    background: var(--hv-metal);
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+html.hv-motion .hv-line-in {
+  animation: hv-line-in 0.88s cubic-bezier(0.2, 0.72, 0.2, 1) both;
+}
+html.hv-motion .hv-line:nth-child(2) .hv-line-in {
+  animation-delay: 0.11s;
+}
+html.hv-motion .hv-hero-title-2 .hv-line-in {
+  animation:
+    hv-line-in 0.88s cubic-bezier(0.2, 0.72, 0.2, 1) 0.11s both,
+    hv-sheen 11s 1.2s linear infinite;
+}
+@keyframes hv-line-in {
+  0% {
+    transform: translateY(108%);
+    opacity: 0;
+  }
+}
+@keyframes hv-sheen {
+  to {
+    background-position: 200% 50%;
+  }
+}
+.hv-lede {
+  margin-top: 20px !important;
+  max-width: 34em;
+  font-size: clamp(15px, 4vw, 17px);
+  line-height: 1.95;
+  color: var(--hv-text-2);
+}
+.hv-hero-actions {
+  margin-top: 30px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.hv-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 54px;
+  padding: 0 28px;
+  border-radius: 999px;
+  font-family: var(--hv-text-face);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.22s ease,
+    filter 0.22s ease;
+}
+.hv-btn-solid {
+  position: relative;
+  overflow: hidden;
+  background: var(--hv-metal);
+  color: #1a1010;
+  box-shadow: 0 10px 30px #ce9a8929;
+}
+.hv-btn-solid:hover {
+  filter: brightness(1.05);
+  box-shadow: 0 14px 38px #ce9a8938;
+}
+.hv-btn:active {
+  transform: translateY(1px);
+}
+html.hv-motion .hv-btn-solid:after {
+  content: "";
+  position: absolute;
+  top: -60%;
+  bottom: -60%;
+  width: 42%;
+  background: linear-gradient(100deg, #fff0, #ffffff80, #fff0);
+  transform: translate(-190%) rotate(9deg);
+  animation: hv-sweep 6.5s 1.4s cubic-bezier(0.45, 0, 0.2, 1) infinite;
+  pointer-events: none;
+}
+@keyframes hv-sweep {
+  0% {
+    transform: translate(-190%) rotate(9deg);
+  }
+  22%,
+  to {
+    transform: translate(330%) rotate(9deg);
+  }
+}
+html.hv-motion .hv-hero-glow {
+  animation: hv-breathe 9s ease-in-out infinite alternate;
+}
+@keyframes hv-breathe {
+  0% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.07);
+  }
+}
+.hv-btn-solid .hv-wa {
+  color: #1a1010;
+}
+.hv-hero-meta {
+  margin-top: 26px !important;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-size: 12px;
+  color: var(--hv-text-3);
+}
+.hv-hero-meta li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.hv-hero-meta li:before {
+  content: "";
+  flex: none;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--hv-rose);
+  opacity: 0.75;
+}
+.hv-hero-media {
+  position: relative;
+  border-radius: 22px;
+  overflow: hidden;
+  border: 1px solid var(--hv-line);
+  background: var(--hv-surface);
+}
+.hv-hero-media img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  object-position: 50% 50%;
+}
+.hv-hero-glow {
+  position: absolute;
+  top: -30%;
+  right: -10%;
+  bottom: 40%;
+  left: -10%;
+  background: radial-gradient(
+    60% 50% at 50% 40%,
+    rgb(206 154 137 / 0.28),
+    transparent 70%
+  );
+  pointer-events: none;
+  z-index: 1;
+  mix-blend-mode: screen;
+}

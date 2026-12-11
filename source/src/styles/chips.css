@@ -1,0 +1,106 @@
+/* The category chips, including the reduced-motion case. */
+
+@media (prefers-reduced-motion: reduce) {
+  .hv-band-track {
+    animation: none;
+  }
+  .hv-band-viewport {
+    overflow-x: auto;
+  }
+}
+.hv-chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  margin-bottom: clamp(18px, 4vw, 26px);
+  scrollbar-width: none;
+}
+.hv-chips::-webkit-scrollbar {
+  display: none;
+}
+.hv-chip {
+  flex: none;
+  min-height: 40px;
+  padding: 0 18px;
+  border: 1px solid var(--hv-line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--hv-text-2);
+  font-family: var(--hv-text-face);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.hv-chip:hover:not([aria-pressed="true"]) {
+  background: #ffffff0a;
+  color: var(--hv-text);
+}
+.hv-chip[aria-pressed="true"] {
+  background: var(--hv-metal);
+  border-color: transparent;
+  color: #1a1010;
+  font-weight: 600;
+}
+.hv-chip:focus-visible {
+  outline: 2px solid var(--hv-rose);
+  outline-offset: 2px;
+}
+.hv-instant {
+  transition: none !important;
+}
+html.hv-motion [data-reveal] {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 0.7s cubic-bezier(0.22, 0.68, 0.2, 1),
+    transform 0.7s cubic-bezier(0.22, 0.68, 0.2, 1);
+}
+html.hv-motion [data-reveal].hv-in {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hv-hero-copy > * {
+    animation: none;
+  }
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .hv-card-media img,
+  .hv-btn,
+  .hv-order {
+    transition: none;
+  }
+}
+@media (min-width: 720px) {
+  .hv-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .hv-why-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .hv-card-note {
+    min-height: 3.4em;
+  }
+}
+@media (min-width: 900px) {
+  .hv-hero {
+    grid-template-columns: 1.02fr 0.98fr;
+  }
+  .hv-card-media img {
+    aspect-ratio: 2 / 3;
+  }
+}
+@media (min-width: 1000px) {
+  .hv-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

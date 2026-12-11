@@ -1,0 +1,195 @@
+/* The checkout: form, review, the sent state. */
+
+.hv-checkout-hint {
+  margin: 12px 0 0;
+  font-size: 0.78rem;
+  color: #e6a294;
+}
+.hv-checkout-sent {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--hv-line);
+  border-radius: 16px;
+  background: #ffffff05;
+}
+.hv-checkout-sent p {
+  margin: 0 0 10px;
+  font-size: 0.8rem;
+  line-height: 1.7;
+  color: #f3ece799;
+}
+@media (min-width: 860px) {
+  .hv-pdp-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+  .hv-pdp-media {
+    position: sticky;
+    top: 24px;
+  }
+  .hv-pdp-related-list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .hv-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .hv-field-wide {
+    grid-column: 1 / -1;
+  }
+  .hv-cart-line {
+    grid-template-columns: 90px 1fr auto;
+  }
+  .hv-cart-line img {
+    width: 90px;
+    height: 118px;
+  }
+}
+@media (max-width: 859px) {
+  .hv-pdp-media img {
+    max-height: min(58vh, 460px);
+    object-fit: contain;
+    background: var(--hv-surface);
+  }
+}
+.hv-loading {
+  margin: 0;
+  padding: 40px 0;
+  text-align: center;
+  color: #f3ece78c;
+  font-size: 0.92rem;
+}
+.hv-price s,
+.hv-pdp-price s {
+  margin-inline-start: 8px;
+  font-size: 0.78em;
+  color: #f3ece7cc;
+  -webkit-text-fill-color: rgb(243 236 231 / 0.8);
+  text-decoration: line-through;
+  text-decoration-color: rgb(243 236 231 / 0.8);
+}
+/* the product page carries the struck price at a larger size, so it gets its own weight */
+.hv-pdp-price s {
+  font-size: 0.82em;
+  font-weight: 600;
+  -webkit-text-fill-color: rgb(243 236 231 / 0.88);
+}
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--hv-rose);
+  outline-offset: 2px;
+  border-radius: 10px;
+}
+.hv-card-name,
+.hv-card-cat,
+.hv-cart-line-main p {
+  text-wrap: pretty;
+}
+.hv-price,
+.hv-pdp-price,
+.hv-cart-line-total,
+.hv-cart-sum b,
+.hv-pdp-related-price,
+.hv-lb-count {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+.hv-empty {
+  padding: 34px 18px;
+  border: 1px dashed var(--hv-line-2);
+  border-radius: 18px;
+  text-align: center;
+  font-size: 0.9rem;
+  line-height: 1.9;
+  color: #f3ece799;
+}
+.hv-order:active,
+.hv-add:active,
+.hv-btn:active {
+  transform: translateY(1px);
+}
+.hv-add:disabled,
+.hv-order[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.hv-featured {
+  margin: 4px 0 clamp(26px, 5vw, 38px);
+  padding: clamp(16px, 3.4vw, 24px);
+  border: 1px solid var(--hv-line);
+  border-radius: 20px;
+  background: linear-gradient(180deg, #ce9a890f, #ce9a8904);
+}
+.hv-featured-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: clamp(14px, 3vw, 20px);
+}
+.hv-featured-title {
+  margin: 0;
+  font-family: var(--hv-display);
+  font-size: clamp(19px, 4.6vw, 25px);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--hv-text);
+}
+.hv-featured-sub {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--hv-text-3);
+}
+.hv-featured-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (min-width: 720px) {
+  .hv-featured-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+@media (min-width: 1080px) {
+  .hv-featured-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+.hv-pdp-notes {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+  margin-top: 26px;
+}
+@media (min-width: 760px) {
+  .hv-pdp-notes {
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+  }
+}
+.hv-note-block {
+  padding: 16px 18px;
+  border: 1px solid var(--hv-line);
+  border-radius: 16px;
+  background: var(--hv-surface);
+}
+.hv-note-title {
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--hv-rose-soft);
+}
+.hv-note-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.hv-note-list li {
+  position: relative;
+  padding-inline-start: 16px;
+  font-size: 13.5px;
+  line-height: 1.75;
+  color: var(--hv-text-2);
+}

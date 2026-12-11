@@ -1,0 +1,186 @@
+/* Colour tokens, the reset, the page frame, the header and the brand lockup. */
+
+:root {
+  --hv-ink: #0a0909;
+  --hv-surface: #141011;
+  --hv-surface-2: #1b1617;
+  --hv-line: rgb(206 154 137 / 0.16);
+  --hv-line-2: rgb(206 154 137 / 0.32);
+  --hv-rose: #ce9a89;
+  --hv-rose-soft: #efd3c6;
+  --hv-rose-deep: #9e6153;
+  --hv-text: #f3ece7;
+  --hv-text-2: #c6b8b0;
+  --hv-text-3: #9c8f88;
+  --hv-metal: linear-gradient(
+    100deg,
+    #e9c3b0 0%,
+    #cf9682 40%,
+    #a96a5a 72%,
+    #dcb09c 100%
+  );
+  --hv-display: "Reem Kufi", "IBM Plex Sans Arabic", Georgia, serif;
+  --hv-text-face:
+    "IBM Plex Sans Arabic", "KMR Melange Grotesk", system-ui, sans-serif;
+  --hv-latin:
+    "IBM Plex Sans Arabic", "KMR Melange Grotesk", system-ui, sans-serif;
+  --hv-serif: "Aime", Georgia, serif;
+}
+html,
+body,
+#root {
+  margin: 0;
+  min-height: 100%;
+}
+body {
+  background: var(--hv-ink);
+}
+.file-card {
+  background: var(--hv-ink);
+  color: var(--hv-text);
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+  border-radius: 24px;
+}
+.hv {
+  background: var(--hv-ink);
+  color: var(--hv-text);
+  font-family: var(--hv-text-face);
+  font-size: 15.5px;
+  line-height: 1.85;
+  font-weight: 400;
+  text-align: start;
+  padding: 0 clamp(18px, 5.2vw, 44px);
+  overflow-x: clip;
+}
+.hv *,
+.hv *:before,
+.hv *:after {
+  box-sizing: border-box;
+}
+.hv p,
+.hv h1,
+.hv h2,
+.hv h3,
+.hv ul {
+  margin: 0;
+  padding: 0;
+}
+.hv ul {
+  list-style: none;
+}
+.hv-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: clamp(20px, 4.6vw, 30px) 0;
+  border-bottom: 1px solid var(--hv-line);
+}
+.hv-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  line-height: 1;
+}
+.hv-brand-word {
+  font-family: var(--hv-serif);
+  font-weight: 400;
+  font-size: clamp(20px, 5.6vw, 24px);
+  letter-spacing: 0.38em;
+  color: var(--hv-text);
+  text-indent: 0.38em;
+}
+@supports (-webkit-background-clip: text) {
+  html.hv-motion .hv-brand-word {
+    background: linear-gradient(
+      100deg,
+      #f3ece7,
+      #f3ece7 36%,
+      #efd3c6,
+      #f3ece7 64%,
+      #f3ece7
+    );
+    background-size: 240% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: hv-sheen 9s linear infinite;
+  }
+}
+.hv-brand-sub {
+  font-family: var(--hv-latin);
+  font-size: 8.5px;
+  font-weight: 500;
+  letter-spacing: 0.46em;
+  text-transform: uppercase;
+  color: var(--hv-rose);
+  text-indent: 0.46em;
+}
+.hv-brand-img {
+  display: block;
+  height: clamp(46px, 12vw, 56px);
+  width: auto;
+  border-radius: 50%;
+  filter: drop-shadow(0 0 12px rgba(206, 154, 137, 0.14));
+}
+.hv-brand-img-foot {
+  height: clamp(64px, 16vw, 82px);
+  filter: drop-shadow(0 0 18px rgba(206, 154, 137, 0.18));
+}
+@media (min-width: 900px) {
+  .hv-brand-img {
+    height: 64px;
+  }
+}
+.hv-head-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--hv-line-2);
+  border-radius: 999px;
+  color: var(--hv-text);
+  font-size: 13.5px;
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+.hv-head-link:hover {
+  border-color: var(--hv-rose);
+  background: #ce9a8914;
+}
+.hv-wa {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: currentColor;
+}
+.hv-head-link .hv-wa {
+  color: var(--hv-rose);
+}
+.hv-hero {
+  position: relative;
+  display: grid;
+  gap: clamp(30px, 7vw, 54px);
+  padding: clamp(34px, 8vw, 68px) 0 clamp(40px, 9vw, 76px);
+  align-items: center;
+}
+.hv-hero-copy {
+  position: relative;
+  z-index: 1;
+}
+.hv-hero-copy > *:not(.hv-hero-title) {
+  animation: hv-rise 0.46s cubic-bezier(0.22, 0.68, 0.2, 1) both;
+}
+.hv-hero-copy > *:nth-child(3) {
+  animation-delay: 0.3s;
+}
+.hv-hero-copy > *:nth-child(4) {
+  animation-delay: 0.38s;
+}

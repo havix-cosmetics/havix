@@ -1,0 +1,98 @@
+/* The moving product strip and its viewport. */
+
+.hv-band-viewport {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 9%,
+    #000 91%,
+    transparent
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 9%,
+    #000 91%,
+    transparent
+  );
+}
+.hv-band-track {
+  display: flex;
+  width: max-content;
+  animation: hv-band 58s linear infinite;
+}
+.hv-band:focus-within .hv-band-track {
+  animation-play-state: paused;
+}
+.hv-band-set {
+  display: flex;
+  gap: 14px;
+  padding-inline-end: 14px;
+}
+.hv-band-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: clamp(92px, 23vw, 128px);
+  text-decoration: none;
+  color: inherit;
+  opacity: 0.9;
+  transition:
+    opacity 0.26s ease,
+    transform 0.26s ease;
+}
+.hv-band-item:hover,
+.hv-band-item:focus-visible {
+  opacity: 1;
+  transform: translateY(-2px);
+}
+/* the picture frame only, so the product name below it stays on the page background */
+.hv-band-shot {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: 12px;
+}
+.hv-band-shot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-size: cover;
+  background-position: center;
+  filter: blur(18px) brightness(0.42) saturate(1.15);
+  transform: scale(1.06);
+  pointer-events: none;
+}
+.hv-band-shot.is-loaded::before {
+  background-image: var(--shot);
+}
+.hv-band-item img {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  object-fit: contain;
+  border-radius: 12px;
+  border: 1px solid var(--hv-line);
+  background: var(--hv-surface-2);
+}
+.hv-band-name {
+  font-size: 11px;
+  color: var(--hv-text-3);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@keyframes hv-band {
+  from {
+    transform: translate(0);
+  }
+  to {
+    transform: translate(50%);
+  }
+}

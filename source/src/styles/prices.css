@@ -1,0 +1,337 @@
+/* Price display, discount badges, checkout line prices, stock states and tap targets. */
+
+.hv .hv-cart-sum-saved b {
+  color: #f3ece7;
+  font-weight: 600;
+}
+
+/* a discounted card price sits on two lines: what you pay, then the old price struck through,
+   so the old price can never be squeezed against the button at any width */
+.hv .hv-price.hv-price-off {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  line-height: 1.15;
+}
+.hv .hv-price-off .hv-price-now {
+  font: inherit;
+  font-weight: 700;
+  color: var(--hv-text);
+}
+.hv .hv-price-off .hv-price-old {
+  margin-inline-start: 0;
+  font-size: 0.72em;
+  font-weight: 500;
+  color: #f3ece788;
+  -webkit-text-fill-color: rgb(243 236 231 / 0.55);
+  text-decoration: line-through;
+  white-space: nowrap;
+}
+
+/* ---- checkout: same cards, palette and type as the rest of the site ---- */
+.hv .hv-checkout-head {
+  max-width: 46em;
+}
+.hv .hv-checkout-grid {
+  display: grid;
+  gap: 16px;
+  align-items: start;
+}
+@media (min-width: 900px) {
+  .hv .hv-checkout-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 360px);
+    gap: 20px;
+  }
+  .hv .hv-checkout-sum {
+    position: sticky;
+    top: 84px;
+  }
+}
+.hv .hv-checkout-form,
+.hv .hv-checkout-sum {
+  padding: 18px;
+  border: 1px solid var(--hv-line);
+  border-radius: 18px;
+  background: #ffffff05;
+}
+.hv .hv-checkout-card-title {
+  margin: 0 0 14px;
+  font-family: var(--hv-display);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--hv-text);
+}
+.hv .hv-checkout-form .hv-form {
+  margin-bottom: 0;
+}
+@media (min-width: 640px) {
+  .hv .hv-checkout-form .hv-form {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .hv .hv-checkout-form .hv-field-wide {
+    grid-column: 1 / -1;
+  }
+}
+/* Chrome paints autofilled fields white; keep them in the site's palette */
+.hv .hv-field input:-webkit-autofill,
+.hv .hv-field input:-webkit-autofill:hover,
+.hv .hv-field input:-webkit-autofill:focus,
+.hv .hv-field textarea:-webkit-autofill,
+.hv .hv-field select:-webkit-autofill {
+  -webkit-text-fill-color: var(--hv-text);
+  -webkit-box-shadow: 0 0 0 1000px #171114 inset;
+  box-shadow: 0 0 0 1000px #171114 inset;
+  caret-color: var(--hv-text);
+  transition: background-color 9999s ease-in-out 0s;
+}
+.hv .hv-checkout-lines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.hv .hv-checkout-line {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+}
+.hv .hv-thumb-sm {
+  width: 46px;
+  height: 46px;
+}
+.hv .hv-checkout-line img {
+  position: relative;
+  z-index: 1;
+  width: 46px;
+  height: 46px;
+  border-radius: 10px;
+  object-fit: contain;
+  border: 1px solid var(--hv-line);
+}
+.hv .hv-checkout-line-main {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.hv .hv-checkout-line-main b {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--hv-text);
+  overflow-wrap: anywhere;
+}
+.hv .hv-checkout-line-main span {
+  font-size: 0.74rem;
+  color: #f3ece799;
+}
+.hv .hv-checkout-line em {
+  font-style: normal;
+  font-size: 0.84rem;
+  color: var(--hv-rose-soft);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.hv .hv-checkout-totals {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--hv-line);
+  display: grid;
+  gap: 8px;
+}
+.hv .hv-checkout-totals p {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  font-size: 0.82rem;
+  color: #f3ece799;
+}
+.hv .hv-checkout-totals b {
+  color: #f3ece7;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.hv .hv-checkout-total {
+  padding-top: 10px;
+  border-top: 1px solid var(--hv-line);
+  font-size: 0.95rem !important;
+  color: var(--hv-text) !important;
+}
+.hv .hv-checkout-total b {
+  font-family: var(--hv-display);
+  font-size: 1.18rem;
+  color: var(--hv-rose-soft);
+}
+.hv .hv-checkout-send {
+  margin-top: 16px;
+  width: 100%;
+  min-height: 50px;
+}
+.hv .hv-checkout-note {
+  margin: 10px 0 0;
+  font-size: 0.74rem;
+  line-height: 1.7;
+  color: #f3ece799;
+}
+.hv .hv-checkout-hint {
+  margin: 10px 0 0;
+}
+
+/* A percentage is the one number a customer must never misread. In this font the Arabic ٥ is a
+   small ring, and at 10-12px it passes for ٠, so every place we print a percent gets a bigger,
+   heavier figure. Same trap caught twice by two different readers. */
+.hv .hv-campaign-title {
+  font-size: clamp(17px, 2.8vw, 21px);
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+.hv .hv-off-badge,
+.hv .hv-off-badge-inline {
+  font-size: 13px;
+  font-weight: 800;
+}
+.hv .hv-off-badge-strip {
+  font-size: 11.5px;
+  font-weight: 800;
+}
+.hv .hv-off-badge-pdp {
+  font-size: 14px;
+  font-weight: 800;
+}
+.hv .hv-off-ribbon {
+  font-size: 12px;
+  font-weight: 800;
+}
+.hv .hv-cart-line-off {
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+/* ── tap targets: every control gets at least 44x44 of hit area on a phone.
+   The padding grows, the type and colours stay exactly as they were. ── */
+.hv .hv-chip {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.hv .hv-select {
+  min-height: 44px;
+  padding-block: 0;
+}
+.hv .hv-search {
+  height: 46px;
+}
+.hv .hv-search input {
+  min-height: 44px;
+}
+.hv .hv-rail-btn {
+  width: 44px;
+  height: 44px;
+}
+.hv .hv-cart-remove {
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.hv .hv-foot-link,
+.hv .hv-foot-phone {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.hv .hv-head-link,
+.hv .hv-cart-btn,
+.hv .hv-back,
+.hv .hv-add {
+  min-height: 44px;
+}
+.hv .hv-order-sm {
+  height: auto;
+  min-height: 44px;
+}
+.hv .hv-card-name a {
+  display: inline-block;
+  padding-block: 14px;
+  margin-block: -14px;
+}
+@media (max-width: 760px) {
+  .hv .hv-cart-remove,
+  .hv .hv-order-sm {
+    min-width: 44px;
+  }
+}
+.hv .hv-select select {
+  min-height: 44px;
+}
+.hv .hv-phone,
+.hv .hvA2-link,
+.hv .hv-foot-wa {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.hv .hv-foot-link {
+  min-width: 44px;
+  justify-content: center;
+}
+.hv .hv-band-arrow {
+  width: 44px;
+  height: 44px;
+}
+.hv .hv-qty button {
+  min-width: 44px;
+  min-height: 44px;
+}
+.hv .hv-cart-line-main a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+}
+.hv .hv-card-name a {
+  display: block;
+}
+.hv .hv-more-btn {
+  min-height: 44px;
+}
+
+/* stock: متوفر is the default and shows nothing, آخر قطعة is a label, خلص closes the add button */
+.hv .hv-stock-badge {
+  position: absolute;
+  inset-inline-start: 8px;
+  top: 8px;
+  z-index: 2;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-family: var(--hv-text-face);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  background: #16121a;
+  color: var(--hv-text);
+  border: 1px solid var(--hv-line-2);
+}
+.hv .hv-stock-badge.hv-stock-out {
+  background: #2a1b1b;
+  border-color: #6d4a4a;
+  color: #f0d9d9;
+}
+.hv .hv-stock-line {
+  margin: 14px 0 0;
+  font-family: var(--hv-text-face);
+  font-size: 13px;
+  color: var(--hv-text-2);
+}
+.hv .hv-stock-line.hv-stock-out {
+  color: #f0d9d9;
+}
+.hv .hv-add:disabled,
+.hv .hv-pdp-add:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}

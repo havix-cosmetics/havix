@@ -1,0 +1,209 @@
+/* The full-size photo viewer. */
+
+.hv-lb-count {
+  font-family: var(--hv-latin);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--hv-text-3);
+  background: #0c0a0ab8;
+  border-radius: 999px;
+  padding: 5px 11px;
+  direction: ltr;
+  unicode-bidi: isolate;
+  white-space: nowrap;
+}
+.hv-lb-stage {
+  position: relative;
+  background: #080707;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.hv-lb-stage img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 74vh;
+  object-fit: contain;
+  transform-origin: center center;
+  transition: transform 0.16s ease-out;
+  will-change: transform;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.hv-lb-zoomed img {
+  transition: none;
+}
+.hv-lb-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--hv-line-2);
+  background: #0c0a0ab3;
+  color: var(--hv-text);
+  cursor: pointer;
+  z-index: 2;
+}
+.hv-lb-nav svg {
+  width: 16px;
+  height: 16px;
+}
+.hv-lb-prev {
+  inset-inline-start: 8px;
+}
+.hv-lb-next {
+  inset-inline-end: 8px;
+}
+.hv-lb-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 13px 13px;
+  border-top: 1px solid var(--hv-line);
+}
+.hv-lb-meta {
+  min-width: 0;
+}
+.hv-lb-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--hv-text);
+  margin: 0;
+  line-height: 1.3;
+}
+.hv-lb-sub {
+  font-size: 11px;
+  color: var(--hv-text-3);
+  margin: 3px 0 0;
+  line-height: 1.4;
+}
+.hv-lb-order {
+  flex: 0 0 auto;
+  height: 34px;
+  padding: 0 12px;
+  font-size: 12px;
+}
+.hv-lb-order .hv-wa {
+  width: 13px;
+  height: 13px;
+}
+.hv-card-media:focus-visible,
+.hv-lb-btn:focus-visible,
+.hv-lb-nav:focus-visible,
+.hv-order-sm:focus-visible,
+.hv-search input:focus-visible {
+  outline: 2px solid var(--hv-rose);
+  outline-offset: 2px;
+}
+.hv-more {
+  display: flex;
+  justify-content: center;
+  margin-top: 18px;
+}
+.hv-more-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 20px;
+  border: 1px solid var(--hv-line-2);
+  border-radius: 999px;
+  background: var(--hv-surface);
+  color: var(--hv-text);
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition:
+    border-color 0.18s ease,
+    background-color 0.18s ease;
+}
+.hv-more-btn span {
+  font-family: var(--hv-latin);
+  font-size: 11px;
+  color: var(--hv-rose);
+}
+.hv-more-btn:hover {
+  border-color: var(--hv-rose);
+  background: #ce9a891a;
+}
+.hv-more-btn:focus-visible {
+  outline: 2px solid var(--hv-rose);
+  outline-offset: 2px;
+}
+.hv-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.hv-cart-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--hv-line-2);
+  border-radius: 999px;
+  color: var(--hv-text);
+  font-size: 0.82rem;
+  text-decoration: none;
+  transition:
+    border-color 0.18s ease,
+    background 0.18s ease;
+}
+.hv-cart-btn svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  color: var(--hv-rose);
+}
+.hv-cart-btn b {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--hv-metal);
+  color: #1a1010;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+.hv-cart-btn:hover {
+  border-color: var(--hv-rose);
+  background: #ce9a8914;
+}
+.hv-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.hv-select {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  min-height: 42px;
+  border: 1px solid var(--hv-line);
+  border-radius: 999px;
+  background: #ffffff05;
+  color: var(--hv-muted, rgb(243 236 231 / 0.6));
+  font-size: 0.78rem;
+}
+.hv-select select {
+  border: 0;
+  background: transparent;
+  color: var(--hv-text);
+  font-family: var(--hv-text-face);
+  font-size: 0.82rem;
+  padding: 0 2px;
+  max-width: 11em;
+}

@@ -1,0 +1,19 @@
+/* The storefront styles, in the order the browser must read them: later files refine
+   earlier ones, so the order of these imports is load-bearing. */
+@import "./fonts.css";
+@import "./base.css";
+@import "./hero.css";
+@import "./catalogue.css";
+@import "./strip.css";
+@import "./chips.css";
+@import "./ornaments.css";
+@import "./cards.css";
+@import "./lightbox.css";
+@import "./card-actions.css";
+@import "./product.css";
+@import "./cart.css";
+@import "./checkout.css";
+@import "./page-chrome.css";
+@import "./feedback.css";
+@import "./rails.css";
+@import "./prices.css";
