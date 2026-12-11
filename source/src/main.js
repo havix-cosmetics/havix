@@ -4,94 +4,46 @@ import { createRoot as _c } from "react-dom/client";
 import "./styles.css";
 import Hero from "./Hero.jsx";
 import { initAnalytics } from "./app/analytics.js";
-import { getSettings, setSettings } from "./app/settings.js";
-import { ce, Vn, Te } from "./lib/format.js";
-import { normalizePhone } from "./lib/phone.js";
-import {
-  orderRow,
-  priceUnknown,
-  orderText,
-  waText,
-  productOrderText,
-  checkoutMessage,
-  cartOrderText,
-  cartWaHref,
-  waNumber,
-  GREETING_TEXT,
-} from "./lib/order-message.js";
-import { haystack, matchesQuery, haystackOf } from "./catalog/search.js";
-import {
-  productById,
-  categoryCounts,
-  normalizeCatalog,
-  loadCatalog,
-} from "./catalog/catalog.js";
+import { getSettings } from "./app/settings.js";
+import { ce } from "./lib/format.js";
+
+import { cartWaHref } from "./lib/order-message.js";
+
+import { productById, loadCatalog } from "./catalog/catalog.js";
 import { useCart } from "./app/cart.js";
 import { applyHead } from "./app/head.js";
-import {
-  priceOf,
-  hasOffer,
-  stockOf,
-  effectivePrice,
-  discountPercent,
-  offerLabel,
-} from "./catalog/price-view.js";
-import { shotLoaded } from "./lib/shot-loaded.js";
-import { routeHref, readRoute, useRouter } from "./app/router.js";
-import {
-  productPrices,
-  lineTotal,
-  cartTotals,
-  discountLabel,
-  discountPercent as discountPercentOf,
-  linesOf,
-  campaignLive,
-  bannerText,
-} from "../public/pricing.js";
-import Rail from "./Rail.jsx";
-import Band from "./Band.jsx";
+
+
+import { routeHref, useRouter } from "./app/router.js";
+
 import { WhatsAppIcon } from "./components/WhatsAppIcon.jsx";
-import { ProductCard } from "./components/ProductCard.jsx";
-import { Lightbox } from "./components/Lightbox.jsx";
+
+
 import { SiteHeader } from "./components/SiteHeader.jsx";
 import { FeaturedRail } from "./components/FeaturedRail.jsx";
 import { AddedBar } from "./components/AddedBar.jsx";
 import { CampaignBanner } from "./components/CampaignBanner.jsx";
 import { Motes, Rule } from "./components/Ornaments.jsx";
-import { useStageReveal, useReveal } from "./app/useReveal.js";
+import { useReveal } from "./app/useReveal.js";
 import { displayPhone } from "./lib/display-phone.js";
 import { CatalogPage } from "./pages/Catalog.jsx";
 import { ProductPage } from "./pages/Product.jsx";
 import { CartPage } from "./pages/Cart.jsx";
 import { CheckoutPage } from "./pages/Checkout.jsx";
-import { QtyStepper } from "./components/QtyStepper.jsx";
-import { useHideOnScrollDown } from "./app/useHideOnScrollDown.js";
-// the product page stops the stepper at 1; a cart line may reach 0 to drop the line
-const Np = (props) => u.jsx(QtyStepper, { ...props, floor: 1 });
-const Ep = (props) => u.jsx(QtyStepper, props);
+
 initAnalytics();
 import hl from "./photos/havix-emblem.webp";
 
-function lp(e) {
-  return u.jsx("div", { ...e });
-}
-function ip({ children: e }) {
-  return u.jsx(u.Fragment, { children: e });
-}
-function op() {
+// The site root, used to turn the relative paths in products.json into absolute URLs.
+function siteRoot() {
   const e = import.meta;
   return e.url ? new URL("../", e.url) : new URL(".", document.baseURI);
 }
-const Pc = op();
-function ao(e) {
-  return new URL(e, Pc).href;
+const BASE_URL = siteRoot();
+function absoluteUrl(path) {
+  return new URL(path, BASE_URL).href;
 }
-const Lc = "havix-cart-v1",
-  Br = 20;
-function yp(e) {
-  return "https://wa.me/" + waNumber() + "?text=" + encodeURIComponent(e);
-}
-function Mp() {
+function App() {
   const e = useReveal("all"),
     [s, o] = _.useState("loading"),
     t = useCart(s === "ready"),
@@ -99,7 +51,7 @@ function Mp() {
   _.useEffect(() => {
     let c = !0;
     return (
-      loadCatalog(ao)
+      loadCatalog(absoluteUrl)
         .then(() => {
           c && (i(), o("ready"));
         })
@@ -113,7 +65,7 @@ function Mp() {
   _.useEffect(() => {
     applyHead(n, n.name === "product" ? productById(n.id) : void 0);
   }, [n, s]);
-  return u.jsx(lp, {
+  return u.jsx("div", {
     dir: "rtl",
     lang: "ar",
     children: u.jsxs("div", {
@@ -551,15 +503,14 @@ function Mp() {
   });
 }
 document.documentElement.classList.add("hv-motion");
-const Ml = document.createElement("link");
-Ml.rel = "icon";
-Ml.type = "image/png";
-Ml.href = hl;
-document.head.appendChild(Ml);
-const qs = document.createElement("link");
-qs.rel = "apple-touch-icon";
-qs.href = hl;
-document.head.appendChild(qs);
+// The tab icon and the phone home-screen icon, both the emblem.
+for (const [rel, type] of [["icon", "image/png"], ["apple-touch-icon", null]]) {
+  const link = document.createElement("link");
+  link.rel = rel;
+  if (type) link.type = type;
+  link.href = hl;
+  document.head.appendChild(link);
+}
 _c(document.getElementById("root")).render(
-  u.jsx(ip, { children: u.jsx(Mp, {}) }),
+  u.jsx(u.Fragment, { children: u.jsx(App, {}) }),
 );

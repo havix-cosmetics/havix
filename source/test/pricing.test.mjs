@@ -351,9 +351,12 @@ test("guard: the admin imports the rules instead of keeping its own copy", () =>
 });
 
 test("guard: every surface file that shows a price imports the pricing module", () => {
-  for (const file of ["src/main.js", "public/admin.js"]) {
-    assert.match(read(file), /pricing\.js/, `${file} does not use the shared pricing module`);
+  // the storefront shows prices in its pages, and they all go through the price view module
+  for (const file of ["src/pages/Catalog.jsx", "src/pages/Product.jsx", "src/pages/Cart.jsx", "src/pages/Checkout.jsx"]) {
+    assert.match(read(file), /price-view\.js|pricing\.js/, `${file} does not use the shared pricing module`);
   }
+  assert.match(read("src/catalog/price-view.js"), /pricing\.js/, "the price view must forward to the pricing module");
+  assert.match(read("public/admin.js"), /pricing\.js/, "public/admin.js does not use the shared pricing module");
 });
 
 test("guard: the site has no second copy of the campaign rules", () => {
