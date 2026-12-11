@@ -320,6 +320,30 @@ export function computeOffer(price, type, value) {
   return off > 0 && off < price ? off : null;
 }
 
+// The first thing that stops a discount from working, in one plain sentence for the admin.
+// The button stays disabled on its own; this says why, and it disappears the moment the value
+// is usable again. Pure, so every case can be tested without a browser.
+export function campaignProblem(form, now) {
+  const f = form || {};
+  const raw = String(f.value == null ? "" : f.value).trim();
+  if (raw === "") return "اكتب قيمة الخصم الأول.";
+  const v = Number(raw);
+  if (!Number.isFinite(v)) return "قيمة الخصم لازم تكون رقم من غير حروف.";
+  if (v <= 0) return "قيمة الخصم لازم تكون أكبر من صفر.";
+  if (f.type === "percent" && v > 90) return "النسبة لازم تكون من 1 لـ 90٪.";
+  const sch = f.schedule;
+  if (sch && sch.on === true) {
+    if (!sch.to) return "اختار تاريخ النهاية.";
+    const to = Date.parse(sch.to);
+    if (!Number.isFinite(to)) return "تاريخ النهاية مش مفهوم.";
+    const from = sch.from ? Date.parse(sch.from) : NaN;
+    if (Number.isFinite(from) && to <= from) return "تاريخ النهاية لازم يكون بعد تاريخ البداية.";
+    const t = now == null ? Date.now() : now;
+    if (to < t) return "تاريخ النهاية عدا خلاص. اختار تاريخ بعده.";
+  }
+  return "";
+}
+
 export function validateCampaign(c, categories = [], products = []) {
   const errors = [];
   if (!c || typeof c !== "object") return ["بيانات الخصم ناقصة"];

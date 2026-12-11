@@ -4,7 +4,7 @@
 // somewhere else) reloads the newest file and asks you to repeat the change, so nothing is
 // silently overwritten and the screen never shows data that was not saved.
 import { latinizeDeep, toLatinDigits } from "./digits.js";
-import { activityRecord, campaignLive, campaignRecord, durationWindow, linesOf, offersOf, resolveProducts, scheduleLabel, scheduleOn, scheduleStamp, validateActivity, validateCampaign } from "./pricing.js";
+import { activityRecord, campaignLive, campaignProblem, campaignRecord, durationWindow, linesOf, offersOf, resolveProducts, scheduleLabel, scheduleOn, scheduleStamp, validateActivity, validateCampaign } from "./pricing.js";
 
 const OWNER = "havix-cosmetics";
 const REPO = "havix";
@@ -692,10 +692,26 @@ function previewCampaign(form) {
   return { changed, sample, manual, noPrice, noEffect };
 }
 
+// nothing is said about the form until he has touched it, so a fresh discount opens quiet
+let campaignTouched = false;
+
 function updateCampaignPreview() {
   const form = readCampaignForm();
+  // the one thing that is wrong, said once, right above the button that cannot be pressed
+  const problem = campaignProblem(form);
+  const problemEl = $("cProblem");
+  if (problemEl) {
+    const show = !!problem && campaignTouched;
+    problemEl.textContent = show ? problem : "";
+    problemEl.classList.toggle("hidden", !show);
+  }
   const errors = validateCampaign(form, data.categories, data.products);
   const out = $("cPreview");
+  if (problem) {
+    out.textContent = "";
+    $("cApply").disabled = true;
+    return;
+  }
   if (errors.length) {
     out.textContent = errors[0];
     $("cApply").disabled = true;
@@ -808,6 +824,9 @@ function openCampaign() {
   $("cOfferNameWrap").classList.add("hidden");
   $("cOfferName").value = "";
   $("cDur").value = "manual";
+  campaignTouched = false;
+  const problemEl = $("cProblem");
+  if (problemEl) { problemEl.textContent = ""; problemEl.classList.add("hidden"); }
   $("cSchedOn").checked = false;
   $("cTo").value = "";
   $("cFrom").value = "";
@@ -854,10 +873,12 @@ $("fClear").addEventListener("click", async () => {
 });
 
 for (const id of ["cTitle", "cType", "cValue", "cCat", "cFrom", "cTo"]) $(id).addEventListener("input", () => {
+  campaignTouched = true;
   renderDurationHint();
   updateCampaignPreview();
 });
 $("cSchedOn").addEventListener("change", () => {
+  campaignTouched = true;
   $("cSchedWrap").classList.toggle("hidden", !$("cSchedOn").checked);
   if (!$("cSchedOn").checked) { $("cTo").value = ""; $("cFrom").value = ""; $("cDur").value = "manual"; }
   renderDurationHint();
@@ -872,6 +893,7 @@ $("cProdSearch").addEventListener("input", renderPickList);
 
 $("cApply").addEventListener("click", async () => {
   const form = readCampaignForm();
+  if (campaignProblem(form)) return;
   if (validateCampaign(form, data.categories, data.products).length) return;
   $("cApply").disabled = true;
   try {

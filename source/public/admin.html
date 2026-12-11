@@ -54,6 +54,7 @@
             }
             h2 { font-size: 1.05rem; margin: 0 0 6px; }
             p.hint { margin: 0 0 14px; font-size: 0.8rem; color: rgb(243 236 231 / 0.55); }
+            p.hint.hint-bad { color: #f0b8ab; font-size: 0.86rem; font-weight: 600; }
             label { display: block; margin-bottom: 12px; }
             label > span { display: block; font-size: 0.76rem; color: rgb(243 236 231 / 0.55); margin-bottom: 5px; }
             input, select, textarea, button { font-family: inherit; font-size: 0.95rem; }
@@ -301,6 +302,7 @@
                     <p class="hint" id="cDurHint">اختار التاريخ بنفسك، أو استخدم اختصار وعدّله بعدها.</p>
                 </div>
                 <p class="hint" id="cPreview"></p>
+                <p class="hint hint-bad hidden" id="cProblem"></p>
                 <div class="row" style="margin-top: 14px">
                     <button class="btn" id="cApply" type="button">فعّل الخصم</button>
                     <button class="btn btn-ghost" id="cBack" type="button">رجوع</button>
