@@ -42,6 +42,19 @@
                 border-bottom: 1px solid var(--line);
                 backdrop-filter: blur(8px);
             }
+            /* The site emblem sits above the admin title, the same mark the shop header shows. */
+            .brand {
+                display: flex;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 6px;
+            }
+            .brand-mark {
+                display: block;
+                width: clamp(40px, 9vw, 52px);
+                height: auto;
+                border-radius: 50%;
+            }
             header b { font-size: 1rem; letter-spacing: 0.02em; }
             header .sub { font-size: 0.72rem; color: rgb(243 236 231 / 0.45); }
             main { padding: 16px; max-width: 720px; margin: 0 auto 80px; }
@@ -205,9 +218,12 @@
             </svg>
         </button>
         <header>
-            <div>
-                <b>HAVIX</b>
-                <div class="sub">لوحة تحكم المنتجات</div>
+            <div class="brand">
+                <img class="brand-mark" src="emblem.webp" alt="HAVIX" width="128" height="128" />
+                <div>
+                    <b>HAVIX</b>
+                    <div class="sub">لوحة تحكم المنتجات</div>
+                </div>
             </div>
             <button class="btn btn-ghost hidden" id="signOut" type="button">خروج</button>
         </header>
