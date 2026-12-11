@@ -59,6 +59,10 @@ the host the shop can actually sell on.
   `source/public/admin.js`), because that is the branch that deploys. Point it elsewhere only if the
   production branch moves.
 - **Rollback:** Pages -> Deployments -> pick an earlier production deployment -> Rollback. No rebuild.
+- **Vercel is gone.** The owner asked for it to be deleted on 2026-12-11; the project `havix` (team
+  `havix-cosmetics`) and its domains are removed, and `havix-cosmetics.vercel.app` returns
+  DEPLOYMENT_NOT_FOUND. `api/order.js` and `vercel.json` stay in the repo only as the old form of the
+  handler; nothing deploys them.
 - **Open decision:** `site.json` still sets the public origin to `https://havix-cosmetics.vercel.app`,
   so the canonical, `og:url` and the sitemap point at the Vercel copy while the shop is served from
   pages.dev. Change that one value when the owner decides which host is canonical.
@@ -117,9 +121,8 @@ build look broken — it now points at `dist`.
 
 ## What is waiting
 
-1. The same two variables on Vercel, Production and Preview, if the Vercel copy is to keep working:
-   `ORDER_ENDPOINT` and `ORDER_SECRET`. On Cloudflare Pages both are already set (see "Hosting" above),
-   so the shop does not wait on this.
+1. Nothing: `ORDER_ENDPOINT` and `ORDER_SECRET` are set on Cloudflare Pages (Production and Preview).
+   The Vercel copy this item used to name no longer exists.
 2. After that: place one real order on the site, confirm the row appears in the sheet and the order
    number is shown to the customer, and screenshot both.
 
