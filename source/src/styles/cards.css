@@ -119,6 +119,9 @@
   gap: 5px;
   height: 28px;
   padding: 0 10px;
+  /* the pill stays 28px on purpose; a transparent overlay gives the thumb 44px without
+     moving a pixel of the card */
+  position: relative;
   border: 1px solid var(--hv-line-2);
   border-radius: 999px;
   font-size: 11.5px;
@@ -127,6 +130,11 @@
   transition:
     background-color 0.18s ease,
     border-color 0.18s ease;
+}
+.hv-order-sm::after {
+  content: "";
+  position: absolute;
+  inset: -8px 0;
 }
 .hv-order-sm .hv-wa {
   width: 12px;
