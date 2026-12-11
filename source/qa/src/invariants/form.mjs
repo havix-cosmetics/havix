@@ -1,41 +1,41 @@
-// The checkout form's rules, checked on their own: a customer writing their name in Latin must
-// get through exactly like one writing in Arabic, and the address must not need a long sentence.
+// The checkout rules are the minimum: every order is confirmed on WhatsApp anyway. A name in any
+// script passes, an address in any writing passes, and only an empty name or a short phone is refused.
 import { validateCheckout } from "../../../src/lib/checkout-form.js";
 
-const base = { name: "", phone: "01000000000", governorate: "الغربية", address: "شارع الاختبار 12", notes: "" };
+const base = { name: "Hussein Mostafa", phone: "01000000000", governorate: "الغربية", address: "شارع الاختبار 12", notes: "" };
 const ok = (patch) => Object.keys(validateCheckout({ ...base, ...patch })).length === 0;
 const bad = (patch) => Object.keys(validateCheckout({ ...base, ...patch })).length > 0;
 
 export function checkForm() {
   const problems = [];
   let checks = 0;
-  const cases = [
-    ["Hussein Mostafa", true],
-    ["hussein mostafa", true],
-    ["محمد علي", true],
-    ["Mohamed-El Sayed", true],
-    ["O'Brien", true],
-    ["أ. محمد", true],
-    ["Mo", true],
-    ["M", false],
-    ["", false],
-    ["123", false],
-    ["محمد 2", false],
-  ];
-  for (const [name, want] of cases) {
+  const names = ["Hussein Mostafa", "hussein mostafa", "محمد علي", "Mohamed-El Sayed", "O'Brien", "أ. محمد", "Mo", "李雷", "محمد Mostafa"];
+  for (const name of names) {
     checks++;
-    const got = ok({ name });
-    if (got !== want) problems.push("form: name " + JSON.stringify(name) + " was " + (got ? "accepted" : "refused"));
+    if (!ok({ name })) problems.push("form: the name " + JSON.stringify(name) + " was refused");
+  }
+  for (const name of ["M", "", " "]) {
+    checks++;
+    if (!bad({ name })) problems.push("form: the name " + JSON.stringify(name) + " was accepted");
+  }
+  const phones = ["01000000000", "0100 000 0000", "0100-000-0000", "+201000000000", "00201000000000", "٠١٠٠٠٠٠٠٠٠٠"];
+  for (const phone of phones) {
+    checks++;
+    if (!ok({ phone })) problems.push("form: the phone " + JSON.stringify(phone) + " was refused");
+  }
+  for (const phone of ["0100000", "", "abcdefghij"]) {
+    checks++;
+    if (!bad({ phone })) problems.push("form: the phone " + JSON.stringify(phone) + " was accepted");
   }
   checks++;
-  if (!ok({ name: "Hussein Mostafa", address: "12 St, Tanta" })) problems.push("form: an English address was refused");
+  if (!ok({ address: "12 St, Tanta" })) problems.push("form: an English address was refused");
   checks++;
-  if (!ok({ name: "Hussein Mostafa", address: "ش 12، طنطا" })) problems.push("form: a short address with punctuation was refused");
+  if (!ok({ address: "ش 12، طنطا" })) problems.push("form: a short address was refused");
   checks++;
-  if (!bad({ name: "Hussein Mostafa", address: "abc" })) problems.push("form: a three-letter address was accepted");
+  if (!bad({ address: "" })) problems.push("form: an empty address was accepted");
   checks++;
-  if (!ok({ name: "Hussein Mostafa", notes: "بابا ورا العمارة، كلمني قبل ما تجي" })) problems.push("form: notes were refused");
+  if (!ok({ governorate: "" })) problems.push("form: the governorate was made mandatory");
   checks++;
-  if (!ok({ name: "Hussein Mostafa", notes: "call me at 5pm, flat 3-B" })) problems.push("form: English notes were refused");
+  if (!ok({ notes: "call me at 5pm, flat 3-B" })) problems.push("form: notes were refused");
   return { checks, problems };
 }

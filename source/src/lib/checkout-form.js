@@ -34,21 +34,14 @@ export const GOVERNORATES = [
 
 export const EMPTY_FORM = { name: "", phone: "", governorate: "", address: "", notes: "" };
 
-// A name in any script: Arabic, Latin or a mix, with spaces and the punctuation people actually
-// put in names. The rule is about shape, never about which language the customer writes in.
-const NAME_SHAPE = /^[\p{L}\p{M}][\p{L}\p{M} .'\u2019-]*$/u;
-
+// The minimum, and nothing more: every order is confirmed on WhatsApp anyway. A name in any
+// script passes, an address in any writing passes, and the governorate and notes are optional.
+// No rule here may depend on the language or the shape of what the customer typed.
 export function validateCheckout(e) {
   const t = {};
-  const name = e.name.trim();
-  (name.length < 2 || !NAME_SHAPE.test(name)) && (t.name = "اكتب اسمك بالكامل");
+  e.name.trim().length < 2 && (t.name = "اكتب اسمك بالكامل");
   const n = normalizePhone(e.phone);
-  return (
-    /^01[0125][0-9]{8}$/.test(n) ||
-      (t.phone = "رقم موبايل مصري، 11 رقم يبدأ ب 01"),
-    e.governorate || (t.governorate = "اختار المحافظة"),
-    e.address.trim().length < 5 &&
-      (t.address = "اكتب العنوان بالتفصيل: الشارع، رقم العمارة، علامة مميزة"),
-    t
-  );
+  (!/^\d{10,15}$/.test(n)) && (t.phone = "رقم موبايل، من 10 ل 15 رقم");
+  e.address.trim() === "" && (t.address = "اكتب العنوان");
+  return t;
 }
