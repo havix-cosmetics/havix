@@ -26,7 +26,7 @@
    "id": 1,
    "name": "ميكس كوفي",
    "cat": "البروتينات",
-   "price": 1100,
+   "price": 1101,
    "size": "1 لتر",
    "img": "products/full/mix-coffee.jpg",
    "thumb": "products/thumbs/p1.webp",
@@ -41,7 +41,8 @@
    ],
    "usage": [
     "للاستخدام الاحترافي."
-   ]
+   ],
+   "stock": null
   },
   {
    "id": 2,
