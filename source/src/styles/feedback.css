@@ -14,7 +14,7 @@
 .hvA2:before{content:"";position:absolute;inset:9px;border:1px solid rgba(206,154,137,.10);border-radius:21px;pointer-events:none}
 
 .hv .hvA2-in{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center}
-.hv .hvA2-emblem{display:block;width:70px;height:70px;object-fit:cover;border-radius:50%;padding:6px;background:transparent;border:1px solid rgba(206,154,137,.36);box-sizing:content-box}
+.hv .hvA2-emblem{display:block;width:96px;height:96px;object-fit:cover;border-radius:50%;padding:6px;background:transparent;border:1px solid rgba(206,154,137,.36);box-sizing:content-box}
 .hv .hvA2-kicker i{font-style:normal;color:#ce9a89}
 .hv .hvA2-kicker{margin:22px 0 0;display:flex;gap:.5em;align-items:center;font-size: 12px;letter-spacing:.12em;color:#efd3c6}
 .hv .hvA2-title{font-family:var(--hv-display);font-weight:600;font-size:clamp(30px,5vw,58px);line-height:1.18;margin:14px 0 0;color:#f6efea}
@@ -31,7 +31,7 @@
 .hv .hvA2-stats li:last-child{border:0}
 .hv .hvA2-stats b{font-family:var(--hv-display);font-size:18px;color:#f6efea;font-weight:600}
 .hv .hvA2-stats span{font-size: 12px;color:#9c8f88}
-@media(max-width:520px){.hvA2{padding:30px 16px 22px}.hv .hvA2-title{font-size:29px;line-height:1.24}.hv .hvA2-sub{font-size:13.5px;line-height:1.85}.hv .hvA2-btn{width:100%;min-height:50px;padding:0 20px}.hv .hvA2-emblem{width:58px;height:58px}.hv .hvA2-stats b{font-size:15px}.hv .hvA2-stats span{font-size: 12px}}
+@media(max-width:520px){.hvA2{padding:30px 16px 22px}.hv .hvA2-title{font-size:29px;line-height:1.24}.hv .hvA2-sub{font-size:13.5px;line-height:1.85}.hv .hvA2-btn{width:100%;min-height:50px;padding:0 20px}.hv .hvA2-emblem{width:80px;height:80px}.hv .hvA2-stats b{font-size:15px}.hv .hvA2-stats span{font-size: 12px}}
 
 /* ---- discounts ---- */
 .hv-off-badge{position:absolute;inset-block-start:10px;inset-inline-start:10px;z-index:2;padding:4px 10px;border-radius:999px;background:#efd3c6;color:#2a1712;font-size:12px;font-weight:600;line-height:1.4;box-shadow:0 4px 14px -6px rgba(0,0,0,.6)}

@@ -25,10 +25,10 @@ export default function Hero({ waHref, products = [], sections = 0, activity = n
           className="hvA2-emblem"
           src={emblem}
           srcSet={`${emblemSmall} 128w, ${emblem} 320w`}
-          sizes="84px"
+          sizes="108px"
           alt="HAVIX"
-          width="70"
-          height="70"
+          width="96"
+          height="96"
           onError={(e) => {
             const el = e.currentTarget;
             if (!el.dataset.emblemFallback) {
