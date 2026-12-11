@@ -1,12 +1,16 @@
 import * as _ from "react";
 
+// useLayoutEffect on the client, useEffect on the server: the same hook either way, so the
+// prerendered page and the hydrated one have the same hook order and the build stays quiet.
+const useIso = typeof window > "u" || globalThis.__PRERENDER__ ? _.useEffect : _.useLayoutEffect;
+
 // The reveal-on-scroll hooks: one arms a single element, the other watches every
 // [data-reveal] inside a root. Both respect prefers-reduced-motion and show the content
 // immediately when there is no IntersectionObserver.
 export function useStageReveal() {
   const e = _.useRef(null);
   return (
-    _.useLayoutEffect(() => {
+    useIso(() => {
       const t = e.current;
       if (
         !t ||

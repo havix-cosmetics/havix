@@ -240,6 +240,7 @@ export function ProductPage({ product: e, cart: t, go: n, back: r }) {
                   u.jsx(
                     "li",
                     {
+                      key: h.id,
                       children: u.jsxs("a", {
                         href: routeHref({ name: "product", id: h.id }),
                         onClick: (m) => {

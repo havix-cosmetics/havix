@@ -8,6 +8,7 @@ import { config } from "./config.mjs";
 import { runProperties } from "./src/properties.mjs";
 import { checkShell } from "./src/invariants/shell.mjs";
 import { checkSheet } from "./src/invariants/sheet.mjs";
+import { checkEndpoint } from "./src/invariants/endpoint.mjs";
 import { runFocus, id as focusId } from "./src/invariants/focus.mjs";
 import { runBatching } from "./src/invariants/batching.mjs";
 import { resolve, best, cartTotal } from "./src/model.mjs";
@@ -24,6 +25,11 @@ const rnd = mulberry32(seed * 7919 + 13);
 if (mode === "sheet") {
   const r = checkSheet(process.env.SHEET_SCRIPT || "../scripts/sheet-appsscript.gs");
   console.log(JSON.stringify({ checks: r.checks, problems: r.problems }));
+  process.exit(r.problems.length ? 1 : 0);
+}
+if (mode === "endpoint") {
+  const r = checkEndpoint();
+  console.log(JSON.stringify({ checks: r.checks, problems: r.problems, configured: r.configured }));
   process.exit(r.problems.length ? 1 : 0);
 }
 if (mode === "shell") {
