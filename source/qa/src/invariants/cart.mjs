@@ -2,9 +2,18 @@
 // carries the same total. Only checked on the cart route, where both exist.
 export const name = "cart";
 export async function assert(page) {
-  // the lines can mount a frame after the summary; give them one chance before judging
-  const first = await page.evaluate(() => ({ onCart: /^#\/cart/.test(location.hash), lines: document.querySelectorAll(".hv-cart-line-price").length, total: /إجمالي المنتجات/.test(document.body.innerText) }));
-  if (first.onCart && first.total && first.lines === 0) await new Promise((r) => setTimeout(r, 350));
+  // The list and the summary do not mount in the same tick. Wait until the page is consistent
+  // (a total with its lines) before judging, up to a second, then read once.
+  const state = () => page.evaluate(() => ({
+    onCart: /^#\/cart/.test(location.hash),
+    lines: document.querySelectorAll(".hv-cart-line-total, .hv-cart-line-price").length,
+    total: /إجمالي المنتجات/.test(document.body.innerText),
+  }));
+  for (let i = 0; i < 5; i++) {
+    const s = await state();
+    if (!s.onCart || !s.total || s.lines > 0) break;
+    await new Promise((r) => setTimeout(r, 200));
+  }
   return page.evaluate(() => {
     const problems = [];
     let checks = 0;
@@ -13,6 +22,8 @@ export async function assert(page) {
     const num = (s) => { const m = String(s).replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).match(/[\d,]+/); return m ? Number(m[0].replace(/,/g, "")) : null; };
     // the line's own total, which is what the summary adds up; the unit price is a different
     // number and summing it would compare the wrong things
+    const lines0 = [...document.querySelectorAll(".hv-cart-line-total")].length || [...document.querySelectorAll(".hv-cart-line-price")].length;
+    if (!lines0 && /إجمالي المنتجات/.test(document.body.innerText)) return { problems, checks, suspect: "a total with no line elements" };
     const lines = [...document.querySelectorAll(".hv-cart-line-total")].length
       ? [...document.querySelectorAll(".hv-cart-line-total")]
       : [...document.querySelectorAll(".hv-cart-line-price")];
