@@ -32,7 +32,7 @@ async function facts(page) {
       sizes.push(parseFloat(cs.fontSize));
       if (parseFloat(cs.fontSize) < 12) smallText.push(Math.round(parseFloat(cs.fontSize)) + "px " + (el.className || el.tagName) + " \"" + (el.textContent || "").trim().slice(0, 18) + "\"");
       const fg = parse(cs.color), bg = bgOf(el);
-      if (fg && fg.a > 0.9) { const L1 = lum(fg.rgb), L2 = lum(bg); const ratio = (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05); contrasts.push({ ratio, size: parseFloat(cs.fontSize) }); }
+      if (fg && fg.a > 0.9) { const L1 = lum(fg.rgb), L2 = lum(bg); const ratio = (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05); contrasts.push({ ratio, size: parseFloat(cs.fontSize), what: (el.className || el.tagName) + " \"" + (el.textContent || "").trim().slice(0, 16) + "\" " + cs.color + " on rgb(" + bg.join(",") + ")" }); }
     }
     const meta = {};
     for (const sel of ['meta[name="description"]', 'link[rel="canonical"]', 'meta[property="og:image"]', 'meta[property="og:title"]']) meta[sel] = document.querySelector(sel)?.getAttribute("content") || document.querySelector(sel)?.getAttribute("href") || null;

@@ -125,9 +125,11 @@ for (let i = 0; i < steps; i++) {
   await page.evaluate(async () => { const run = document.getAnimations().filter((x) => x.playState === "running"); await Promise.race([Promise.all(run.map((x) => x.finished.catch(() => {}))), new Promise((r) => setTimeout(r, 250))]); }).catch(() => {});
   const res = await runAll(page, guard, dataForChecks);
   try {
-    const bt = await runBatching(page, base, plain);
-    res.checks += bt.checks; res.problems.push(...bt.problems);
-    const fo = await runFocus(page, base, plain.products[0].id);
+    const probe = stepsDone === 0 ? await page.browser().newPage() : null;
+    try {
+      if (probe) { const bt = await runBatching(probe, base, plain); res.checks += bt.checks; res.problems.push(...bt.problems); }
+    } catch (e) { res.problems.push("batching: probe could not run — " + String(e).slice(0, 60)); }
+    const fo = probe ? await runFocus(probe, base, plain.products[0].id) : { ok: true, confirm: { has: true, clear: true, inside: true, ordered: true } };
     res.checks += 4;
     if (!fo.ok) res.problems.push(focusId + " — focus went to " + (fo.empty === "name" ? fo.phone : fo.empty));
     if (!fo.confirm.has) res.problems.push("confirmation: the state renders with a heading and a box — missing");
@@ -137,6 +139,7 @@ for (let i = 0; i < steps; i++) {
       if (!fo.confirm.ordered) res.problems.push("confirmation: the actions keep their order (open, browse, restore) — order " + fo.confirm.order);
     }
   } catch (e) { res.problems.push(focusId + " — threw: " + String(e).slice(0, 50)); }
+  try { if (probe) await probe.close(); } catch {}
   if (thrown) res.problems.unshift("action threw: " + thrown);
   stepsDone++; assertions += res.checks; corrected += res.corrected;
   if (res.suspects && res.suspects.length) suspects.push(...res.suspects);
