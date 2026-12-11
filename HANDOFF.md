@@ -132,8 +132,8 @@ build look broken — it now points at `dist`.
 
 1. Nothing: `ORDER_ENDPOINT` and `ORDER_SECRET` are set on Cloudflare Pages (Production and Preview).
    The Vercel copy this item used to name no longer exists.
-2. After that: place one real order on the site, confirm the row appears in the sheet and the order
-   number is shown to the customer, and screenshot both.
+2. Done on 2026-12-11: a real order placed from the site (number 1009) landed in the sheet as a row
+   and the customer saw the number. Repeat it after any change to `functions/api/order.js`.
 
 ## Open, not started
 
