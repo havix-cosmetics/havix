@@ -135,10 +135,14 @@ const b64encode = (text) => {
 const b64decode = (b64) => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g, "")), (c) => c.charCodeAt(0)));
 
 // ---- load / save --------------------------------------------------------
-async function load() {
+// read the catalogue file as it is on the branch right now
+async function readFile() {
   const file = await api(`/repos/${OWNER}/${REPO}/contents/${DATA_PATH}?ref=${BRANCH}`);
-  sha = file.sha;
-  const parsed = JSON.parse(b64decode(file.content));
+  return { sha: file.sha, parsed: JSON.parse(b64decode(file.content)) };
+}
+
+// every save works on this shape, whichever copy it came from
+function normalizeFile(parsed) {
   parsed.products = Array.isArray(parsed.products) ? parsed.products : [];
   parsed.categories = Array.isArray(parsed.categories) ? parsed.categories : [];
   // several campaigns can run at once; an older file carried one, so fold it into the list
@@ -152,33 +156,52 @@ async function load() {
   }
   parsed.offers = offersOf(parsed);
   delete parsed.campaign;
-  data = parsed;
+  return parsed;
+}
+
+async function load() {
+  const file = await readFile();
+  sha = file.sha;
+  data = normalizeFile(file.parsed);
   render();
 }
 
 async function commit(mutate, message) {
+  // A save reads the file as it is on the branch and applies the change to THAT copy, never to the
+  // tab's memory. Before, a tab left open for a while wrote its old fields back over whatever had
+  // been saved since (that is how a switched-off strip came back on).
   // whatever keyboard he used, the file is written with Latin digits only: the whole
   // document passes through the converter after the change and before the write
-  const next = latinizeDeep(structuredClone(data));
-  mutate(next);
-  const saved = latinizeDeep(next);
-  saved.updated = new Date().toISOString().slice(0, 10);
-  try {
+  const writeOnce = async () => {
+    const file = await readFile();
+    const next = latinizeDeep(normalizeFile(file.parsed));
+    mutate(next);
+    const saved = latinizeDeep(next);
+    saved.updated = new Date().toISOString().slice(0, 10);
     const result = await api(`/repos/${OWNER}/${REPO}/contents/${DATA_PATH}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message, content: b64encode(JSON.stringify(saved, null, 1) + "\n"), sha, branch: BRANCH }),
+      body: JSON.stringify({ message, content: b64encode(JSON.stringify(saved, null, 1) + "\n"), sha: file.sha, branch: BRANCH }),
     });
-    sha = result.content.sha;
-    data = saved;
-    render();
+    return { saved, sha: result.content.sha };
+  };
+  let written;
+  try {
+    written = await writeOnce();
   } catch (error) {
-    if (error.status === 409 || error.status === 422) {
-      await load();
-      throw new Error("الملف اتعدل من مكان تاني. حمّلت أحدث نسخة، راجع التعديل وجرّب تاني.");
+    if (error.status !== 409 && error.status !== 422) throw error;
+    // someone else wrote between our read and our write: read again, apply again, write again
+    try {
+      written = await writeOnce();
+    } catch (again) {
+      if (again.status !== 409 && again.status !== 422) throw again;
+      await load().catch(() => {});
+      throw new Error("الملف اتغير من مكان تاني، جرب تاني.");
     }
-    throw error;
   }
+  sha = written.sha;
+  data = written.saved;
+  render();
 }
 
 function encode(source, max) {
