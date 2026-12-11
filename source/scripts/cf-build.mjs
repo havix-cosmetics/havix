@@ -30,7 +30,7 @@ execFileSync(npm, ["ci", "--no-audit", "--no-fund"], { cwd: src, stdio: "inherit
 execFileSync(npm, ["run", "build"], { cwd: src, stdio: "inherit" });
 
 // 3. Publish the generated files to the repo root, which is the deployed output directory.
-const publish = ["index.html", "p", "sitemap.xml", "robots.txt", "og-image.jpg"];
+const publish = ["index.html", "p", "sitemap.xml", "robots.txt", "og"];
 for (const entry of publish) {
   const from = path.join(dist, entry);
   if (!fs.existsSync(from)) {
@@ -38,7 +38,7 @@ for (const entry of publish) {
     continue;
   }
   const to = path.join(root, entry);
-  if (entry === "p") fs.rmSync(to, { recursive: true, force: true });
+  if (entry === "p" || entry === "og") fs.rmSync(to, { recursive: true, force: true });
   fs.cpSync(from, to, { recursive: true });
 }
 // assets: add the new bundles, drop the previous ones, keep the small photos (assets/thumbs) that

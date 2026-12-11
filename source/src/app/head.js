@@ -77,7 +77,7 @@ export function applyHead(route, product) {
   let title = HOME_HEAD.title,
     desc = HOME_HEAD.desc((getSettings().products || []).length),
     url = origin + "/",
-    img = origin + "/og-image.jpg",
+    img = origin + "/og/havix-2026.jpg",
     robots = "index,follow";
   if (isProduct) {
     const size = product.size ? " " + product.size : "";
@@ -135,7 +135,7 @@ export function applyHead(route, product) {
     "@type": "Organization",
     name: "HAVIX",
     url: origin + "/",
-    logo: origin + "/og-image.jpg",
+    logo: origin + "/og/havix-2026.jpg",
     areaServed: "EG",
   });
   setLd(

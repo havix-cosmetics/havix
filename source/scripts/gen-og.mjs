@@ -2,18 +2,19 @@
 //
 // It is drawn here, at build time, from the shop's own colours and the emblem the site already
 // ships, so it can never go stale and can never be a supplier's bottle with their logo on it.
-// Output: <outDir>/og-image.jpg (1200x630).
+// Output: <outDir>/og/havix-2026.jpg (1200x630). A dated path, so WhatsApp and Facebook stop
+// showing a cached picture from the old address.
 //
 // If the image library is not installed in the build image, the committed
-// source/public/og-image.jpg is copied instead, so a deploy never loses its preview.
+// source/public/og/havix-2026.jpg is copied instead, so a deploy never loses its preview.
 import fs from "node:fs";
 import path from "node:path";
 
 const outDir = process.argv[2] || "dist";
 const here = path.dirname(new URL(import.meta.url).pathname);
 const pub = path.join(here, "..", "public");
-const fallback = path.join(pub, "og-image.jpg");
-const target = path.join(outDir, "og-image.jpg");
+const fallback = path.join(pub, "og", "havix-2026.jpg");
+const target = path.join(outDir, "og", "havix-2026.jpg");
 
 const W = 1200;
 const H = 630;
@@ -45,7 +46,7 @@ function svg() {
 }
 
 async function main() {
-  fs.mkdirSync(outDir, { recursive: true });
+  fs.mkdirSync(path.join(outDir, "og"), { recursive: true });
   let sharp;
   try {
     sharp = (await import("sharp")).default;
@@ -54,7 +55,7 @@ async function main() {
   }
   if (!sharp) {
     fs.copyFileSync(fallback, target);
-    console.log("[og] sharp not installed: copied the committed og-image.jpg");
+    console.log("[og] sharp not installed: copied the committed og/havix-2026.jpg");
     return;
   }
   const size = 168;
@@ -80,7 +81,7 @@ main().catch((error) => {
   console.error("[og] failed: " + error.message);
   try {
     fs.copyFileSync(fallback, target);
-    console.log("[og] copied the committed og-image.jpg instead");
+    console.log("[og] copied the committed og/havix-2026.jpg instead");
   } catch {
     process.exitCode = 1;
   }
