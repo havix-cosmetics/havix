@@ -8,6 +8,7 @@ import { WhatsAppIcon } from "../components/WhatsAppIcon.jsx";
 import { checkoutMessage, summaryMessage, isBigCart } from "../lib/order-message.js";
 import { GOVERNORATES, EMPTY_FORM, validateCheckout } from "../lib/checkout-form.js";
 import { postOrder, orderPayload } from "../lib/order-client.js";
+import { sanitizeTypedPhone } from "../lib/phone.js";
 
 // The checkout: the customer's own details, the review of the lines, and the one place a
 // WhatsApp message carries a name, a phone and an address, because he typed them here.
@@ -178,7 +179,9 @@ export function CheckoutPage({ cart: e, go: t, back: n }) {
                             autoComplete: "tel",
                             dir: "ltr",
                             placeholder: "01xxxxxxxxx",
-                            ...m("phone"),
+                            // the symbols leave as they are typed; the digits and a leading + stay
+                            value: r.phone,
+                            onChange: (k) => l((S) => ({ ...S, phone: sanitizeTypedPhone(k.target.value) })),
                             "aria-invalid": i && !!c.phone,
                           }),
                           i && c.phone ? u.jsx("i", { children: c.phone }) : null,

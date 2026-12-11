@@ -1,6 +1,7 @@
 // The checkout rules are the minimum: every order is confirmed on WhatsApp anyway. A name in any
 // script passes, an address in any writing passes, and only an empty name or a short phone is refused.
 import { validateCheckout } from "../../../src/lib/checkout-form.js";
+import { sanitizeTypedPhone, normalizePhone } from "../../../src/lib/phone.js";
 
 const base = { name: "Hussein Mostafa", phone: "01000000000", governorate: "الغربية", address: "شارع الاختبار 12", notes: "" };
 const ok = (patch) => Object.keys(validateCheckout({ ...base, ...patch })).length === 0;
@@ -38,5 +39,30 @@ export function checkForm() {
   if (!ok({ governorate: "" })) problems.push("form: the governorate was made mandatory");
   checks++;
   if (!ok({ notes: "call me at 5pm, flat 3-B" })) problems.push("form: notes were refused");
+  // what the field holds while typing: symbols gone, Arabic digits Latin, one leading + kept
+  const typed = [
+    ["0100 000 0000", "01000000000"],
+    ["0100-000-0000", "01000000000"],
+    ["(010) 0000-0000", "01000000000"],
+    ["+20 (0)100-000-0000", "+2001000000000"],
+    ["+447700900123", "+447700900123"],
+    ["٠١٠٠٠٠٠٠٠٠٠", "01000000000"],
+    ["+٤٤٧٧٠٠٩٠٠١٢٣", "+447700900123"],
+    ["++201000000000", "+201000000000"],
+    ["+", "+"],
+    ["", ""],
+    ["abc", ""],
+    ["0100000000012345678", "010000000001234"],
+  ];
+  for (const [input, want] of typed) {
+    checks++;
+    const got = sanitizeTypedPhone(input);
+    if (got !== want) problems.push("form: typing " + JSON.stringify(input) + " gives " + JSON.stringify(got) + ", not " + JSON.stringify(want));
+  }
+  checks++;
+  if (normalizePhone("+20 (0)100-000-0000") !== "+2001000000000")
+    problems.push("form: the + the customer typed is not kept as typed");
+  checks++;
+  if (normalizePhone("0155 503 6015") !== "01555036015") problems.push("form: a plain number was rewritten");
   return { checks, problems };
 }

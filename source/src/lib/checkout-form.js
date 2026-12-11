@@ -1,4 +1,4 @@
-import { normalizePhone } from "./phone.js";
+import { phoneDigits } from "./phone.js";
 
 // The checkout form: the governorates he delivers to, the empty form, and the rules a form
 // has to pass before an order can be sent.
@@ -42,9 +42,9 @@ export function validateCheckout(e) {
   const t = {};
   e.name.trim().length < 2 && (t.name = "اكتب اسمك بالكامل");
   // any shape of writing passes (spaces, dashes, brackets, +, Arabic digits); what is left after
-  // removing everything that is not a digit has to be a mobile number
-  const phoneDigits = normalizePhone(e.phone).replace(/\D/g, "");
-  (phoneDigits.length < 10 || phoneDigits.length > 15) && (t.phone = "رقم موبايل صح، من 10 ل 15 رقم");
+  // removing everything that is not a digit has to be a mobile number, from any country
+  const digits = phoneDigits(e.phone);
+  (digits.length < 10 || digits.length > 15) && (t.phone = "رقم موبايل صح، من 10 ل 15 رقم");
   e.address.trim() === "" && (t.address = "اكتب العنوان");
   return t;
 }

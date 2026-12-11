@@ -1,12 +1,28 @@
-// Egyptian mobile numbers arrive in many shapes: Arabic digits, spaces, dashes, +20 / 0020 prefix.
-// Egyptian mobile numbers arrive in many shapes: Arabic digits, spaces, dashes, +20 / 0020 prefix.
+// A mobile number arrives in whatever shape the customer writes it: Arabic-Indic digits, spaces,
+// dashes, brackets, a leading + for the country code. He asked for one rule only: the symbols go
+// away as they are typed, the digits stay, and a + in front is kept because it is the country code.
+// Nothing here may rewrite the number itself.
+
+export function toLatinDigits(value) {
+  return String(value == null ? "" : value)
+    .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[\u06f0-\u06f9]/g, (d) => String(d.charCodeAt(0) - 0x06f0));
+}
+
+// what the field holds while the customer types: Latin digits and at most one leading +
+export function sanitizeTypedPhone(value) {
+  const s = toLatinDigits(value);
+  const plus = s.trimStart().startsWith("+");
+  const digits = s.replace(/\D/g, "").slice(0, 15);
+  return (plus ? "+" : "") + digits;
+}
+
+export function phoneDigits(value) {
+  return toLatinDigits(value).replace(/\D/g, "");
+}
+
+// the number as it will be shown and stored: as typed, with its + if it had one
 export function normalizePhone(value) {
-  let digits = String(value)
-    .replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
-    .replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)))
-    .replace(/\D/g, "");
-  if (digits.startsWith("+20")) digits = "0" + digits.slice(3);
-  else if (digits.startsWith("0020")) digits = "0" + digits.slice(4);
-  else if (/^20 ?1\d{9}$/.test(digits)) digits = "0" + digits.slice(2);
-  return digits;
+  const plus = String(value == null ? "" : value).trimStart().startsWith("+");
+  return (plus ? "+" : "") + phoneDigits(value);
 }

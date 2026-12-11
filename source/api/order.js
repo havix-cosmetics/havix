@@ -115,12 +115,14 @@ export default async function handler(req, res) {
   }
 
   if (typeof body.name !== "string" || body.name.trim().length < 2) return res.status(400).json({ ok: false, error: "missing name" });
-  // any way of writing a mobile number is fine; what must survive is 10 to 15 digits
-  const phoneDigits = String(body.phone == null ? "" : body.phone)
+  // any way of writing a mobile number is fine; what must survive is 10 to 15 digits. The number is
+  // stored as it was typed: a + in front (the country code) stays, the symbols do not.
+  const phoneTyped = String(body.phone == null ? "" : body.phone)
     .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
-    .replace(/[\u06f0-\u06f9]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
-    .replace(/\D/g, "");
+    .replace(/[\u06f0-\u06f9]/g, (d) => String(d.charCodeAt(0) - 0x06f0));
+  const phoneDigits = phoneTyped.replace(/\D/g, "");
   if (phoneDigits.length < 10 || phoneDigits.length > 15) return res.status(400).json({ ok: false, error: "bad phone" });
+  const phone = (phoneTyped.trimStart().startsWith("+") ? "+" : "") + phoneDigits;
   for (const f of ["governorate", "address", "notes"]) {
     if (body[f] != null && typeof body[f] !== "string") return res.status(400).json({ ok: false, error: "bad " + f });
   }
@@ -134,10 +136,9 @@ export default async function handler(req, res) {
 
   const payload = {
     name: cleanText(body.name, FIELD_MAX.name),
-    // a leading apostrophe keeps Sheets from turning the number into 1555036015 and dropping the 0
-    // digits only, so the number is unambiguous; the sheet keeps that column as text, which is what
-    // keeps the leading zero instead of a quote mark in front of the value
-    phone: phoneDigits,
+    // the number as the customer typed it: digits, with its + if it had one, and no quote mark in
+    // front of it. The sheet keeps that column as text, which is what keeps the leading zero.
+    phone: phone,
     governorate: cleanText(body.governorate, FIELD_MAX.governorate),
     address: cleanText(body.address, FIELD_MAX.address),
     notes: cleanText(body.notes, FIELD_MAX.notes),

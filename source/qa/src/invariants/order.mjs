@@ -97,19 +97,22 @@ export async function checkOrder() {
     checks++;
     if (cleanText("حسين", 60) !== "حسين") problems.push("order: cleanText changes ordinary text");
 
-    // 4b. any writing of a real number is accepted and stored as digits; a short or non-numeric one is not
+    // 4b. any writing of a real number is accepted and stored as it was typed: the digits, plus the
+    // + if the customer wrote one. A short or non-numeric one is not.
     for (const phone of ["0100 000 0000", "+20 (0)100-000-0000", "٠١٠٠٠٠٠٠٠٠٠", "+447700900123"]) {
       sent = [];
       const typed = await call({ ...base, phone, lines: [{ id: good.id, qty: 2 }] }, "2.2.3." + phone.length);
       checks++;
       if (typed.status !== 200) problems.push("order: the phone " + JSON.stringify(phone) + " was refused");
       checks++;
-      const want = phone
-        .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
-        .replace(/[\u06f0-\u06f9]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
-        .replace(/\D/g, "");
+      const want =
+        (phone.trimStart().startsWith("+") ? "+" : "") +
+        phone
+          .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+          .replace(/[\u06f0-\u06f9]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
+          .replace(/\D/g, "");
       if (!sent.length || sent[0].phone !== want)
-        problems.push("order: the phone " + JSON.stringify(phone) + " was not stored as digits");
+        problems.push("order: the phone " + JSON.stringify(phone) + " was stored as " + JSON.stringify(sent.length ? sent[0].phone : null) + ", not " + JSON.stringify(want));
     }
 
     for (const phone of ["0100000", "abc", "", "1234567890123456"]) {
