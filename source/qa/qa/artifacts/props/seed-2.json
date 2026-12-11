@@ -1,0 +1,54 @@
+{
+ "seed": 2,
+ "mode": "props",
+ "properties": [
+  {
+   "name": "0 < final < price for every price and discount",
+   "runs": 6000,
+   "counterexample": null
+  },
+  {
+   "name": "percent never takes more than 90% of the price",
+   "runs": 2655,
+   "counterexample": null
+  },
+  {
+   "name": "a fixed amount applies exactly from twice its value up",
+   "runs": 36,
+   "counterexample": null
+  },
+  {
+   "name": "the pin wins, otherwise the biggest single line wins",
+   "runs": 300,
+   "counterexample": null
+  },
+  {
+   "name": "cart total equals the sum of line totals, order-independent",
+   "runs": 200,
+   "counterexample": null
+  },
+  {
+   "name": "resolving a price twice changes nothing",
+   "runs": 600,
+   "counterexample": null
+  },
+  {
+   "name": "a cart total survives a round trip through storage",
+   "runs": 100,
+   "counterexample": null
+  },
+  {
+   "name": "differential: the site agrees with the reference model",
+   "runs": 3900,
+   "counterexample": {
+    "price": 9,
+    "line": {
+     "type": "percent",
+     "value": 91
+    },
+    "site": 1,
+    "model": 9
+   }
+  }
+ ]
+}

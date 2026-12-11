@@ -314,9 +314,15 @@ export function discountLabel(product, campaign) {
 }
 
 // ---- campaign arithmetic ----------------------------------------------------
+export const MAX_PERCENT = 90;
 export function computeOffer(price, type, value) {
   if (typeof price !== "number" || !(price > 0)) return null;
-  const off = type === "percent" ? Math.round(price * (1 - value / 100)) : Math.round(price - value);
+  const v = Number(value);
+  if (!Number.isFinite(v) || v <= 0) return null;
+  // the admin refuses anything above the cap, and the resolver refuses it too: a file edited by
+  // hand must not be able to sell a product for a price the rules never allowed
+  if (type === "percent" && v > MAX_PERCENT) return null;
+  const off = type === "percent" ? Math.round(price * (1 - v / 100)) : Math.round(price - v);
   return off > 0 && off < price ? off : null;
 }
 
@@ -330,7 +336,7 @@ export function campaignProblem(form, now) {
   const v = Number(raw);
   if (!Number.isFinite(v)) return "قيمة الخصم لازم تكون رقم من غير حروف.";
   if (v <= 0) return "قيمة الخصم لازم تكون أكبر من صفر.";
-  if (f.type === "percent" && v > 90) return "النسبة لازم تكون من 1 لـ 90٪.";
+  if (f.type === "percent" && v > MAX_PERCENT) return "النسبة لازم تكون من 1 لـ " + MAX_PERCENT + "٪.";
   const sch = f.schedule;
   if (sch && sch.on === true) {
     if (!sch.to) return "اختار تاريخ النهاية.";
@@ -350,7 +356,7 @@ export function validateCampaign(c, categories = [], products = []) {
   if (c.type !== "percent" && c.type !== "fixed") errors.push("اختار نوع الخصم");
   const v = Number(c.value);
   if (!Number.isFinite(v) || v <= 0) errors.push("قيمة الخصم لازم تكون أكبر من صفر");
-  else if (c.type === "percent" && v > 90) errors.push("النسبة لازم تكون من 1 لـ 90٪");
+  else if (c.type === "percent" && v > MAX_PERCENT) errors.push("النسبة لازم تكون من 1 لـ " + MAX_PERCENT + "٪");
   const sch = c.schedule;
   if (sch && sch.on === true) {
     const from = Date.parse(sch.from || "");

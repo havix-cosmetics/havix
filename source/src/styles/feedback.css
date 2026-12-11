@@ -109,17 +109,16 @@
   font-weight: 700;
   cursor: pointer;
 }
-.hv-added-x::after {
-  content: "";
-  position: absolute;
-  inset: 0 -6px;
-}
+
 .hv-added-x {
   flex: none;
   width: 36px;
   height: 44px;
-  /* the close glyph keeps its 36px box; the overlay gives the thumb 48px across */
-  position: relative;
+  /* the glyph stays where it is: 6px of padding on each side and the same negative margin,
+     so the touch box is 48px wide while the layout still gives it 36px */
+  padding: 0 6px;
+  margin: 0 -6px;
+  box-sizing: content-box;
   border: 0;
   background: transparent;
   color: inherit;
