@@ -24,7 +24,7 @@ for i in range(1,n+1):
     f=f'/tmp/qa-artifacts/seed-{seed}/failures.json'
     if os.path.exists(f):
         for x in json.load(open(f))[:3]: fails.append((seed,x['action'],x['problems'][:1]))
-ledger='/tmp/havix/source/qa/state/ledger.json'
+ledger='/tmp/havix-src/qa/state/ledger.json'
 os.makedirs(os.path.dirname(ledger),exist_ok=True)
 L=json.load(open(ledger)) if os.path.exists(ledger) else {'runs':[],'steps':0,'assertions':0,'failures':0,'states':0,'edges':0}
 L['runs'].append({'base':base,'steps':tot['steps'],'assertions':tot['assertions'],'failures':tot['failures'],'states':tot['states'],'edges':tot['edges']})

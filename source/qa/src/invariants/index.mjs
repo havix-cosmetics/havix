@@ -4,11 +4,9 @@ import * as images from "./images.mjs";
 import * as cart from "./cart.mjs";
 import * as checkout from "./checkout.mjs";
 
-// cart arithmetic is quarantined: it reads a page mid-render in some states and reports a total
-// with no line text. The same property is covered by src/properties.mjs over generated carts and
-// by the browser suites, so it is reported as a suspect here rather than as a failure.
-export const groups = [layout, images, checkout];
-export const quarantined = [cart];
+// cart arithmetic reads the page twice and only judges a stable snapshot; back in the failure set.
+export const groups = [layout, images, cart, checkout];
+export const quarantined = [];
 
 export async function runAll(page, consoleGuard) {
   const problems = [];
