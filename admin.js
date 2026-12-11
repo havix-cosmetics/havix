@@ -980,18 +980,34 @@ $("cApply").addEventListener("click", async () => {
 // While a campaign is on the strip shows the discounted products instead.
 let feat = [];
 let featDirty = false;
+// Whether the owner touched the on/off switch in this visit. Only a real touch may change
+// featuredOn: the switch is filled from the page's copy of the file, which can be older than what
+// was last saved, and saving an ordering change used to switch the strip back on by itself.
+let featOnDirty = false;
 
-function openFeatured() {
+async function openFeatured() {
   feat = Array.isArray(data.featured)
     ? data.featured.filter((id) => data.products.some((p) => p.id === id))
     : [];
   featDirty = false;
+  featOnDirty = false;
   $("featOn").checked = data.featuredOn !== false;
   $("featSearch").value = "";
   renderFeatured();
   hide("app");
   show("featured");
   window.scrollTo({ top: 0 });
+  // Read the switch from the file as it is now, not from the copy this page loaded with.
+  try {
+    const file = await api(`/repos/${OWNER}/${REPO}/contents/${DATA_PATH}?ref=${BRANCH}`);
+    if (featOnDirty || featDirty) return;
+    const fresh = JSON.parse(b64decode(file.content));
+    data.featuredOn = fresh.featuredOn !== false;
+    sha = file.sha;
+    $("featOn").checked = data.featuredOn;
+  } catch {
+    // offline or a bad key: the switch keeps what the page already had, and rule 1 still holds
+  }
 }
 
 function closeFeatured() {
@@ -1096,6 +1112,7 @@ $("featBack").addEventListener("click", closeFeatured);
 $("featSearch").addEventListener("input", renderFeatured);
 $("featOn").addEventListener("change", () => {
   featDirty = true;
+  featOnDirty = true;
   renderFeatured();
 });
 $("featClear").addEventListener("click", () => {
@@ -1109,9 +1126,11 @@ $("featSave").addEventListener("click", async () => {
     const on = $("featOn").checked;
     await commit((next) => {
       next.featured = [...feat];
-      next.featuredOn = on;
+      // the switch is only written when the owner actually flipped it
+      if (featOnDirty) next.featuredOn = on;
     }, "admin: featured picks");
     featDirty = false;
+    featOnDirty = false;
     renderFeatured();
     say("المختارات اتحفظت. الموقع بيتحدث في خلال دقيقتين.");
   } catch (error) {
