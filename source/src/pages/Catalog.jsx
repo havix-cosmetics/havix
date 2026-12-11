@@ -178,6 +178,7 @@ export function CatalogPage({ cart: e, go: t }) {
       }),
       u.jsx(Rail, {
         label: "أقسام المنتجات",
+        className: "hv-chips-rail",
         resetKey: o.trim() !== "",
         children: u.jsxs("div", {
           className: "hv-chips",

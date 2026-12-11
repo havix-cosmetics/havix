@@ -60,7 +60,16 @@ export default function Rail({ label, className = "", resetKey = null, children 
   };
 
   return (
-    <div className={`hv-rail ${className}`} role="group" aria-label={label} onKeyDown={onKeyDown}>
+    <div
+      className={
+        `hv-rail ${className}` +
+        (edge.start ? " hv-rail-at-start" : "") +
+        (edge.end ? " hv-rail-at-end" : "")
+      }
+      role="group"
+      aria-label={label}
+      onKeyDown={onKeyDown}
+    >
       <button
         type="button"
         className="hv-rail-btn hv-rail-prev"
