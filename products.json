@@ -1136,11 +1136,23 @@
    "size": null,
    "img": "products/cat/p109.webp",
    "thumb": "products/thumbs/p109.webp"
+  },
+  {
+   "id": 112,
+   "name": "منتج بدون صورة",
+   "cat": "البروتينات",
+   "price": 77,
+   "size": null,
+   "img": "emblem.webp",
+   "thumb": "emblem.webp",
+   "note": null,
+   "stock": null,
+   "needsPhoto": true
   }
  ],
  "campaigns": [],
  "offers": [],
- "lastId": 111,
+ "lastId": 112,
  "featured": [],
  "featuredOn": false,
  "catalogFeatured": [
