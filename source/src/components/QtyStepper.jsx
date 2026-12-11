@@ -26,3 +26,8 @@ export function QtyStepper({ value, onChange, floor }) {
     ],
   });
 }
+
+// The two uses on the site: the product page stops the stepper at 1, a cart line may reach 0
+// so the line can be dropped.
+export const ProductQty = (props) => u.jsx(QtyStepper, { ...props, floor: 1 });
+export const CartQty = (props) => u.jsx(QtyStepper, props);

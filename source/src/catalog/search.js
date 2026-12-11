@@ -23,3 +23,8 @@ export function matchesQuery(hay, query) {
   const words = normalizeArabic(query).split(" ").filter(Boolean);
   return words.every((w) => hay.includes(w) || (w.length > 3 && w.startsWith("ال") && hay.includes(w.slice(2))));
 }
+
+// The haystack for a product is rebuilt only when the product object changes.
+const haystackCache = new WeakMap();
+export const haystackOf = (p) =>
+  haystackCache.get(p) ?? (haystackCache.set(p, haystack(p)), haystackCache.get(p));
