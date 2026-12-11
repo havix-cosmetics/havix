@@ -86,7 +86,11 @@ export async function loadCatalog(resolveUrl) {
     return getSettings();
   }
   try {
-    const e = new URL("products.json", resolveUrl("./")).href,
+    // resolveUrl gives a root-relative path ("/" at a domain root, "/havix/" under a sub-path);
+    // the URL constructor needs an absolute base, so the document supplies the origin. Without this
+    // a page that has no inlined catalogue (every /p/<id> page) threw "Invalid base URL" and showed
+    // the failure state instead of the product.
+    const e = new URL("products.json", new URL(resolveUrl("./"), document.baseURI)).href,
       t = await fetch(e, { cache: "no-cache" });
     if (!t.ok) throw new Error("products.json " + t.status);
     setSettings(normalizeCatalog(await t.json(), resolveUrl));

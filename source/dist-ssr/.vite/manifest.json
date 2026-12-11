@@ -1,0 +1,22 @@
+{
+  "src/entry-server.js": {
+    "file": "entry-server.js",
+    "name": "entry-server",
+    "src": "src/entry-server.js",
+    "isEntry": true,
+    "css": [
+      "assets/entry-server-DTjCBAvB.css"
+    ],
+    "assets": [
+      "assets/havix-emblem-BZIZu7OS.webp",
+      "assets/plex-400-arabic-CyU-ddYS.woff2",
+      "assets/plex-400-latin-Bo5KPYvw.woff2",
+      "assets/plex-500-arabic-C4MQITzh.woff2",
+      "assets/plex-500-latin-Cd6jVIg7.woff2",
+      "assets/plex-600-arabic-0pRdybE_.woff2",
+      "assets/plex-600-latin-KrqB56Mw.woff2",
+      "assets/reem-arabic-DEc70LOo.woff2",
+      "assets/reem-latin-D4haMHFz.woff2"
+    ]
+  }
+}
