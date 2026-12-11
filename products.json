@@ -1135,17 +1135,6 @@
    "size": null,
    "img": "products/cat/p109.webp",
    "thumb": "products/thumbs/p109.webp"
-  },
-  {
-   "id": 110,
-   "name": "منتج تجربة",
-   "cat": "قسم تجربة",
-   "price": 250,
-   "size": "تجربة",
-   "img": "products/custom/p110-1797009326119.webp",
-   "thumb": "products/custom/p110-1797009326119-thumb.webp",
-   "note": "منتج تجريبي للاختبار، هيتمسح بعد التجربة",
-   "stock": "متوفر"
   }
  ],
  "campaigns": [],
