@@ -33,6 +33,36 @@ Push with a GitHub token read from the vault inside the command that uses it (ne
 The browser walks serve `/tmp/havix` (the published copy), not `dist`, so republish after every build
 or the batches measure stale files.
 
+## Hosting: Cloudflare Pages
+
+The store is served by the Cloudflare Pages project `havixcosmetics` (https://havixcosmetics.pages.dev),
+git-connected to `havix-cosmetics/havix`. Vercel's free plan is for non-commercial use only, so Pages is
+the host the shop can actually sell on.
+
+- **Production branch: `rebuild-from-source`.** Every push to it is a production deployment. `main` is
+  the old build (the one Vercel and GitHub Pages still serve) and is no longer where new work lands.
+- **Build command: `node source/scripts/gen-catalogue-root.mjs`, output `/`.** No framework, no install:
+  the repo root *is* the published site. The build command exists for one reason — it regenerates
+  `api/catalogue.json` from `products.json`, so a price edited in `/admin` cannot leave the order
+  function pricing from a stale catalogue and refusing real orders with "total mismatch".
+- **The order pipeline is a Pages Function: `functions/api/order.js`** (`export onRequestPost`).
+  `api/order.js` stays as the Vercel form of the same handler. The rules are identical in both:
+  the price of every line comes from the catalogue on the server, a total that disagrees is refused,
+  30 lines / qty 20 / 8 kB body, only known fields, 5 orders per minute per address, customer text
+  neutralised so it cannot reach the sheet as a formula, and the 302 from Apps Script read by hand so
+  the order number is not lost. A differential run (19 request bodies, including the payload actually
+  sent to the sheet) proves the two answer identically; re-run it after touching either file.
+- **Environment (Pages -> Settings -> Variables and secrets, Production and Preview):** `ORDER_ENDPOINT`
+  (the Apps Script web app `/exec` url) and `ORDER_SECRET` (the shared secret). Both are set as secrets
+  and appear in no file here. The same two values are what Vercel holds.
+- **`/admin` writes `products.json` to `rebuild-from-source`** (the `BRANCH` constant in `admin.js` and
+  `source/public/admin.js`), because that is the branch that deploys. Point it elsewhere only if the
+  production branch moves.
+- **Rollback:** Pages -> Deployments -> pick an earlier production deployment -> Rollback. No rebuild.
+- **Open decision:** `site.json` still sets the public origin to `https://havix-cosmetics.vercel.app`,
+  so the canonical, `og:url` and the sitemap point at the Vercel copy while the shop is served from
+  pages.dev. Change that one value when the owner decides which host is canonical.
+
 ## Checks, by name
 
 Run from `source/qa/`:
@@ -87,9 +117,9 @@ build look broken — it now points at `dist`.
 
 ## What is waiting
 
-1. Two Vercel environment variables, Production and Preview: `ORDER_ENDPOINT` (the web app `/exec`
-   url) and `ORDER_SECRET` (the shared secret), then a redeploy. The owner has to add them; there is no
-   Vercel tool connected and no Vercel credential in the vault.
+1. The same two variables on Vercel, Production and Preview, if the Vercel copy is to keep working:
+   `ORDER_ENDPOINT` and `ORDER_SECRET`. On Cloudflare Pages both are already set (see "Hosting" above),
+   so the shop does not wait on this.
 2. After that: place one real order on the site, confirm the row appears in the sheet and the order
    number is shown to the customer, and screenshot both.
 
