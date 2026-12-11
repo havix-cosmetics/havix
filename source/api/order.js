@@ -114,9 +114,8 @@ export default async function handler(req, res) {
     lines.push({ id: raw.id, qty });
   }
 
-  for (const f of ["name", "phone"]) {
-    if (typeof body[f] !== "string" || body[f].trim() === "") return res.status(400).json({ ok: false, error: "missing " + f });
-  }
+  if (typeof body.name !== "string" || body.name.trim().length < 2) return res.status(400).json({ ok: false, error: "missing name" });
+  if (typeof body.phone !== "string" || body.phone.trim() === "") return res.status(400).json({ ok: false, error: "missing phone" });
   for (const f of ["governorate", "address", "notes"]) {
     if (body[f] != null && typeof body[f] !== "string") return res.status(400).json({ ok: false, error: "bad " + f });
   }
