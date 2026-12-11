@@ -123,15 +123,19 @@ export function App() {
               },
               "aria-label": "HAVIX — الصفحة الرئيسية",
               children: [
-                u.jsx("img", {
-                className: "hv-brand-img",
-                src: hl,
-                alt: "HAVIX Cosmetics",
-                width: 320,
-                height: 320,
-                decoding: "async",
-              }),
-                u.jsx("span", { className: "hv-brand-word", children: "HAVIX" }),
+                u.jsx(
+                  "img",
+                  {
+                    className: "hv-brand-img",
+                    src: hl,
+                    alt: "HAVIX Cosmetics",
+                    width: 320,
+                    height: 320,
+                    decoding: "async",
+                  },
+                  "brand-mark",
+                ),
+                u.jsx("span", { className: "hv-brand-word", children: "HAVIX" }, "brand-word"),
               ],
             }),
             u.jsxs("div", {

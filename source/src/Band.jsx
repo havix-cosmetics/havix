@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { cloneElement, useEffect, useRef } from "react";
 
 // Infinite moving strip that the customer can also drag.
 // JS transform loop instead of a CSS animation: a CSS keyframe cannot be grabbed,
@@ -160,7 +160,10 @@ export default function Band({ label, items, renderItem }) {
         <div className="hv-band-track" ref={track}>
           {[0, 1, 2].map((copy) => (
             <div className="hv-band-set" key={copy} aria-hidden={copy === 0 ? undefined : true}>
-              {items.map((item) => renderItem(item, copy))}
+              {items.map((item, index) =>
+                // the strip holds three copies of the same set, so the key carries the copy number
+                cloneElement(renderItem(item, copy), { key: copy + "-" + (item && item.id != null ? item.id : index) }),
+              )}
             </div>
           ))}
         </div>

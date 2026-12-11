@@ -9,6 +9,7 @@ export const ids = [
   "sheet: two orders never share a number",
   "sheet: an order with no name, phone or lines is refused",
   "sheet: a request without the shared secret never touches the sheet",
+  "sheet: the phone reaches the sheet as typed, with no quote mark in front",
 ];
 
 export function checkSheet(scriptPath = "../scripts/sheet-appsscript.gs") {
@@ -16,20 +17,30 @@ export function checkSheet(scriptPath = "../scripts/sheet-appsscript.gs") {
   const src = fs.readFileSync(scriptPath, "utf8");
   const rows = [];
   let locked = false;
+  // getRange answers both shapes the script uses: a column ('D:D') and one cell (row, column),
+  // and every setter returns the range so calls can chain the way the real API does.
+  const range = (r, c) => {
+    const self = {
+      getValue: () => (typeof r === "number" && rows[r - 1] ? rows[r - 1][c - 1] : null),
+      setNumberFormat: () => self,
+      setValue: (v) => {
+        if (typeof r === "number" && rows[r - 1]) rows[r - 1][c - 1] = v;
+        return self;
+      },
+      setFontWeight: () => self,
+    };
+    return self;
+  };
   const sheet = {
     getLastRow: () => rows.length,
     appendRow: (r) => rows.push(r),
-    getRange: (r, c) => ({
-      getValue: () => (typeof r === "number" && rows[r - 1] ? rows[r - 1][c - 1] : null),
-      setNumberFormat: () => {},
-      setValue: () => {},
-      setFontWeight: () => {},
-    }),
+    getRange: range,
     setFrozenRows: () => {},
   };
   const g = globalThis;
   const saved = { SpreadsheetApp: g.SpreadsheetApp, LockService: g.LockService, ContentService: g.ContentService };
-  g.SpreadsheetApp = { getActiveSpreadsheet: () => ({ getSheetByName: () => sheet, insertSheet: () => sheet }) };
+  const book = () => ({ getSheetByName: () => sheet, insertSheet: () => sheet });
+  g.SpreadsheetApp = { getActiveSpreadsheet: book, openById: book };
   g.LockService = { getScriptLock: () => ({ waitLock: () => { if (locked) throw new Error("locked"); locked = true; }, releaseLock: () => { locked = false; } }) };
   g.ContentService = { createTextOutput: (t) => ({ setMimeType: () => t }), MimeType: { JSON: "json" } };
   let api;
@@ -53,6 +64,15 @@ export function checkSheet(scriptPath = "../scripts/sheet-appsscript.gs") {
     if (noSecret.ok !== false || wrongSecret.ok !== false || noField.ok !== false)
       problems.push(ids[4] + " — a request without the right secret was accepted");
     if (rows.length !== before) problems.push(ids[4] + " — a request without the right secret wrote a row");
+    // the number as the customer typed it reaches the sheet as text: no quote mark in front of it,
+    // and a leading + or 0 survives
+    for (const phone of ["+201000000000", "01000000000"]) {
+      const at = rows.length;
+      post({ ...order(20), phone });
+      const cell = rows[at] && rows[at][3];
+      if (cell !== phone)
+        problems.push("sheet: the phone cell holds " + JSON.stringify(cell) + ", not " + JSON.stringify(phone));
+    }
   } catch (e) {
     problems.push("sheet: script could not run — " + String(e).slice(0, 80));
   } finally {
