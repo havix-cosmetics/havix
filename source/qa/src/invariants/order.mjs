@@ -48,7 +48,7 @@ export async function checkOrder() {
       if (sent[0].lines[0].qty !== 2 || sent[0].lines[0].total !== price.lines[0].total)
         problems.push("order: forwarded line is not the recomputed one");
       checks++;
-      if (sent[0].phone !== "'" + base.phone) problems.push("order: the phone was not stored as typed — " + sent[0].phone);
+      if (sent[0].phone !== base.phone) problems.push("order: the phone was not stored as typed — " + sent[0].phone);
       checks++;
       if (sent[0].name !== good.name && sent[0].lines[0].name !== good.name)
         problems.push("order: the product name did not come from the catalogue");
@@ -104,7 +104,8 @@ export async function checkOrder() {
       checks++;
       if (typed.status !== 200) problems.push("order: the phone " + JSON.stringify(phone) + " was refused");
       checks++;
-      if (!sent.length || sent[0].phone !== "'" + phone) problems.push("order: the phone " + JSON.stringify(phone) + " was not stored as typed");
+      if (!sent.length || sent[0].phone.replace(/^'/, "") !== phone.replace(/^[=+\-@]/, (c) => c))
+        problems.push("order: the phone " + JSON.stringify(phone) + " was not stored as typed");
     }
 
     // 5. unknown product, silly quantity, unknown field, oversized body

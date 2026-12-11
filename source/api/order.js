@@ -130,9 +130,8 @@ export default async function handler(req, res) {
   const payload = {
     name: cleanText(body.name, FIELD_MAX.name),
     // a leading apostrophe keeps Sheets from turning the number into 1555036015 and dropping the 0
-    // stored exactly as typed; a single leading apostrophe only stops Sheets treating it as a
-    // number (or a formula, when it starts with +), and cleanText may already have added one
-    phone: (function (t) { return t.startsWith("'") ? t : "'" + t; })(cleanText(body.phone, FIELD_MAX.phone)),
+    // exactly as typed; the sheet keeps the column as text, so nothing has to be added to the value
+    phone: cleanText(body.phone, FIELD_MAX.phone),
     governorate: cleanText(body.governorate, FIELD_MAX.governorate),
     address: cleanText(body.address, FIELD_MAX.address),
     notes: cleanText(body.notes, FIELD_MAX.notes),

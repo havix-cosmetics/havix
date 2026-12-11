@@ -19,7 +19,12 @@ export function checkSheet(scriptPath = "../scripts/sheet-appsscript.gs") {
   const sheet = {
     getLastRow: () => rows.length,
     appendRow: (r) => rows.push(r),
-    getRange: (r, c) => ({ getValue: () => (rows[r - 1] ? rows[r - 1][c - 1] : null), setFontWeight: () => {} }),
+    getRange: (r, c) => ({
+      getValue: () => (typeof r === "number" && rows[r - 1] ? rows[r - 1][c - 1] : null),
+      setNumberFormat: () => {},
+      setValue: () => {},
+      setFontWeight: () => {},
+    }),
     setFrozenRows: () => {},
   };
   const g = globalThis;

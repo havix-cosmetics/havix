@@ -6,6 +6,7 @@ function sh_() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var t = ss.getSheetByName(SHEET) || ss.insertSheet(SHEET);
   if (t.getLastRow() === 0) { t.appendRow(HEAD); t.setFrozenRows(1); }
+  t.getRange('D:D').setNumberFormat('@');
   return t;
 }
 function doGet() { return out_({ ok: true, ready: true }); }
