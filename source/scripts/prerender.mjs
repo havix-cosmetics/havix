@@ -12,7 +12,7 @@ if (!fs.existsSync(indexFile)) { console.log("prerender: no index.html"); proces
 if (!fs.existsSync(ssrFile)) { console.log("prerender: no server bundle, left as built"); process.exit(0); }
 
 const data = JSON.parse(fs.readFileSync(path.join(root, "products.json"), "utf8"));
-const origin = (() => { try { return JSON.parse(fs.readFileSync(path.join(root, "site.json"), "utf8")).origin; } catch { return "https://havix-cosmetics.vercel.app"; } })();
+const origin = (() => { try { return JSON.parse(fs.readFileSync(path.join(root, "site.json"), "utf8")).origin; } catch { return "https://havixcosmetics.pages.dev"; } })();
 
 // marked before the app is imported: hooks that only work in a browser take their server branch
 // even though window exists here, so the render stays quiet and the client still gets the real one

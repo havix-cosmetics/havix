@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://havix-cosmetics.vercel.app/sitemap.xml
+Sitemap: https://havixcosmetics.pages.dev/sitemap.xml
