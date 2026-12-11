@@ -3,6 +3,7 @@
 // and only replaces the local data when GitHub accepted it. A sha conflict (the file changed
 // somewhere else) reloads the newest file and asks you to repeat the change, so nothing is
 // silently overwritten and the screen never shows data that was not saved.
+import { latinizeDeep, toLatinDigits } from "./digits.js";
 import { activityRecord, campaignLive, campaignRecord, durationWindow, linesOf, offersOf, resolveProducts, scheduleOn, validateActivity, validateCampaign } from "./pricing.js";
 
 const OWNER = "havix-cosmetics";
@@ -150,17 +151,20 @@ async function load() {
 }
 
 async function commit(mutate, message) {
-  const next = structuredClone(data);
+  // whatever keyboard he used, the file is written with Latin digits only: the whole
+  // document passes through the converter after the change and before the write
+  const next = latinizeDeep(structuredClone(data));
   mutate(next);
-  next.updated = new Date().toISOString().slice(0, 10);
+  const saved = latinizeDeep(next);
+  saved.updated = new Date().toISOString().slice(0, 10);
   try {
     const result = await api(`/repos/${OWNER}/${REPO}/contents/${DATA_PATH}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message, content: b64encode(JSON.stringify(next, null, 1) + "\n"), sha, branch: BRANCH }),
+      body: JSON.stringify({ message, content: b64encode(JSON.stringify(saved, null, 1) + "\n"), sha, branch: BRANCH }),
     });
     sha = result.content.sha;
-    data = next;
+    data = saved;
     render();
   } catch (error) {
     if (error.status === 409 || error.status === 422) {
@@ -355,7 +359,7 @@ function noteLines(value, key) {
 }
 function readNumber(id, label) {
   // he can type ١٠٠٠ or 1000; both mean the same price
-  const raw = $(id).value.trim().replace(/[٠-٩]/g, (d) => String(DIGITS.indexOf(d))).replace(/[٬,\s]/g, "");
+  const raw = toLatinDigits($(id).value.trim()).replace(/[٬,\s]/g, "");
   if (raw === "") return { value: null };
   const value = Number(raw);
   if (!Number.isFinite(value) || value < 0 || !Number.isInteger(value)) return { error: `${label}: اكتب رقم صحيح من غير كسور` };
@@ -646,7 +650,8 @@ function readCampaignForm() {
   return {
     title: $("cTitle").value,
     type: $("cType").value,
-    value: $("cValue").value,
+    // the value is read as a number further down, so it has to be Latin before that
+    value: toLatinDigits($("cValue").value.trim()),
     scope: $("cScope").value,
     category: $("cCat").value,
     id: picked.size ? [...picked][0] : null,
