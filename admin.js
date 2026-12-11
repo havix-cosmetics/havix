@@ -71,7 +71,10 @@ function say(message, isError) {
   }
   el.className = "status on" + (isError ? " err" : "");
   clearTimeout(say.timer);
-  say.timer = setTimeout(() => (el.className = "status"), isError ? 9000 : 4000);
+  // A failure stays on screen until something else is said: a message that disappears while the
+  // editor is still open reads as "nothing happened", which is how a missing photo looked like a
+  // save that silently did nothing.
+  say.timer = isError ? null : setTimeout(() => (el.className = "status"), 4000);
 }
 
 // A message with a way out of it: used when the key expires, so he is not left reading
