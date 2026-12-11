@@ -166,9 +166,44 @@
             .pick li { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; }
             .pick input { width: auto; }
             .pill-on { border-color: var(--rose); color: var(--rose-soft); }
+            /* A back arrow that is always at the top of the screen: the bottom buttons are a long
+               scroll away on a phone. RTL, so the arrow points right. */
+            .back-top {
+                position: fixed;
+                top: 10px;
+                left: 10px;
+                z-index: 50;
+                width: 44px;
+                height: 44px;
+                padding: 0;
+                border-radius: 50%;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                background: rgb(20 16 15 / 0.9);
+                color: var(--rose-soft);
+                border: 1px solid var(--line2);
+                box-shadow: 0 6px 18px rgb(0 0 0 / 0.45);
+                cursor: pointer;
+            }
+            .back-top svg {
+                width: 20px;
+                height: 20px;
+            }
+            .back-top:active {
+                transform: scale(0.96);
+            }
+            .back-top.hidden {
+                display: none;
+            }
         </style>
     </head>
     <body>
+        <button id="backTop" class="back-top hidden" type="button" aria-label="رجوع خطوة لورا" title="رجوع">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M10 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+        </button>
         <header>
             <div>
                 <b>HAVIX</b>
