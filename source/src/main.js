@@ -33,6 +33,9 @@ import { CheckoutPage } from "./pages/Checkout.jsx";
 
 initAnalytics();
 import hl from "./photos/havix-emblem.webp";
+// the emblem is drawn at 64-84px in the header and the footer, so the publish step writes a 128px
+// copy beside it; the 320px original stays for the bigger uses and as the fallback
+const hlSmall = hl.replace(/havix-emblem[^/]*\.webp$/, "emblem-128.webp");
 
 // The site root, used to turn the relative paths in products.json into absolute URLs.
 function siteRoot() {
@@ -127,11 +130,18 @@ export function App() {
                   "img",
                   {
                     className: "hv-brand-img",
-                    src: hl,
+                    src: hlSmall,
                     alt: "HAVIX Cosmetics",
                     width: 320,
                     height: 320,
                     decoding: "async",
+                    onError: (c) => {
+                      const el = c.currentTarget;
+                      if (!el.dataset.emblemFallback) {
+                        el.dataset.emblemFallback = "1";
+                        el.src = hl;
+                      }
+                    },
                   },
                   "brand-mark",
                 ),
@@ -492,7 +502,14 @@ export function App() {
               children: [
                 u.jsx("img", {
                   className: "hv-brand-img hv-brand-img-foot",
-                  src: hl,
+                  src: hlSmall,
+                  onError: (c) => {
+                    const el = c.currentTarget;
+                    if (!el.dataset.emblemFallback) {
+                      el.dataset.emblemFallback = "1";
+                      el.src = hl;
+                    }
+                  },
                   alt: "HAVIX Cosmetics",
                   width: 320,
                   height: 320,

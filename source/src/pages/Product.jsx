@@ -5,6 +5,7 @@ import { routeHref } from "../app/router.js";
 import { Te } from "../lib/format.js";
 import { effectivePrice, hasOffer, offerLabel, stockOf } from "../catalog/price-view.js";
 import { shotLoaded } from "../lib/shot-loaded.js";
+import { thumbSmall, thumbFallback } from "../lib/thumb.js";
 import { WhatsAppIcon } from "../components/WhatsAppIcon.jsx";
 import { ProductQty } from "../components/QtyStepper.jsx";
 import { CATEGORY_COPY } from "../catalog/category-copy.js";
@@ -250,15 +251,16 @@ export function ProductPage({ product: e, cart: t, go: n, back: r }) {
                         children: [
                           u.jsx("span", {
                             className: "hv-rel-media",
-                            style: { "--shot": `url("${h.thumb}")` },
+                            style: { "--shot": `url("${thumbSmall(h.thumb, 256)}")` },
                             children: u.jsx("img", {
-                              src: h.thumb,
+                              src: thumbSmall(h.thumb, 256),
                               alt: "عبوة " + h.name,
                               width: 120,
                               height: 160,
                               loading: "lazy",
                               decoding: "async",
                               onLoad: shotLoaded,
+                              onError: thumbFallback(h.thumb),
                             }),
                           }),
                           u.jsx("span", {

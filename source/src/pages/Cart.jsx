@@ -3,6 +3,7 @@ import * as u from "react/jsx-runtime";
 import { routeHref } from "../app/router.js";
 import { ce, Te } from "../lib/format.js";
 import { shotLoaded } from "../lib/shot-loaded.js";
+import { thumbSmall, thumbFallback } from "../lib/thumb.js";
 import { CartQty } from "../components/QtyStepper.jsx";
 import { effectivePrice, hasOffer, offerLabel } from "../catalog/price-view.js";
 
@@ -58,15 +59,16 @@ export function CartPage({ cart: e, go: t, back: n }) {
                       children: [
                         u.jsx("span", {
                           className: "hv-thumb",
-                          style: { "--shot": `url("${r.product.thumb}")` },
+                          style: { "--shot": `url("${thumbSmall(r.product.thumb, 96)}")` },
                           children: u.jsx("img", {
-                            src: r.product.thumb,
+                            src: thumbSmall(r.product.thumb, 96),
                             alt: "عبوة " + r.product.name,
                             width: 90,
                             height: 120,
                             loading: "lazy",
                             decoding: "async",
                             onLoad: shotLoaded,
+                            onError: thumbFallback(r.product.thumb),
                           }),
                         }),
                         u.jsxs("div", {

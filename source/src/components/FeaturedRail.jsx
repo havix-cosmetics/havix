@@ -6,6 +6,7 @@ import { hasOffer, offerLabel } from "../catalog/price-view.js";
 import { shotLoaded } from "../lib/shot-loaded.js";
 import { campaignLive } from "../../public/pricing.js";
 import Band from "../Band.jsx";
+import { thumbSmall, thumbFallback } from "../lib/thumb.js";
 
 // The «مختارات من HAVIX» rail under the hero. It shows a spread of the catalogue, and
 // the deals rail shows the discounted products, both capped at the same number.
@@ -63,7 +64,7 @@ export function FeaturedRail({ go: e }) {
                 "a",
                 {
                   className: "hv-band-item",
-                  style: { "--shot": `url("${i.thumb}")` },
+                  style: { "--shot": `url("${thumbSmall(i.thumb, 256)}")` },
                   href: routeHref({ name: "product", id: i.id }),
                   tabIndex: copy === 0 ? undefined : -1,
                   onClick: (ev) => {
@@ -72,7 +73,7 @@ export function FeaturedRail({ go: e }) {
                   children: [
                     u.jsx("span", {
                       className: "hv-band-shot",
-                      style: { "--shot": `url("${i.thumb}")` },
+                      style: { "--shot": `url("${thumbSmall(i.thumb, 256)}")` },
                       children: u.jsx("img", {
                         src: i.thumb,
                         alt: "عبوة " + i.name,
@@ -82,6 +83,7 @@ export function FeaturedRail({ go: e }) {
                         decoding: "async",
                         draggable: false,
                         onLoad: shotLoaded,
+                        onError: thumbFallback(i.thumb),
                       }),
                     }),
                     hasOffer(i)

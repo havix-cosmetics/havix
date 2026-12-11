@@ -63,3 +63,29 @@ fs.writeFileSync(
 fs.copyFileSync("api/catalogue.json", path.join(apiOut, "catalogue.json"));
 fs.writeFileSync(path.join(apiOut, "package.json"), JSON.stringify({ type: "module" }, null, 2) + "\n");
 console.log("published api/order.js, api/catalogue.json, api/package.json ->", apiOut);
+
+// Two smaller copies of every product photo. The host has no image tools, so they are made here,
+// at publish time: 96px for a cart line, 256px for a card or a strip. The product page keeps the
+// 360px photo, and a product with no small copy falls back to it in the browser.
+const thumbsSrc = path.join(target, "products", "thumbs");
+if (fs.existsSync(thumbsSrc)) {
+  const { execFileSync } = await import("node:child_process");
+  for (const [dir, px] of [["96", 96], ["256", 256]]) {
+    const out = path.join(target, "assets", "thumbs", dir);
+    fs.mkdirSync(out, { recursive: true });
+    let n = 0;
+    for (const f of fs.readdirSync(thumbsSrc).filter((x) => x.endsWith(".webp"))) {
+      execFileSync("magick", [path.join(thumbsSrc, f), "-resize", px + "x", "-quality", "82", path.join(out, f)]);
+      n++;
+    }
+    console.log("thumbs " + px + "px: " + n + " ->", out);
+  }
+}
+
+// The header and footer draw the emblem at 64-84px: a 128px copy is published beside the 320px one.
+const emblem = path.join("src", "photos", "havix-emblem.webp");
+if (fs.existsSync(emblem)) {
+  const { execFileSync } = await import("node:child_process");
+  execFileSync("magick", [emblem, "-resize", "128x", "-quality", "85", path.join(target, "assets", "emblem-128.webp")]);
+  console.log("emblem-128.webp ->", path.join(target, "assets"));
+}

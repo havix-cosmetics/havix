@@ -292,8 +292,9 @@ export function CatalogPage({ cart: e, go: t }) {
           })
         : u.jsx("div", {
             className: "hv-grid",
-            children: z.map((P) =>
-              u.jsx(ProductCard, { product: P, onOpen: T, onAdd: g, go: t }, P.id),
+            children: z.map((P, zi) =>
+              // the first screenful is what the customer sees immediately: it loads with the page
+              u.jsx(ProductCard, { product: P, onOpen: T, onAdd: g, go: t, eager: zi < 8 }, P.id),
             ),
           }),
       F > 0

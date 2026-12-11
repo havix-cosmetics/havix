@@ -4,11 +4,12 @@ import { shotLoaded } from "../lib/shot-loaded.js";
 import { Vn } from "../lib/format.js";
 import { hasOffer, offerLabel, stockOf } from "../catalog/price-view.js";
 import { productOrderText } from "../lib/order-message.js";
+import { thumbSmall, thumbFallback } from "../lib/thumb.js";
 import { WhatsAppIcon } from "./WhatsAppIcon.jsx";
 
 // One product in the catalogue grid: the photo, the name, the price, and the two ways to
 // act on it (open the photo, or order this product on WhatsApp).
-export function ProductCard({ product, onOpen, onAdd, go }) {
+export function ProductCard({ product, onOpen, onAdd, go, eager }) {
   const e = product, t = onOpen, n = onAdd, r = go;
   return u.jsxs("article", {
     className: "hv-card",
@@ -16,15 +17,17 @@ export function ProductCard({ product, onOpen, onAdd, go }) {
       u.jsxs("button", {
         type: "button",
         className: "hv-card-media",
-        style: { "--shot": `url("${e.thumb}")` },
+        style: { "--shot": `url("${thumbSmall(e.thumb, 256)}")` },
         onClick: (l) => t(e, l.currentTarget),
         "aria-label": "اعرض صورة " + e.name + " بالحجم الكامل",
         children: [
           u.jsx("img", {
-            src: e.thumb,
+            src: thumbSmall(e.thumb, 256),
             alt: "عبوة " + e.name + (e.size ? "، " + e.size : ""),
-            loading: "lazy",
+            // the first row is on screen at once, so it loads with the page; the rest wait
+            loading: eager ? "eager" : "lazy",
             onLoad: shotLoaded,
+            onError: thumbFallback(e.thumb),
             decoding: "async",
             width: 360,
             height: 480,

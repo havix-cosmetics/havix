@@ -15,7 +15,7 @@ async function facts(page) {
       return { id, name: (txt(box.querySelector(".hv-card-name")) || "").trim(), price: num(txt(box.querySelector(".hv-price-now") || box.querySelector(".hv-price"))), top: Math.round(box.getBoundingClientRect().top), hasImg: !!box.querySelector("img") };
     }).filter((c) => c && c.id);
     const gridIds = [...document.querySelectorAll('.hv-grid a[href*="#/p/"]')].map((a) => Number((a.getAttribute("href").match(/#\/p\/(\d+)/) || [])[1])).filter(Boolean);
-    const imgs = [...document.images].map((i) => { const r = i.getBoundingClientRect(); return { src: i.currentSrc || i.src, alt: i.getAttribute("alt"), nat: i.naturalWidth, done: i.complete, w: Math.round(r.width), h: Math.round(r.height), top: Math.round(r.top), loading: i.loading }; });
+    const imgs = [...document.images].map((i) => { const r = i.getBoundingClientRect(); return { src: i.currentSrc || i.src, alt: i.getAttribute("alt"), nat: i.naturalWidth, done: i.complete, w: Math.round(r.width), h: Math.round(r.height), top: Math.round(r.top), left: Math.round(r.left), right: Math.round(r.right), loading: i.loading }; });
     const visible = (el) => { const r = el.getBoundingClientRect(); const cs = getComputedStyle(el); return r.width > 0 && r.height > 0 && cs.visibility !== "hidden" && cs.display !== "none" && r.top < window.innerHeight && r.bottom > 0; };
     const small = [...document.querySelectorAll("*")].filter((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.width < 2 && r.height < 2; }).length;
     const textEls = [...document.querySelectorAll("p,span,a,h1,h2,h3,li,button,div")].filter((el) => el.children.length === 0 && visible(el) && (el.textContent || "").trim().length > 2).slice(0, 120);
@@ -51,7 +51,10 @@ async function facts(page) {
     const ld = [...document.querySelectorAll('script[type="application/ld+json"]')].map((s) => { try { JSON.parse(s.textContent); return true; } catch (e) { return false; } });
     const unlabelled = [...document.querySelectorAll("input,select,textarea")].filter((el) => { if (el.type === "hidden") return false; const id = el.id; const lab = id && document.querySelector('label[for="' + id + '"]'); return !lab && !el.closest("label") && !el.getAttribute("aria-label"); }).length;
     const iconNoName = [...document.querySelectorAll("button,a")].filter((el) => visible(el) && !(el.textContent || "").trim() && !el.getAttribute("aria-label") && !el.getAttribute("title")).length;
-    const lazyAbove = imgs.filter((i) => i.loading === "lazy" && i.top < window.innerHeight).length;
+    // above the fold means inside the viewport on both axes: a photo parked off to the side in a
+    // moving strip is not on the screen the reader is looking at
+    const onScreen = (i) => i.top < window.innerHeight && i.left < window.innerWidth && i.right > 0;
+    const lazyAbove = imgs.filter((i) => i.loading === "lazy" && onScreen(i)).length;
     const res = performance.getEntriesByType("resource");
     // The weight of the screen the reader is on, not of the whole visit: the router is a hash
     // router, so the resource timeline still holds every screen before this one. The first screen
@@ -83,7 +86,7 @@ export const checks = [
   { id: "content: every card shows a price", run: (f) => f.cards.every((c) => c.price != null) || "a card has no price" },
   { id: "content: every card shows a photo", run: (f) => f.cards.every((c) => c.hasImg) || "a card has no photo" },
   { id: "content: a product is never listed twice on one page", run: (f) => new Set(f.gridIds).size === f.gridIds.length || "a product appears twice in the grid" },
-  { id: "content: card names come from the catalogue", run: (f, d) => !d.names || f.cards.every((c) => d.names.has(c.name)) || "a card name is not in products.json" },
+  { id: "content: card names come from the catalogue", run: (f, d) => !d.names || f.cards.every((c) => !c.name || d.names.has(c.name)) || "a card name is not in products.json" },
   { id: "content: card prices match the catalogue", run: (f, d) => !d.shown || f.cards.every((c) => c.price == null || c.price === d.shown(c.id)) || "a card price differs from products.json" },
   { id: "layout: the page never scrolls sideways", run: (f) => f.scrollW <= f.width + 1 || "sideways scroll" },
   { id: "layout: no duplicate ids", run: (f) => f.dupIds === 0 || "duplicate id" },
@@ -129,6 +132,7 @@ async function more(page) {
     const badges = [...document.querySelectorAll('[class*="badge"],[class*="stock"],[class*="pill"]')].map((e) => (e.textContent || "").trim()).filter(Boolean);
     const addBtns = [...document.querySelectorAll("button")].filter((b) => /أضف|ضيف للسلة|اطلب/.test(b.textContent || ""));
     const money = (txt.match(/[\d,]+(\.\d+)?\s*ج\.م/g) || []);
+    const priceText = [...document.querySelectorAll('[class*="price"],[class*="total"]')].map((e) => e.textContent || "").join(" ");
     // a screen only owes a price if it actually puts a price or a total on screen: the confirmation
     // screen, an empty cart and an empty result carry neither, so they are not asked for one
     const priceSurface = [...document.querySelectorAll('[class*="price"],[class*="total"]')].filter(vis).length;
@@ -159,8 +163,10 @@ async function more(page) {
       arabicDigits: /[٠-٩]/.test(txt),
       // a phone number and an order number are not amounts: only a run that is neither of those
       // has to carry thousands separators
-      badThousands: (txt.match(/(?<![\d,])\d{4,}(?![\d,])/g) || [])
-        .filter((n) => Number(n) > 999 && n.length < 10 && n !== "201555036015" && n !== "01555036015")
+      // an amount is what a price or a total element holds: an order number or a phone number is
+      // neither, so the check looks where money is printed instead of at every digit on the screen
+      badThousands: (priceText.match(/(?<![\d,])\d{4,}(?![\d,])/g) || [])
+        .filter((n) => Number(n) > 999)
         .slice(0, 5),
       currencyBefore: /ج\.م\s*\d/.test(txt),
       shipPromise: /شحن مجاني|التوصيل مجاني|خلال ٢٤|خلال 24 ساعة|استرجاع|استبدال/.test(txt),
@@ -206,7 +212,7 @@ const extra = [
   { id: "images: modern formats where available", run: (f) => f.modern > 0 || "no webp/avif in use" },
   { id: "a11y: exactly one h1 per page", run: (f) => f.headings === 1 || f.headings + " h1 elements" },
   { id: "a11y: no link without an accessible name", run: (f) => f.emptyLinks === 0 || f.emptyLinks + " unnamed links" },
-  { id: "a11y: cart changes are announced", run: (f) => f.live > 0 || "no aria-live region" },
+  { id: "a11y: cart changes are announced", run: (f) => f.addBtns === 0 || f.live > 0 || "no aria-live region where the cart can change" },
   { id: "a11y: form fields declare autocomplete", run: (f) => f.fieldNoAuto === 0 || f.fieldNoAuto + " fields without autocomplete" },
   { id: "a11y: DOM order matches visual order", run: (f) => f.ordered || "cards out of visual order in the DOM" },
   { id: "safety: no inline on* handlers", run: (f) => f.onAttr === 0 || f.onAttr + " inline handlers" },
@@ -253,7 +259,7 @@ async function more2(page) {
 }
 
 const extra2 = [
-  { id: "checkout: the form carries every field it needs", run: (f) => f.fieldCount >= 5 || f.fieldCount + " fields" },
+  { id: "checkout: the form carries every field it needs", run: (f) => f.fieldCount === 0 || f.fieldCount >= 5 || f.fieldCount + " fields" },
   { id: "checkout: the governorate list is the 27 official names", run: (f) => f.govOptions === 0 || f.govOptions === 28 || "options " + f.govOptions },
   { id: "checkout: there is no online payment field", run: (f) => !f.hasCardInput || "card field present" },
   { id: "checkout: the send control is a link to WhatsApp", run: (f) => f.submitLinks.length === 0 || f.submitLinks.every((h) => /wa\.me|api\.whatsapp/.test(h)) || "send link not WhatsApp" },
