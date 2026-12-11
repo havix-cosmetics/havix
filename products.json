@@ -41,10 +41,7 @@
    ],
    "usage": [
     "للاستخدام الاحترافي."
-   ],
-   "offer": 990,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   ]
   },
   {
    "id": 2,
@@ -63,10 +60,7 @@
    "usage": [
     "للاستخدام الاحترافي."
    ],
-   "stock": "متوفر",
-   "offer": 1440,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "stock": "متوفر"
   },
   {
    "id": 3,
@@ -84,10 +78,7 @@
    ],
    "usage": [
     "للاستخدام الاحترافي."
-   ],
-   "offer": 1260,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   ]
   },
   {
    "id": 4,
@@ -106,10 +97,7 @@
    ],
    "usage": [
     "للاستخدام الاحترافي."
-   ],
-   "offer": 1530,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   ]
   },
   {
    "id": 5,
@@ -129,10 +117,7 @@
    ],
    "usage": [
     "مناسب لجميع أنواع الشعر: المجعد أو المموج، الناعم والمستقيم، الجاف والمتقصف، المصبوغ أو المعالج، الضعيف والباهت."
-   ],
-   "offer": 2070,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   ]
   },
   {
    "id": 6,
@@ -154,10 +139,7 @@
    "usage": [
     "مناسب لجميع أنواع الشعر.",
     "للاستخدام الاحترافي."
-   ],
-   "offer": 1800,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   ]
   },
   {
    "id": 7,
@@ -181,10 +163,7 @@
     "مناسب لجميع أنواع الشعر.",
     "للاستخدام الاحترافي."
    ],
-   "stock": null,
-   "offer": 2160,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "stock": null
   },
   {
    "id": 8,
@@ -204,10 +183,7 @@
    "usage": [
     "للاستخدام الاحترافي."
    ],
-   "stock": null,
-   "offer": 1125,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "stock": null
   },
   {
    "id": 9,
@@ -229,10 +205,7 @@
    "usage": [
     "مناسب لجميع أنواع الشعر.",
     "للاستخدام الاحترافي."
-   ],
-   "offer": 2340,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   ]
   },
   {
    "id": 10,
@@ -249,10 +222,7 @@
     "بيدي لمعان صحي وإطلالة حلوة.",
     "فيه زيوت طبيعية: زيت جوز الهند وزيت الخروع.",
     "من غير فورمالين."
-   ],
-   "offer": 1170,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   ]
   },
   {
    "id": 11,
@@ -272,10 +242,7 @@
    ],
    "usage": [
     "مناسب لجميع أنواع الشعر."
-   ],
-   "offer": 1710,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   ]
   },
   {
    "id": 12,
@@ -295,10 +262,7 @@
    ],
    "usage": [
     "للاستخدام الاحترافي."
-   ],
-   "offer": 1170,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   ]
   },
   {
    "id": 13,
@@ -307,10 +271,7 @@
    "price": 300,
    "size": null,
    "img": "products/cat/p13.webp",
-   "thumb": "products/thumbs/p13.webp",
-   "offer": 270,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p13.webp"
   },
   {
    "id": 14,
@@ -319,10 +280,7 @@
    "price": 330,
    "size": null,
    "img": "products/cat/p14.webp",
-   "thumb": "products/thumbs/p14.webp",
-   "offer": 297,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p14.webp"
   },
   {
    "id": 15,
@@ -331,10 +289,7 @@
    "price": 180,
    "size": null,
    "img": "products/cat/p15.webp",
-   "thumb": "products/thumbs/p15.webp",
-   "offer": 162,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p15.webp"
   },
   {
    "id": 16,
@@ -343,10 +298,7 @@
    "price": 180,
    "size": null,
    "img": "products/cat/p16.webp",
-   "thumb": "products/thumbs/p16.webp",
-   "offer": 162,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p16.webp"
   },
   {
    "id": 17,
@@ -355,10 +307,7 @@
    "price": 330,
    "size": "المجموعة",
    "img": "products/cat/p17.webp",
-   "thumb": "products/thumbs/p17.webp",
-   "offer": 297,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p17.webp"
   },
   {
    "id": 18,
@@ -367,10 +316,7 @@
    "price": 350,
    "size": "المجموعة",
    "img": "products/cat/p18.webp",
-   "thumb": "products/thumbs/p18.webp",
-   "offer": 315,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p18.webp"
   },
   {
    "id": 19,
@@ -379,10 +325,7 @@
    "price": 350,
    "size": "المجموعة",
    "img": "products/cat/p19.webp",
-   "thumb": "products/thumbs/p19.webp",
-   "offer": 315,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p19.webp"
   },
   {
    "id": 20,
@@ -391,10 +334,7 @@
    "price": 330,
    "size": "المجموعة",
    "img": "products/cat/p20.webp",
-   "thumb": "products/thumbs/p20.webp",
-   "offer": 297,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p20.webp"
   },
   {
    "id": 21,
@@ -403,10 +343,7 @@
    "price": 330,
    "size": "المجموعة",
    "img": "products/cat/p21.webp",
-   "thumb": "products/thumbs/p21.webp",
-   "offer": 297,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p21.webp"
   },
   {
    "id": 22,
@@ -415,10 +352,7 @@
    "price": 350,
    "size": "المجموعة",
    "img": "products/cat/p22.webp",
-   "thumb": "products/thumbs/p22.webp",
-   "offer": 315,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p22.webp"
   },
   {
    "id": 23,
@@ -427,10 +361,7 @@
    "price": 350,
    "size": "المجموعة",
    "img": "products/cat/p23.webp",
-   "thumb": "products/thumbs/p23.webp",
-   "offer": 315,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p23.webp"
   },
   {
    "id": 24,
@@ -439,10 +370,7 @@
    "price": 600,
    "size": null,
    "img": "products/cat/p24.webp",
-   "thumb": "products/thumbs/p24.webp",
-   "offer": 540,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p24.webp"
   },
   {
    "id": 25,
@@ -451,10 +379,7 @@
    "price": 300,
    "size": null,
    "img": "products/cat/p25.webp",
-   "thumb": "products/thumbs/p25.webp",
-   "offer": 270,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p25.webp"
   },
   {
    "id": 26,
@@ -463,10 +388,7 @@
    "price": 550,
    "size": null,
    "img": "products/cat/p26.webp",
-   "thumb": "products/thumbs/p26.webp",
-   "offer": 495,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p26.webp"
   },
   {
    "id": 27,
@@ -475,10 +397,7 @@
    "price": 480,
    "size": null,
    "img": "products/cat/p27.webp",
-   "thumb": "products/thumbs/p27.webp",
-   "offer": 432,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p27.webp"
   },
   {
    "id": 28,
@@ -487,10 +406,7 @@
    "price": 280,
    "size": null,
    "img": "products/cat/p28.webp",
-   "thumb": "products/thumbs/p28.webp",
-   "offer": 252,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p28.webp"
   },
   {
    "id": 29,
@@ -499,10 +415,7 @@
    "price": 600,
    "size": null,
    "img": "products/cat/p29.webp",
-   "thumb": "products/thumbs/p29.webp",
-   "offer": 540,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p29.webp"
   },
   {
    "id": 30,
@@ -511,10 +424,7 @@
    "price": 500,
    "size": null,
    "img": "products/cat/p30.webp",
-   "thumb": "products/thumbs/p30.webp",
-   "offer": 450,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p30.webp"
   },
   {
    "id": 31,
@@ -523,10 +433,7 @@
    "price": 600,
    "size": null,
    "img": "products/cat/p31.webp",
-   "thumb": "products/thumbs/p31.webp",
-   "offer": 540,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p31.webp"
   },
   {
    "id": 32,
@@ -535,10 +442,7 @@
    "price": 200,
    "size": null,
    "img": "products/cat/p32.webp",
-   "thumb": "products/thumbs/p32.webp",
-   "offer": 180,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p32.webp"
   },
   {
    "id": 33,
@@ -547,10 +451,7 @@
    "price": 280,
    "size": null,
    "img": "products/cat/p33.webp",
-   "thumb": "products/thumbs/p33.webp",
-   "offer": 252,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p33.webp"
   },
   {
    "id": 34,
@@ -559,10 +460,7 @@
    "price": 1700,
    "size": null,
    "img": "products/cat/p34.webp",
-   "thumb": "products/thumbs/p34.webp",
-   "offer": 1530,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p34.webp"
   },
   {
    "id": 35,
@@ -571,10 +469,7 @@
    "price": 3000,
    "size": null,
    "img": "products/cat/p35.webp",
-   "thumb": "products/thumbs/p35.webp",
-   "offer": 2700,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p35.webp"
   },
   {
    "id": 36,
@@ -583,10 +478,7 @@
    "price": 1500,
    "size": null,
    "img": "products/cat/p36.webp",
-   "thumb": "products/thumbs/p36.webp",
-   "offer": 1350,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p36.webp"
   },
   {
    "id": 37,
@@ -595,10 +487,7 @@
    "price": 2600,
    "size": null,
    "img": "products/cat/p37.webp",
-   "thumb": "products/thumbs/p37.webp",
-   "offer": 2340,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p37.webp"
   },
   {
    "id": 38,
@@ -607,10 +496,7 @@
    "price": 3200,
    "size": null,
    "img": "products/cat/p38.webp",
-   "thumb": "products/thumbs/p38.webp",
-   "offer": 2880,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p38.webp"
   },
   {
    "id": 39,
@@ -619,10 +505,7 @@
    "price": 3200,
    "size": null,
    "img": "products/cat/p39.webp",
-   "thumb": "products/thumbs/p39.webp",
-   "offer": 2880,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p39.webp"
   },
   {
    "id": 40,
@@ -631,10 +514,7 @@
    "price": 3500,
    "size": null,
    "img": "products/cat/p40.webp",
-   "thumb": "products/thumbs/p40.webp",
-   "offer": 3150,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p40.webp"
   },
   {
    "id": 41,
@@ -643,10 +523,7 @@
    "price": 3300,
    "size": null,
    "img": "products/cat/p41.webp",
-   "thumb": "products/thumbs/p41.webp",
-   "offer": 2970,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p41.webp"
   },
   {
    "id": 42,
@@ -655,10 +532,7 @@
    "price": 1000,
    "size": null,
    "img": "products/cat/p42.webp",
-   "thumb": "products/thumbs/p42.webp",
-   "offer": 900,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p42.webp"
   },
   {
    "id": 43,
@@ -667,10 +541,7 @@
    "price": 1500,
    "size": null,
    "img": "products/cat/p43.webp",
-   "thumb": "products/thumbs/p43.webp",
-   "offer": 1350,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p43.webp"
   },
   {
    "id": 44,
@@ -679,10 +550,7 @@
    "price": 1700,
    "size": null,
    "img": "products/cat/p44.webp",
-   "thumb": "products/thumbs/p44.webp",
-   "offer": 1530,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p44.webp"
   },
   {
    "id": 45,
@@ -691,10 +559,7 @@
    "price": 350,
    "size": null,
    "img": "products/cat/p45.webp",
-   "thumb": "products/thumbs/p45.webp",
-   "offer": 315,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p45.webp"
   },
   {
    "id": 46,
@@ -703,10 +568,7 @@
    "price": 450,
    "size": null,
    "img": "products/cat/p46.webp",
-   "thumb": "products/thumbs/p46.webp",
-   "offer": 405,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p46.webp"
   },
   {
    "id": 47,
@@ -715,10 +577,7 @@
    "price": 650,
    "size": null,
    "img": "products/cat/p47.webp",
-   "thumb": "products/thumbs/p47.webp",
-   "offer": 585,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p47.webp"
   },
   {
    "id": 48,
@@ -727,10 +586,7 @@
    "price": 350,
    "size": null,
    "img": "products/cat/p48.webp",
-   "thumb": "products/thumbs/p48.webp",
-   "offer": 315,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p48.webp"
   },
   {
    "id": 49,
@@ -739,10 +595,7 @@
    "price": 65,
    "size": null,
    "img": "products/cat/p49.webp",
-   "thumb": "products/thumbs/p49.webp",
-   "offer": 59,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p49.webp"
   },
   {
    "id": 50,
@@ -751,10 +604,7 @@
    "price": 850,
    "size": null,
    "img": "products/cat/p50.webp",
-   "thumb": "products/thumbs/p50.webp",
-   "offer": 765,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p50.webp"
   },
   {
    "id": 51,
@@ -763,10 +613,7 @@
    "price": 450,
    "size": null,
    "img": "products/cat/p51.webp",
-   "thumb": "products/thumbs/p51.webp",
-   "offer": 405,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p51.webp"
   },
   {
    "id": 52,
@@ -775,10 +622,7 @@
    "price": 300,
    "size": null,
    "img": "products/cat/p52.webp",
-   "thumb": "products/thumbs/p52.webp",
-   "offer": 270,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p52.webp"
   },
   {
    "id": 53,
@@ -787,10 +631,7 @@
    "price": 850,
    "size": null,
    "img": "products/cat/p53.webp",
-   "thumb": "products/thumbs/p53.webp",
-   "offer": 765,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p53.webp"
   },
   {
    "id": 54,
@@ -799,10 +640,7 @@
    "price": 450,
    "size": null,
    "img": "products/cat/p54.webp",
-   "thumb": "products/thumbs/p54.webp",
-   "offer": 405,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p54.webp"
   },
   {
    "id": 55,
@@ -811,10 +649,7 @@
    "price": 180,
    "size": null,
    "img": "products/cat/p55.webp",
-   "thumb": "products/thumbs/p55.webp",
-   "offer": 162,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p55.webp"
   },
   {
    "id": 56,
@@ -823,10 +658,7 @@
    "price": 150,
    "size": null,
    "img": "products/cat/p56.webp",
-   "thumb": "products/thumbs/p56.webp",
-   "offer": 135,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p56.webp"
   },
   {
    "id": 57,
@@ -835,10 +667,7 @@
    "price": 650,
    "size": null,
    "img": "products/cat/p57.webp",
-   "thumb": "products/thumbs/p57.webp",
-   "offer": 585,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p57.webp"
   },
   {
    "id": 58,
@@ -847,10 +676,7 @@
    "price": 150,
    "size": null,
    "img": "products/cat/p58.webp",
-   "thumb": "products/thumbs/p58.webp",
-   "offer": 135,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p58.webp"
   },
   {
    "id": 59,
@@ -859,10 +685,7 @@
    "price": 150,
    "size": null,
    "img": "products/cat/p59.webp",
-   "thumb": "products/thumbs/p59.webp",
-   "offer": 135,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p59.webp"
   },
   {
    "id": 60,
@@ -871,10 +694,7 @@
    "price": 150,
    "size": null,
    "img": "products/cat/p60.webp",
-   "thumb": "products/thumbs/p60.webp",
-   "offer": 135,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p60.webp"
   },
   {
    "id": 61,
@@ -883,10 +703,7 @@
    "price": 180,
    "size": null,
    "img": "products/cat/p61.webp",
-   "thumb": "products/thumbs/p61.webp",
-   "offer": 162,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p61.webp"
   },
   {
    "id": 62,
@@ -895,10 +712,7 @@
    "price": 230,
    "size": null,
    "img": "products/cat/p62.webp",
-   "thumb": "products/thumbs/p62.webp",
-   "offer": 207,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p62.webp"
   },
   {
    "id": 63,
@@ -907,10 +721,7 @@
    "price": 155,
    "size": null,
    "img": "products/cat/p63.webp",
-   "thumb": "products/thumbs/p63.webp",
-   "offer": 140,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p63.webp"
   },
   {
    "id": 64,
@@ -919,10 +730,7 @@
    "price": 120,
    "size": null,
    "img": "products/cat/p64.webp",
-   "thumb": "products/thumbs/p64.webp",
-   "offer": 108,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p64.webp"
   },
   {
    "id": 65,
@@ -931,10 +739,7 @@
    "price": 600,
    "size": null,
    "img": "products/cat/p65.webp",
-   "thumb": "products/thumbs/p65.webp",
-   "offer": 540,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p65.webp"
   },
   {
    "id": 66,
@@ -943,10 +748,7 @@
    "price": 900,
    "size": null,
    "img": "products/cat/p66.webp",
-   "thumb": "products/thumbs/p66.webp",
-   "offer": 810,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p66.webp"
   },
   {
    "id": 67,
@@ -955,10 +757,7 @@
    "price": 120,
    "size": null,
    "img": "products/cat/p67.webp",
-   "thumb": "products/thumbs/p67.webp",
-   "offer": 108,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p67.webp"
   },
   {
    "id": 68,
@@ -967,10 +766,7 @@
    "price": 125,
    "size": null,
    "img": "products/cat/p68.webp",
-   "thumb": "products/thumbs/p68.webp",
-   "offer": 113,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p68.webp"
   },
   {
    "id": 69,
@@ -979,10 +775,7 @@
    "price": 150,
    "size": null,
    "img": "products/cat/p69.webp",
-   "thumb": "products/thumbs/p69.webp",
-   "offer": 135,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p69.webp"
   },
   {
    "id": 70,
@@ -991,10 +784,7 @@
    "price": 150,
    "size": null,
    "img": "products/cat/p70.webp",
-   "thumb": "products/thumbs/p70.webp",
-   "offer": 135,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p70.webp"
   },
   {
    "id": 71,
@@ -1003,10 +793,7 @@
    "price": 55,
    "size": null,
    "img": "products/cat/p71.webp",
-   "thumb": "products/thumbs/p71.webp",
-   "offer": 50,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p71.webp"
   },
   {
    "id": 72,
@@ -1015,10 +802,7 @@
    "price": 95,
    "size": null,
    "img": "products/cat/p72.webp",
-   "thumb": "products/thumbs/p72.webp",
-   "offer": 86,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p72.webp"
   },
   {
    "id": 73,
@@ -1027,10 +811,7 @@
    "price": 190,
    "size": null,
    "img": "products/cat/p73.webp",
-   "thumb": "products/thumbs/p73.webp",
-   "offer": 171,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p73.webp"
   },
   {
    "id": 74,
@@ -1039,10 +820,7 @@
    "price": 165,
    "size": null,
    "img": "products/cat/p74.webp",
-   "thumb": "products/thumbs/p74.webp",
-   "offer": 149,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p74.webp"
   },
   {
    "id": 75,
@@ -1051,10 +829,7 @@
    "price": 240,
    "size": null,
    "img": "products/cat/p75.webp",
-   "thumb": "products/thumbs/p75.webp",
-   "offer": 216,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p75.webp"
   },
   {
    "id": 76,
@@ -1063,10 +838,7 @@
    "price": 195,
    "size": null,
    "img": "products/cat/p76.webp",
-   "thumb": "products/thumbs/p76.webp",
-   "offer": 176,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p76.webp"
   },
   {
    "id": 77,
@@ -1075,10 +847,7 @@
    "price": 95,
    "size": null,
    "img": "products/cat/p77.webp",
-   "thumb": "products/thumbs/p77.webp",
-   "offer": 86,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p77.webp"
   },
   {
    "id": 78,
@@ -1087,10 +856,7 @@
    "price": 6500,
    "size": null,
    "img": "products/cat/p78.webp",
-   "thumb": "products/thumbs/p78.webp",
-   "offer": 5850,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p78.webp"
   },
   {
    "id": 79,
@@ -1099,10 +865,7 @@
    "price": 2750,
    "size": null,
    "img": "products/cat/p79.webp",
-   "thumb": "products/thumbs/p79.webp",
-   "offer": 2475,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p79.webp"
   },
   {
    "id": 80,
@@ -1111,10 +874,7 @@
    "price": 1800,
    "size": null,
    "img": "products/cat/p80.webp",
-   "thumb": "products/thumbs/p80.webp",
-   "offer": 1620,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p80.webp"
   },
   {
    "id": 81,
@@ -1123,10 +883,7 @@
    "price": 650,
    "size": null,
    "img": "products/cat/p81.webp",
-   "thumb": "products/thumbs/p81.webp",
-   "offer": 585,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p81.webp"
   },
   {
    "id": 82,
@@ -1135,10 +892,7 @@
    "price": 1300,
    "size": null,
    "img": "products/cat/p82.webp",
-   "thumb": "products/thumbs/p82.webp",
-   "offer": 1170,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p82.webp"
   },
   {
    "id": 83,
@@ -1147,10 +901,7 @@
    "price": 900,
    "size": null,
    "img": "products/cat/p83.webp",
-   "thumb": "products/thumbs/p83.webp",
-   "offer": 810,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p83.webp"
   },
   {
    "id": 84,
@@ -1159,10 +910,7 @@
    "price": 1600,
    "size": null,
    "img": "products/cat/p84.webp",
-   "thumb": "products/thumbs/p84.webp",
-   "offer": 1440,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p84.webp"
   },
   {
    "id": 85,
@@ -1171,10 +919,7 @@
    "price": 2500,
    "size": null,
    "img": "products/cat/p85.webp",
-   "thumb": "products/thumbs/p85.webp",
-   "offer": 2250,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p85.webp"
   },
   {
    "id": 86,
@@ -1183,10 +928,7 @@
    "price": 2900,
    "size": null,
    "img": "products/cat/p86.webp",
-   "thumb": "products/thumbs/p86.webp",
-   "offer": 2610,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p86.webp"
   },
   {
    "id": 87,
@@ -1195,10 +937,7 @@
    "price": 500,
    "size": null,
    "img": "products/cat/p87.webp",
-   "thumb": "products/thumbs/p87.webp",
-   "offer": 450,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p87.webp"
   },
   {
    "id": 88,
@@ -1207,10 +946,7 @@
    "price": 1100,
    "size": null,
    "img": "products/cat/p88.webp",
-   "thumb": "products/thumbs/p88.webp",
-   "offer": 990,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p88.webp"
   },
   {
    "id": 89,
@@ -1219,10 +955,7 @@
    "price": 1150,
    "size": null,
    "img": "products/cat/p89.webp",
-   "thumb": "products/thumbs/p89.webp",
-   "offer": 1035,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p89.webp"
   },
   {
    "id": 90,
@@ -1231,10 +964,7 @@
    "price": 450,
    "size": null,
    "img": "products/cat/p90.webp",
-   "thumb": "products/thumbs/p90.webp",
-   "offer": 405,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p90.webp"
   },
   {
    "id": 91,
@@ -1243,10 +973,7 @@
    "price": 1150,
    "size": null,
    "img": "products/cat/p91.webp",
-   "thumb": "products/thumbs/p91.webp",
-   "offer": 1035,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p91.webp"
   },
   {
    "id": 92,
@@ -1255,10 +982,7 @@
    "price": 1150,
    "size": null,
    "img": "products/cat/p92.webp",
-   "thumb": "products/thumbs/p92.webp",
-   "offer": 1035,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p92.webp"
   },
   {
    "id": 93,
@@ -1267,10 +991,7 @@
    "price": 1250,
    "size": null,
    "img": "products/cat/p93.webp",
-   "thumb": "products/thumbs/p93.webp",
-   "offer": 1125,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p93.webp"
   },
   {
    "id": 94,
@@ -1279,10 +1000,7 @@
    "price": 1200,
    "size": null,
    "img": "products/cat/p94.webp",
-   "thumb": "products/thumbs/p94.webp",
-   "offer": 1080,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p94.webp"
   },
   {
    "id": 95,
@@ -1291,10 +1009,7 @@
    "price": 650,
    "size": null,
    "img": "products/cat/p95.webp",
-   "thumb": "products/thumbs/p95.webp",
-   "offer": 585,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p95.webp"
   },
   {
    "id": 96,
@@ -1303,10 +1018,7 @@
    "price": 6100,
    "size": null,
    "img": "products/cat/p96.webp",
-   "thumb": "products/thumbs/p96.webp",
-   "offer": 5490,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p96.webp"
   },
   {
    "id": 97,
@@ -1315,10 +1027,7 @@
    "price": 2400,
    "size": null,
    "img": "products/cat/p97.webp",
-   "thumb": "products/thumbs/p97.webp",
-   "offer": 2160,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p97.webp"
   },
   {
    "id": 98,
@@ -1327,10 +1036,7 @@
    "price": 1350,
    "size": null,
    "img": "products/cat/p98.webp",
-   "thumb": "products/thumbs/p98.webp",
-   "offer": 1215,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p98.webp"
   },
   {
    "id": 99,
@@ -1339,10 +1045,7 @@
    "price": 4800,
    "size": null,
    "img": "products/cat/p99.webp",
-   "thumb": "products/thumbs/p99.webp",
-   "offer": 4320,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p99.webp"
   },
   {
    "id": 100,
@@ -1351,10 +1054,7 @@
    "price": 2700,
    "size": null,
    "img": "products/cat/p100.webp",
-   "thumb": "products/thumbs/p100.webp",
-   "offer": 2430,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p100.webp"
   },
   {
    "id": 101,
@@ -1363,10 +1063,7 @@
    "price": 65,
    "size": null,
    "img": "products/cat/p101.webp",
-   "thumb": "products/thumbs/p101.webp",
-   "offer": 59,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p101.webp"
   },
   {
    "id": 102,
@@ -1375,10 +1072,7 @@
    "price": 25,
    "size": null,
    "img": "products/cat/p102.webp",
-   "thumb": "products/thumbs/p102.webp",
-   "offer": 23,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p102.webp"
   },
   {
    "id": 103,
@@ -1387,10 +1081,7 @@
    "price": 25,
    "size": null,
    "img": "products/cat/p103.webp",
-   "thumb": "products/thumbs/p103.webp",
-   "offer": 23,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p103.webp"
   },
   {
    "id": 104,
@@ -1399,10 +1090,7 @@
    "price": 55,
    "size": null,
    "img": "products/cat/p104.webp",
-   "thumb": "products/thumbs/p104.webp",
-   "offer": 50,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p104.webp"
   },
   {
    "id": 105,
@@ -1411,10 +1099,7 @@
    "price": 25,
    "size": null,
    "img": "products/cat/p105.webp",
-   "thumb": "products/thumbs/p105.webp",
-   "offer": 23,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p105.webp"
   },
   {
    "id": 106,
@@ -1423,10 +1108,7 @@
    "price": 15,
    "size": null,
    "img": "products/cat/p106.webp",
-   "thumb": "products/thumbs/p106.webp",
-   "offer": 14,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p106.webp"
   },
   {
    "id": 107,
@@ -1435,10 +1117,7 @@
    "price": 30,
    "size": null,
    "img": "products/cat/p107.webp",
-   "thumb": "products/thumbs/p107.webp",
-   "offer": 27,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p107.webp"
   },
   {
    "id": 108,
@@ -1447,10 +1126,7 @@
    "price": 20,
    "size": null,
    "img": "products/cat/p108.webp",
-   "thumb": "products/thumbs/p108.webp",
-   "offer": 18,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p108.webp"
   },
   {
    "id": 109,
@@ -1459,22 +1135,10 @@
    "price": 25,
    "size": null,
    "img": "products/cat/p109.webp",
-   "thumb": "products/thumbs/p109.webp",
-   "offer": 23,
-   "offerBy": "campaign",
-   "offerCampaign": "cmxjabip0210"
+   "thumb": "products/thumbs/p109.webp"
   }
  ],
- "campaigns": [
-  {
-   "id": "cmxjabip0210",
-   "active": true,
-   "title": "خصم الجولة",
-   "scope": "all",
-   "type": "percent",
-   "value": 10
-  }
- ],
+ "campaigns": [],
  "offers": [],
  "lastId": 111,
  "featured": [
