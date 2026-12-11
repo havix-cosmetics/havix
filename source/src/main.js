@@ -84,6 +84,11 @@ export function App() {
       className: "hv",
       ref: e,
       children: [
+        u.jsx("a", {
+          className: "hv-skip",
+          href: "#hv-main",
+          children: "تخطي إلى المحتوى",
+        }),
         u.jsx("svg", {
           className: "hv-defs",
           "aria-hidden": "true",
@@ -207,6 +212,10 @@ export function App() {
           ],
         }),
         s === "ready" ? u.jsx(CampaignBanner, {}) : null,
+        u.jsx("main", {
+          id: "hv-main",
+          className: "hv-main",
+          children:
         s !== "ready"
           ? u.jsx("section", {
               className: "hv-section hv-route",
@@ -425,6 +434,7 @@ export function App() {
                     className: "hv-section hv-route",
                     children: u.jsx(CheckoutPage, { cart: t, go: r, back: l }),
                   }),
+        }),
         u.jsx(Rule, {}),
         u.jsxs("footer", {
           className: "hv-foot",

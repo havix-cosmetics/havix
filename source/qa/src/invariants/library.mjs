@@ -145,7 +145,11 @@ async function more(page) {
     const sticky = [...document.querySelectorAll("*")].filter((e) => getComputedStyle(e).position === "fixed").map((e) => Math.round(e.getBoundingClientRect().height));
     const live = document.querySelectorAll('[aria-live],[role="status"],[role="alert"]').length;
     const fieldNoAuto = [...document.querySelectorAll("input:not([type=hidden])")].filter((e) => !e.getAttribute("autocomplete")).length;
-    const cards = [...document.querySelectorAll('[class*="card"]')].map((c) => Math.round(c.getBoundingClientRect().top));
+    // the same boxes the card checks use: [class*="card"] also matches .hv-card-name and friends,
+    // whose tops are not in visual order and used to be read as a layout bug
+    const cards = [...document.querySelectorAll('[class*="card"]')]
+      .filter((el) => [...el.classList].some((c) => /(^|-)card$/.test(c)))
+      .map((c) => Math.round(c.getBoundingClientRect().top));
     const ordered = cards.every((t, i) => i === 0 || t >= cards[i - 1] - 4);
     return {
       txt, waNums, waCount: wa.length, tel, badges, addBtns: addBtns.length,
@@ -235,16 +239,23 @@ async function more2(page) {
     const search = [...document.querySelectorAll("input")].find((i) => /بحث|ابحث|search/i.test((i.placeholder || "") + (i.type || "")));
     const cards = [...document.querySelectorAll('[class*="card"]')];
     const prices = cards.map((c) => { const t = (c.textContent || "").match(/([\d,]+)\s*ج\.م/); return t ? Number(t[1].replace(/,/g, "")) : null; }).filter((n) => n != null);
-    const tap = [...document.querySelectorAll("button,a[href]")].filter((e) => { const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.visibility !== "hidden" && !e.closest('[class*="card"]'); });
-    const smallTap = tap.filter((e) => { const r = e.getBoundingClientRect(); return r.height < 36 || r.width < 36; }).length;
+    // a small line can carry a bigger hit area in an absolutely positioned ::after (the site does
+    // exactly that for the small WhatsApp line), so such an element is not a small target
+    const pseudoHit = (e) => { const cs = getComputedStyle(e, "::after"); return cs.content !== "none" && cs.position === "absolute"; };
+    const tap = [...document.querySelectorAll("button,a[href]")].filter((e) => { const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.visibility !== "hidden" && !e.closest('[class*="card"]') && !pseudoHit(e); });
+    const smallTapList = tap
+      .filter((e) => { const r = e.getBoundingClientRect(); return r.height < 36 || r.width < 36; })
+      .map((e) => (e.className || e.tagName) + " " + Math.round(e.getBoundingClientRect().width) + "x" + Math.round(e.getBoundingClientRect().height) + " \"" + (e.textContent || "").trim().slice(0, 14) + "\"");
+    const smallTap = smallTapList.length;
     // the 1.2 floor is for body text: a display heading is set tight on purpose, so only text under
     // 24px is held to it (the same line the contrast check draws)
     const fs = [...document.querySelectorAll("p,span,li,div")]
       .filter((e) => e.children.length === 0 && (e.textContent || "").trim().length > 2)
       .slice(0, 80)
-      .map((e) => { const cs2 = getComputedStyle(e); const size = parseFloat(cs2.fontSize); return { ratio: parseFloat(cs2.lineHeight) / size, size }; })
-      .filter((x) => !isNaN(x.ratio) && x.size < 24)
-      .map((x) => x.ratio);
+      .map((e) => { const cs2 = getComputedStyle(e); const size = parseFloat(cs2.fontSize); return { ratio: parseFloat(cs2.lineHeight) / size, size, what: (e.className || e.tagName) + " \"" + (e.textContent || "").trim().slice(0, 14) + "\"" }; })
+      .filter((x) => !isNaN(x.ratio) && x.size < 24);
+    const tightText = fs.filter((x) => x.ratio < 1.2).slice(0, 3).map((x) => x.ratio.toFixed(2) + " " + x.what);
+    const lineRatios = fs.map((x) => x.ratio);
     const og = (p) => q('meta[property="' + p + '"]')?.getAttribute("content") || null;
     const main = document.querySelectorAll("main").length, nav = document.querySelectorAll("nav,header").length;
     const skip = [...document.querySelectorAll("a")].some((a) => /تخطي|تخطى|skip/i.test(a.textContent || ""));
@@ -253,7 +264,7 @@ async function more2(page) {
     const errAr = errors.every((t) => /[\u0600-\u06FF]/.test(t) && t.length > 5);
     const placeholderAr = fields.filter((f) => f.placeholder).every((f) => /[\u0600-\u06FF]/.test(f.placeholder) || f.type === "tel");
     return { fieldCount: fields.length, govOptions: gov ? gov.options.length : 0, errors, hasSearch: !!search, searchPh: search?.placeholder || "",
-      priceInts: prices.every((n) => Number.isInteger(n)), cardCount: cards.length, smallTap, lineHeights: fs,
+      priceInts: prices.every((n) => Number.isInteger(n)), cardCount: cards.length, smallTap, smallTapList: smallTapList.slice(0, 4), lineHeights: lineRatios, tightText: tightText,
       ogImage: og("og:image"), ogTitle: og("og:title"), ogDesc: og("og:description"), main, nav, skip, current, ltrInputs, errAr, placeholderAr,
       favicon: !!document.querySelector('link[rel*="icon"]'), robots: (q('meta[name="robots"]')?.getAttribute("content") || ""),
       fonts: getComputedStyle(document.body).fontFamily, cardSrcs: cards.map((c) => c.querySelector("img")?.getAttribute("src")).filter(Boolean),
@@ -276,8 +287,8 @@ const extra2 = [
   { id: "search: a search box exists with an Arabic hint", run: (f) => !f.hasSearch || /[\u0600-\u06FF]/.test(f.searchPh) || "English search hint" },
   { id: "long catalogue: a surface never renders more than 300 cards", run: (f) => f.cardCount <= 300 || f.cardCount + " cards at once" },
   { id: "numbers: prices are whole numbers", run: (f) => f.priceInts || "a card price is not an integer" },
-  { id: "a11y: tap targets are at least 36px outside cards", run: (f) => f.smallTap === 0 || f.smallTap + " small targets" },
-  { id: "type: line height is at least 1.2", run: (f) => f.lineHeights.every((n) => n >= 1.2) || "tight line height" },
+  { id: "a11y: tap targets are at least 36px outside cards", run: (f) => f.smallTap === 0 || f.smallTap + " small targets: " + f.smallTapList.join(" | ") },
+  { id: "type: line height is at least 1.2", run: (f) => f.lineHeights.every((n) => n >= 1.2) || "tight line height: " + f.tightText.join(" | ") },
   { id: "meta: og:image is an absolute URL", run: (f) => !f.ogImage || /^https?:/.test(f.ogImage) || "relative og:image" },
   { id: "meta: og:title is present", run: (f) => !!f.ogTitle || "no og:title" },
   { id: "meta: og:description is present", run: (f) => !!f.ogDesc || "no og:description" },
@@ -288,7 +299,7 @@ const extra2 = [
   { id: "a11y: a skip link exists for keyboard users", run: (f) => f.skip || "no skip link" },
   { id: "a11y: the active nav item is marked", run: (f) => f.current >= 0 || "no aria-current" },
   { id: "content: two cards never share one photo", run: (f) => new Set(f.cardSrcs).size === f.cardSrcs.length || "duplicate card photo" },
-  { id: "content: card photos are all present", run: (f) => f.cardSrcs.length > 0 || "cards without a photo" },
+  { id: "content: card photos are all present", run: (f) => f.cardCount === 0 || f.cardSrcs.length > 0 || "cards without a photo" },
   { id: "rtl: the html element declares Arabic", run: (f) => f.langAttr === "ar" || "lang=" + f.langAttr },
 ];
 const extra3 = [

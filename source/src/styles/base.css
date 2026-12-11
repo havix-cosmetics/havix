@@ -86,6 +86,8 @@ body {
   line-height: 1;
 }
 .hv-brand-word {
+  /* a single word, so the extra leading cannot move anything, and the 1.2 floor holds */
+  line-height: 1.2;
   font-family: var(--hv-serif);
   font-weight: 400;
   font-size: clamp(20px, 5.6vw, 24px);
@@ -183,4 +185,25 @@ body {
 }
 .hv-hero-copy > *:nth-child(4) {
   animation-delay: 0.38s;
+}
+
+/* The skip link is out of sight until it is focused: a keyboard user reaches the content
+   without tabbing through the header on every page. */
+.hv-skip {
+  position: absolute;
+  inset-inline-start: 12px;
+  top: -60px;
+  z-index: 100;
+  background: #14100f;
+  color: #f4e7e2;
+  padding: 10px 16px;
+  border-radius: 10px;
+  text-decoration: none;
+  transition: top 0.15s ease;
+}
+.hv-skip:focus {
+  top: 12px;
+}
+.hv-main {
+  display: block;
 }

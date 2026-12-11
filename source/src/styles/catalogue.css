@@ -347,6 +347,9 @@
   margin: 0;
 }
 .hv-foot-link {
+  /* a footer link is a tap target too: the box has to be at least 36px tall */
+  display: inline-block;
+  padding: 7px 2px;
   font-size: 13px;
   color: var(--hv-text-2);
   text-decoration: none;
