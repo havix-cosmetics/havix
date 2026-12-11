@@ -49,3 +49,17 @@ for (const entry of fs.readdirSync(dist)) {
   fs.cpSync(path.join(dist, entry), path.join(target, entry), { recursive: true });
 }
 console.log("published dist ->", target, "(products.json and products/ left untouched)");
+
+// The order function has to sit at the repository root: that is the only place the host turns a
+// file into /api/order. It is copied from source/api/, with its pricing import pointed at the
+// repo's copy of the pricing module, and the catalogue it prices from placed next to it.
+const apiOut = path.join(target, "api");
+fs.rmSync(apiOut, { recursive: true, force: true });
+fs.mkdirSync(apiOut, { recursive: true });
+fs.writeFileSync(
+  path.join(apiOut, "order.js"),
+  fs.readFileSync("api/order.js", "utf8").replace('"../public/pricing.js"', '"../source/public/pricing.js"'),
+);
+fs.copyFileSync("api/catalogue.json", path.join(apiOut, "catalogue.json"));
+fs.writeFileSync(path.join(apiOut, "package.json"), JSON.stringify({ type: "module" }, null, 2) + "\n");
+console.log("published api/order.js, api/catalogue.json, api/package.json ->", apiOut);
