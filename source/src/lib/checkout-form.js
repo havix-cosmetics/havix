@@ -1,6 +1,5 @@
 // The checkout form: the governorates he delivers to, the empty form, and the rules a form
 // has to pass before an order can be sent.
-import { normalizePhone } from "./phone.js";
 
 export const GOVERNORATES = [
     "القاهرة",
@@ -40,8 +39,7 @@ export const EMPTY_FORM = { name: "", phone: "", governorate: "", address: "", n
 export function validateCheckout(e) {
   const t = {};
   e.name.trim().length < 2 && (t.name = "اكتب اسمك بالكامل");
-  const n = normalizePhone(e.phone);
-  (!/^\d{10,15}$/.test(n)) && (t.phone = "رقم موبايل، من 10 ل 15 رقم");
+  e.phone.trim() === "" && (t.phone = "اكتب رقم الموبايل");
   e.address.trim() === "" && (t.address = "اكتب العنوان");
   return t;
 }

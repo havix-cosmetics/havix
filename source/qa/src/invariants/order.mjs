@@ -48,7 +48,7 @@ export async function checkOrder() {
       if (sent[0].lines[0].qty !== 2 || sent[0].lines[0].total !== price.lines[0].total)
         problems.push("order: forwarded line is not the recomputed one");
       checks++;
-      if (!/^'\d/.test(sent[0].phone)) problems.push("order: the phone was not kept as text — " + sent[0].phone);
+      if (sent[0].phone !== "'" + base.phone) problems.push("order: the phone was not stored as typed — " + sent[0].phone);
       checks++;
       if (sent[0].name !== good.name && sent[0].lines[0].name !== good.name)
         problems.push("order: the product name did not come from the catalogue");
@@ -96,6 +96,16 @@ export async function checkOrder() {
     if (cleanText("-2+2", 50) !== "'-2+2") problems.push("order: cleanText lets a leading minus through");
     checks++;
     if (cleanText("حسين", 60) !== "حسين") problems.push("order: cleanText changes ordinary text");
+
+    // 4b. a phone written any way at all is stored exactly as typed
+    for (const phone of ["0100 000 0000", "+20 (0)100-000-0000", "abc", "٠١٠٠٠٠٠٠٠٠٠"]) {
+      sent = [];
+      const typed = await call({ ...base, phone, lines: [{ id: good.id, qty: 2 }] }, "2.2.3." + phone.length);
+      checks++;
+      if (typed.status !== 200) problems.push("order: the phone " + JSON.stringify(phone) + " was refused");
+      checks++;
+      if (!sent.length || sent[0].phone !== "'" + phone) problems.push("order: the phone " + JSON.stringify(phone) + " was not stored as typed");
+    }
 
     // 5. unknown product, silly quantity, unknown field, oversized body
     sent = [];

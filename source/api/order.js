@@ -12,7 +12,7 @@ const MAX_LINES = 30;
 const MAX_QTY = 20;
 const MAX_PER_WINDOW = 5;
 const WINDOW_MS = 60000;
-const FIELD_MAX = { name: 60, phone: 20, governorate: 40, address: 200, notes: 300 };
+const FIELD_MAX = { name: 60, phone: 40, governorate: 40, address: 200, notes: 300 };
 // message and at are what older copies of the page still send; they are accepted and dropped
 const ALLOWED = ["name", "phone", "governorate", "address", "notes", "lines", "total", "message", "at"];
 const hits = new Map();
@@ -115,8 +115,7 @@ export default async function handler(req, res) {
   }
 
   if (typeof body.name !== "string" || body.name.trim().length < 2) return res.status(400).json({ ok: false, error: "missing name" });
-  const phoneDigits = String(body.phone == null ? "" : body.phone).replace(/\D/g, "");
-  if (phoneDigits.length < 10 || phoneDigits.length > 15) return res.status(400).json({ ok: false, error: "bad phone" });
+  if (typeof body.phone !== "string" || body.phone.trim() === "") return res.status(400).json({ ok: false, error: "missing phone" });
   for (const f of ["governorate", "address", "notes"]) {
     if (body[f] != null && typeof body[f] !== "string") return res.status(400).json({ ok: false, error: "bad " + f });
   }
@@ -131,7 +130,9 @@ export default async function handler(req, res) {
   const payload = {
     name: cleanText(body.name, FIELD_MAX.name),
     // a leading apostrophe keeps Sheets from turning the number into 1555036015 and dropping the 0
-    phone: "'" + phoneDigits,
+    // stored exactly as typed; a single leading apostrophe only stops Sheets treating it as a
+    // number (or a formula, when it starts with +), and cleanText may already have added one
+    phone: (function (t) { return t.startsWith("'") ? t : "'" + t; })(cleanText(body.phone, FIELD_MAX.phone)),
     governorate: cleanText(body.governorate, FIELD_MAX.governorate),
     address: cleanText(body.address, FIELD_MAX.address),
     notes: cleanText(body.notes, FIELD_MAX.notes),

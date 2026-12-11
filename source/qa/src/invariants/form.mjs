@@ -18,14 +18,15 @@ export function checkForm() {
     checks++;
     if (!bad({ name })) problems.push("form: the name " + JSON.stringify(name) + " was accepted");
   }
-  const phones = ["01000000000", "0100 000 0000", "0100-000-0000", "+201000000000", "00201000000000", "٠١٠٠٠٠٠٠٠٠٠"];
+  // any writing of a number passes: no length rule, no prefix rule, no conversion
+  const phones = ["01000000000", "0100 000 0000", "0100-000-0000", "+201000000000", "00201000000000", "٠١٠٠٠٠٠٠٠٠٠", "1", "abc", "(010) 00"];
   for (const phone of phones) {
     checks++;
     if (!ok({ phone })) problems.push("form: the phone " + JSON.stringify(phone) + " was refused");
   }
-  for (const phone of ["0100000", "", "abcdefghij"]) {
+  for (const phone of ["", " "]) {
     checks++;
-    if (!bad({ phone })) problems.push("form: the phone " + JSON.stringify(phone) + " was accepted");
+    if (!bad({ phone })) problems.push("form: the empty phone " + JSON.stringify(phone) + " was accepted");
   }
   checks++;
   if (!ok({ address: "12 St, Tanta" })) problems.push("form: an English address was refused");
