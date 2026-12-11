@@ -1,0 +1,157 @@
+// The head follows the route: title, description, canonical, the share tags and the
+// structured data. The static /p/N.html pages carry their own head; when a visitor moves
+// inside the app the hash route changes and none of that used to follow, so every product
+// looked like the home page to a tab, a share preview and a crawler.
+import { ce, Vn } from "../lib/format.js";
+import { getSettings } from "./settings.js";
+import { effectivePrice, stockOf } from "../catalog/price-view.js";
+
+// ---- head: the title, description and canonical follow the route --------------------
+// The static /p/N.html pages carry their own head; when the visitor moves inside the app
+// (hash routes) nothing used to change, so every product looked like the home page to a
+// browser tab, to a share preview and to a crawler. This keeps them in step.
+const HOME_HEAD = {
+  title: "HAVIX | بروتينات وأجهزة ومستلزمات الصالونات",
+  // the count comes from the catalog, so it cannot go stale when he adds or removes products
+  desc: (n) =>
+    n > 0
+      ? "HAVIX: بروتينات علاجية للشعر، أجهزة، مستلزمات صالونات ومجموعات عناية. " +
+        ce(String(n)) +
+        " منتج بسعر واضح، وتوصيل لكل محافظات مصر، والطلب على واتساب."
+      : "HAVIX: بروتينات علاجية للشعر، أجهزة، مستلزمات صالونات ومجموعات عناية. أسعار واضحة على كل منتج، وتوصيل لكل محافظات مصر، والطلب على واتساب.",
+};
+
+function pageOrigin() {
+  const link = document.head.querySelector('link[rel="canonical"]');
+  try {
+    if (link && link.href) return new URL(link.href).origin;
+  } catch (e) {}
+  return window.location.origin;
+}
+
+function putMeta(selector, create, attr, value) {
+  let el = document.head.querySelector(selector);
+  if (!value) {
+    if (el) el.remove();
+    return;
+  }
+  if (!el) {
+    el = create();
+    document.head.appendChild(el);
+  }
+  el.setAttribute(attr, value);
+}
+
+function setLd(type, obj) {
+  const scripts = [...document.head.querySelectorAll('script[type="application/ld+json"]')];
+  let found = null;
+  for (const s of scripts) {
+    let j = null;
+    try {
+      j = JSON.parse(s.textContent);
+    } catch (e) {
+      continue;
+    }
+    if (j && j["@type"] === type) {
+      found = s;
+      break;
+    }
+  }
+  if (!obj) {
+    if (found) found.remove();
+    return;
+  }
+  if (!found) {
+    found = document.createElement("script");
+    found.type = "application/ld+json";
+    document.head.appendChild(found);
+  }
+  found.textContent = JSON.stringify(obj);
+}
+
+export function applyHead(route, product) {
+  const origin = pageOrigin();
+  const meta = () =>
+    document.createElement("meta");
+  const isProduct = route.name === "product" && product;
+  let title = HOME_HEAD.title,
+    desc = HOME_HEAD.desc((getSettings().products || []).length),
+    url = origin + "/",
+    img = origin + "/og-image.jpg",
+    robots = "index,follow";
+  if (isProduct) {
+    const size = product.size ? " " + product.size : "";
+    const price = effectivePrice(product);
+    title = product.name + size + " | HAVIX";
+    desc =
+      "HAVIX — " +
+      product.name +
+      (product.size ? "، " + product.size : "") +
+      ". " +
+      product.cat +
+      "." +
+      (price != null ? " السعر " + Vn(price) + " جنيه." : "") +
+      " توصيل لكل محافظات مصر والطلب على واتساب.";
+    url = origin + "/p/" + product.id;
+    img =
+      origin +
+      "/" +
+      String(product.img || "").replace(/^https?:\/\/[^/]+/, "").replace(/^\/+/, "");
+  } else if (route.name === "cart") {
+    title = "السلة | HAVIX";
+    desc = "سلة الطلب في HAVIX: راجع القطع، وكمّل الطلب على واتساب.";
+    robots = "noindex,follow";
+  } else if (route.name === "checkout") {
+    title = "إتمام الطلب | HAVIX";
+    desc = "إتمام الطلب في HAVIX على واتساب.";
+    robots = "noindex,follow";
+  }
+  document.title = title;
+  putMeta('meta[name="description"]', meta, "content", desc);
+  putMeta('meta[name="robots"]', meta, "content", robots);
+  putMeta('link[rel="canonical"]', () => document.createElement("link"), "href", url);
+  putMeta('meta[property="og:title"]', meta, "content", title);
+  putMeta('meta[property="og:description"]', meta, "content", desc);
+  putMeta('meta[property="og:url"]', meta, "content", url);
+  putMeta('meta[property="og:image"]', meta, "content", img);
+  setLd("Organization", {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: "HAVIX",
+    url: origin + "/",
+    logo: origin + "/og-image.jpg",
+    areaServed: "EG",
+  });
+  setLd(
+    "Product",
+    isProduct
+      ? {
+          "@context": "https://schema.org",
+          "@type": "Product",
+          name: product.name + (product.size ? " " + product.size : ""),
+          image: [img],
+          description: desc,
+          category: product.cat,
+          sku: String(product.id),
+          brand: { "@type": "Brand", name: "HAVIX" },
+          ...(effectivePrice(product) != null
+            ? {
+                offers: {
+                  "@type": "Offer",
+                  price: effectivePrice(product),
+                  priceCurrency: "EGP",
+                  availability:
+                    stockOf(product) === "out"
+                      ? "https://schema.org/OutOfStock"
+                      : stockOf(product) === "last"
+                        ? "https://schema.org/LimitedAvailability"
+                        : "https://schema.org/InStock",
+                  itemCondition: "https://schema.org/NewCondition",
+                  url: url,
+                },
+              }
+            : {}),
+        }
+      : null,
+  );
+}
