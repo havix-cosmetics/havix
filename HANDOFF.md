@@ -1,0 +1,115 @@
+# HANDOFF — HAVIX
+
+Everything here is state, not a plan. No secrets, no endpoint URLs, no keys: those live in the
+server environment (see "What is waiting" below) and nowhere in this repo.
+
+## Where the work lives
+
+- Branch: `rebuild-from-source`
+- Last commit before this file: `9373dc7` (orders: server prices the order, limits, formula-safe text, shared secret)
+- Repo layout: the published site sits at the root (`index.html`, `p/*.html`, `assets/`), the source
+  that produces it sits in `source/`, and the QA harness sits in `source/qa/`.
+- The site itself: Vite + React, catalogue-driven. `source/public/products.json` is the single source
+  of truth and is owned by the admin screen; the build refuses to overwrite it.
+
+## Build, publish, push
+
+From `source/`:
+
+```
+npm run build          # vite build -> vite ssr -> scripts/prerender.mjs -> scripts/gen-pages.mjs
+node scripts/publish.mjs /tmp/havix
+```
+
+Then copy the source into the repo copy and commit:
+
+```
+rsync -a --delete --exclude node_modules --exclude dist --exclude dist-ssr --exclude dist-dev \
+  ./ /tmp/havix/source/
+cd /tmp/havix && git add -A && git commit -m "..."
+```
+
+Push with a GitHub token read from the vault inside the command that uses it (never echoed).
+The browser walks serve `/tmp/havix` (the published copy), not `dist`, so republish after every build
+or the batches measure stale files.
+
+## Checks, by name
+
+Run from `source/qa/`:
+
+```
+node cli.mjs props      # 8 quantified properties + differential vs the site's pricing module
+node cli.mjs shell      # 5: the generated shell carries the first cards, no hand-written HTML
+node cli.mjs sheet      # 5: header row, sequential unique numbers, empty order refused, secret refused
+node cli.mjs endpoint   # 9: no invented order numbers, url+secret from env only, nothing secret in the repo
+node cli.mjs order      # 25: forged total, browser-priced line, formula name, unknown product, qty cap,
+                        #     oversized body, unknown field, rate limit, secret sent, sheet url not shipped
+```
+
+Browser walk (needs Chrome at /usr/bin/google-chrome):
+
+```
+N=4 STEPS=45 BASE=NNNN ./batch.sh
+```
+
+Test harnesses used during the work lived in `/tmp` (`ordertest.mjs`, `gas-test.mjs`, `cls.mjs`,
+`perf2.mjs`, `reqs.mjs`, `conf.mjs`, `append2.mjs`, `hyd2.mjs`, `diff2.mjs`). They are scratch, not
+part of the repo; rebuild them if needed. `hyd2.mjs` used to point at `dist-dev`, which made an old
+build look broken — it now points at `dist`.
+
+## Done and measured
+
+- CLS: 0.7495 -> 0.0027 (home) and 0.7476 -> 0.0029 (product page). First clickable card 3,598 ms ->
+  1,811 ms on 4G. After trimming the shell to 8 cards: 685 kB / 25 requests, FCP/LCP 2,064 ms,
+  TBT 543 ms, CLS 0.0005.
+- Hydration: the page is prerendered and the client mounts with `createRoot`, not `hydrateRoot`. The
+  console is clean (0 errors) on the current build. `hydrateRoot` produced React #418/#423 because the
+  generated HTML can never match: image URLs are resolved through `import.meta.url` at render time.
+- Type floor is a real 12px (`max(12px, ...)`); the root font is 15.5px, so `0.75rem` was 11.6px.
+- Order pipeline: POST to `/api/order` first, WhatsApp second. If the sheet refuses, the customer sees
+  the failure state and a WhatsApp button, and no order number. A 20-line cart sends a 1,004-character
+  summary link instead of a ~4,300-character message.
+- `api/order.js`: prices every line from `api/catalogue.json` (generated from `products.json` by
+  `scripts/gen-api-catalogue.mjs`, wired into the build), rejects a total that disagrees, rejects
+  unknown products and out-of-stock lines, caps 30 lines / qty 20 / 8 kB body, allows only known fields,
+  rate-limits 5 orders per minute per address (per server instance — a distributed flood can spread
+  across instances), and neutralises leading `= + - @` in every customer text field before it can reach
+  Sheets as a formula. Field caps: name 60, phone 20, governorate 40, address 200, notes 300.
+- The sheet url and the shared secret come from `ORDER_ENDPOINT` and `ORDER_SECRET` only. Nothing about
+  them is committed; `api/order-endpoint.json` is gitignored and the `endpoint` check fails if a
+  secret-shaped string or a live `script.google.com/macros` url appears in a tracked file.
+- Apps Script: a standalone project in the owner's Drive, deployment "HAVIX orders", Web app,
+  Execute as Me, Who has access Anyone. It uses `SpreadsheetApp.openById` (standalone, not bound), so
+  the sheet tab must stay named «الطلبات». It refuses any request whose `secret` does not match, before
+  touching the sheet, then appends the row and returns the order number under a script lock.
+- Sheet «طلبات HAVIX» on hussein.mostafa.dev@gmail.com, tab «الطلبات», ten-column header. Not shared
+  with anyone.
+
+## What is waiting
+
+1. Two Vercel environment variables, Production and Preview: `ORDER_ENDPOINT` (the web app `/exec`
+   url) and `ORDER_SECRET` (the shared secret), then a redeploy. The owner has to add them; there is no
+   Vercel tool connected and no Vercel credential in the vault.
+2. After that: place one real order on the site, confirm the row appears in the sheet and the order
+   number is shown to the customer, and screenshot both.
+
+## Open, not started
+
+- One build-time-only React warning: `Each child in a list should have a unique "key" prop`, printed by
+  the prerender step, never seen in the browser. The exact element was not pinned down; a `key` was
+  added to the related-products `li` in `src/pages/Product.jsx`, which did not silence it.
+- Remaining browser-walk batches over the state graph.
+- The Gmail integration returns HTTP 401 (invalid token) as of 2026-12-11; mail was read through the
+  signed-in browser instead. Reconnecting the account is the fix.
+
+## Decisions worth keeping
+
+- The customer's browser never decides money: name, unit price and line total are recomputed server-side.
+- Customer text is cleaned server-side rather than in the sheet script, so the owner never has to
+  repaste it for that reason.
+- The sheet script carries the shared secret as a constant and refuses everything else first; a
+  request that fails the secret check must not write a row.
+- Do not sign out of the Google session in the browser: the owner asked to keep it for the next day.
+- Do not add a second authenticator or change any security setting on the owner's accounts without his
+  explicit agreement.
+- A check that disagrees with a screenshot is the check's fault until proven otherwise.
