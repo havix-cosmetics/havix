@@ -1212,3 +1212,37 @@ if (token) {
     });
 }
 
+
+// ---- the back arrow at the top of the screen -------------------------------------------------
+// It does exactly what the button at the bottom of the current screen does, so where "back" goes is
+// still decided in one place and the arrow only mirrors it. The bottom buttons stay where they are.
+const BACK_TARGETS = [
+  ["editor", "cancelEdit"],
+  ["campaign", "cBack"],
+  ["featured", "featBack"],
+  ["activity", "aBack"],
+];
+
+function syncBackTop() {
+  const arrow = $("backTop");
+  if (!arrow) return;
+  const hit = BACK_TARGETS.find(([panel, btn]) => {
+    const p = $(panel), b = $(btn);
+    return p && b && !p.classList.contains("hidden");
+  });
+  arrow.dataset.target = hit ? hit[1] : "";
+  arrow.classList.toggle("hidden", !hit);
+}
+
+const backArrow = $("backTop");
+if (backArrow) {
+  backArrow.addEventListener("click", () => {
+    const target = $(backArrow.dataset.target || "");
+    if (target && !target.classList.contains("hidden")) target.click();
+  });
+  ["app", "editor", "campaign", "featured", "activity"].forEach((id) => {
+    const panel = $(id);
+    if (panel) new MutationObserver(syncBackTop).observe(panel, { attributes: true, attributeFilter: ["class"] });
+  });
+  syncBackTop();
+}
