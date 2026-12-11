@@ -1087,118 +1087,7 @@ function renderFeatured() {
       ]),
     );
   }
-  
-// ---- the featured grid on the catalogue page ---------------------------------
-// A different thing from the strip above: this is the section inside /catalog. He picks the
-// products himself, in his order, from the whole catalogue and in any number. An empty pick
-// means the section does not render at all.
-let cf = [];
-let cfDirty = false;
-
-function openCatFeat() {
-  cf = Array.isArray(data.catalogFeatured)
-    ? data.catalogFeatured.filter((id) => data.products.some((p) => p.id === id))
-    : [];
-  cfDirty = false;
-  $("cfSearch").value = "";
-  renderCatFeat();
-  hide("app");
-  show("catFeat");
-  window.scrollTo({ top: 0 });
-}
-
-function closeCatFeat() {
-  hide("catFeat");
-  show("app");
-}
-
-function renderCatFeat() {
-  $("cfCount").textContent = String(cf.length);
-  const chosen = $("cfChosen");
-  chosen.replaceChildren();
-  if (!cf.length) {
-    const empty = document.createElement("p");
-    empty.className = "hint";
-    empty.textContent = "مفيش اختيار. القسم مش هيظهر في صفحة الكتالوج لحد ما تختار.";
-    chosen.append(empty);
-  }
-  cf.forEach((id, index) => {
-    const product = data.products.find((p) => p.id === id);
-    if (!product) return;
-    const up = featButton("▲", () => {
-      if (index === 0) return;
-      [cf[index - 1], cf[index]] = [cf[index], cf[index - 1]];
-      cfDirty = true;
-      renderCatFeat();
-    }, true);
-    const down = featButton("▼", () => {
-      if (index === cf.length - 1) return;
-      [cf[index + 1], cf[index]] = [cf[index], cf[index + 1]];
-      cfDirty = true;
-      renderCatFeat();
-    }, true);
-    const remove = featButton("شيل", () => {
-      cf = cf.filter((x) => x !== id);
-      cfDirty = true;
-      renderCatFeat();
-    }, true);
-    chosen.append(featRow(product, [up, down, remove]));
-  });
-  const list = $("cfList");
-  list.replaceChildren();
-  const query = ($("cfSearch").value || "").trim();
-  const rest = data.products
-    .filter(
-      (p) =>
-        !cf.includes(p.id) &&
-        (!query || p.name.includes(query) || (p.cat || "").includes(query)),
-    )
-    .slice(0, 60);
-  if (!rest.length) {
-    const empty = document.createElement("p");
-    empty.className = "hint";
-    empty.textContent = "مفيش منتج مطابق.";
-    list.append(empty);
-  }
-  for (const product of rest) {
-    list.append(
-      featRow(product, [
-        featButton("ضيف", () => {
-          cf.push(product.id);
-          cfDirty = true;
-          renderCatFeat();
-        }),
-      ]),
-    );
-  }
-  $("cfSave").disabled = !cfDirty;
-  $("cfSave").textContent = cfDirty ? "احفظ المختارات" : "محفوظ";
-}
-
-$("openCatFeat").addEventListener("click", openCatFeat);
-$("cfBack").addEventListener("click", closeCatFeat);
-$("cfSearch").addEventListener("input", renderCatFeat);
-$("cfClear").addEventListener("click", () => {
-  cf = [];
-  cfDirty = true;
-  renderCatFeat();
-});
-$("cfSave").addEventListener("click", async () => {
-  $("cfSave").disabled = true;
-  try {
-    await commit((next) => {
-      next.catalogFeatured = [...cf];
-    }, "admin: catalogue featured picks");
-    cfDirty = false;
-    renderCatFeat();
-    say("مختارات الكتالوج اتحفظت. الموقع بيتحدث في خلال دقيقتين.");
-  } catch (error) {
-    say("الحفظ فشل: " + error.message, true);
-    $("cfSave").disabled = false;
-  }
-});
-
-$("featSave").disabled = !featDirty;
+  $("featSave").disabled = !featDirty;
   $("featSave").textContent = featDirty ? "احفظ المختارات" : "محفوظ";
 }
 
@@ -1325,6 +1214,117 @@ if (token) {
       token = "";
     });
 }
+
+
+// ---- the featured grid on the catalogue page ---------------------------------
+// A different thing from the strip above: this is the section inside /catalog. He picks the
+// products himself, in his order, from the whole catalogue and in any number. An empty pick
+// means the section does not render at all.
+let cf = [];
+let cfDirty = false;
+
+function openCatFeat() {
+  cf = Array.isArray(data.catalogFeatured)
+    ? data.catalogFeatured.filter((id) => data.products.some((p) => p.id === id))
+    : [];
+  cfDirty = false;
+  $("cfSearch").value = "";
+  renderCatFeat();
+  hide("app");
+  show("catFeat");
+  window.scrollTo({ top: 0 });
+}
+
+function closeCatFeat() {
+  hide("catFeat");
+  show("app");
+}
+
+function renderCatFeat() {
+  $("cfCount").textContent = String(cf.length);
+  const chosen = $("cfChosen");
+  chosen.replaceChildren();
+  if (!cf.length) {
+    const empty = document.createElement("p");
+    empty.className = "hint";
+    empty.textContent = "مفيش اختيار. القسم مش هيظهر في صفحة الكتالوج لحد ما تختار.";
+    chosen.append(empty);
+  }
+  cf.forEach((id, index) => {
+    const product = data.products.find((p) => p.id === id);
+    if (!product) return;
+    const up = featButton("▲", () => {
+      if (index === 0) return;
+      [cf[index - 1], cf[index]] = [cf[index], cf[index - 1]];
+      cfDirty = true;
+      renderCatFeat();
+    }, true);
+    const down = featButton("▼", () => {
+      if (index === cf.length - 1) return;
+      [cf[index + 1], cf[index]] = [cf[index], cf[index + 1]];
+      cfDirty = true;
+      renderCatFeat();
+    }, true);
+    const remove = featButton("شيل", () => {
+      cf = cf.filter((x) => x !== id);
+      cfDirty = true;
+      renderCatFeat();
+    }, true);
+    chosen.append(featRow(product, [up, down, remove]));
+  });
+  const list = $("cfList");
+  list.replaceChildren();
+  const query = ($("cfSearch").value || "").trim();
+  const rest = data.products
+    .filter(
+      (p) =>
+        !cf.includes(p.id) &&
+        (!query || p.name.includes(query) || (p.cat || "").includes(query)),
+    )
+    .slice(0, 60);
+  if (!rest.length) {
+    const empty = document.createElement("p");
+    empty.className = "hint";
+    empty.textContent = "مفيش منتج مطابق.";
+    list.append(empty);
+  }
+  for (const product of rest) {
+    list.append(
+      featRow(product, [
+        featButton("ضيف", () => {
+          cf.push(product.id);
+          cfDirty = true;
+          renderCatFeat();
+        }),
+      ]),
+    );
+  }
+  $("cfSave").disabled = !cfDirty;
+  $("cfSave").textContent = cfDirty ? "احفظ المختارات" : "محفوظ";
+}
+
+$("openCatFeat").addEventListener("click", openCatFeat);
+$("cfBack").addEventListener("click", closeCatFeat);
+$("cfSearch").addEventListener("input", renderCatFeat);
+$("cfClear").addEventListener("click", () => {
+  cf = [];
+  cfDirty = true;
+  renderCatFeat();
+});
+$("cfSave").addEventListener("click", async () => {
+  $("cfSave").disabled = true;
+  try {
+    await commit((next) => {
+      next.catalogFeatured = [...cf];
+    }, "admin: catalogue featured picks");
+    cfDirty = false;
+    renderCatFeat();
+    say("مختارات الكتالوج اتحفظت. الموقع بيتحدث في خلال دقيقتين.");
+  } catch (error) {
+    say("الحفظ فشل: " + error.message, true);
+    $("cfSave").disabled = false;
+  }
+});
 
 
 // ---- the back arrow at the top of the screen -------------------------------------------------
