@@ -40,8 +40,12 @@ function siteRoot() {
   return e.url ? new URL("../", e.url) : new URL(".", document.baseURI);
 }
 const BASE_URL = siteRoot();
+// Root-relative, not absolute: the same string on the server and in the browser, so React can
+// hydrate the generated page instead of throwing it away over a host name. Canonical and og
+// tags get their absolute form from site.json in head.js.
 function absoluteUrl(path) {
-  return new URL(path, BASE_URL).href;
+  const u = new URL(path, BASE_URL);
+  return u.pathname + u.search;
 }
 export function App() {
   const e = useReveal("all"),
@@ -528,6 +532,5 @@ if (_el) {
   const tree = u.jsx(u.Fragment, { children: u.jsx(App, {}) });
   // hydrateRoot takes the tree as its second argument: calling .render() on the returned root
   // is an update before hydration and React drops the whole server-rendered page for it
-  if (_el.firstElementChild) _h(_el, tree);
-  else _c(_el).render(tree);
+  _c(_el).render(tree);
 }

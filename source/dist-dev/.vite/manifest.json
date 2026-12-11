@@ -1,0 +1,58 @@
+{
+  "index.html": {
+    "file": "assets/index-Bj_bxn4c.js",
+    "name": "index",
+    "src": "index.html",
+    "isEntry": true,
+    "css": [
+      "assets/index-CMQM2oxA.css"
+    ],
+    "assets": [
+      "assets/havix-emblem-BZIZu7OS.webp",
+      "assets/plex-400-arabic-CyU-ddYS.woff2",
+      "assets/plex-400-latin-Bo5KPYvw.woff2",
+      "assets/plex-500-arabic-C4MQITzh.woff2",
+      "assets/plex-500-latin-Cd6jVIg7.woff2",
+      "assets/plex-600-arabic-0pRdybE_.woff2",
+      "assets/plex-600-latin-KrqB56Mw.woff2",
+      "assets/reem-arabic-DEc70LOo.woff2",
+      "assets/reem-latin-D4haMHFz.woff2"
+    ]
+  },
+  "src/assets/fonts/plex-400-arabic.woff2": {
+    "file": "assets/plex-400-arabic-CyU-ddYS.woff2",
+    "src": "src/assets/fonts/plex-400-arabic.woff2"
+  },
+  "src/assets/fonts/plex-400-latin.woff2": {
+    "file": "assets/plex-400-latin-Bo5KPYvw.woff2",
+    "src": "src/assets/fonts/plex-400-latin.woff2"
+  },
+  "src/assets/fonts/plex-500-arabic.woff2": {
+    "file": "assets/plex-500-arabic-C4MQITzh.woff2",
+    "src": "src/assets/fonts/plex-500-arabic.woff2"
+  },
+  "src/assets/fonts/plex-500-latin.woff2": {
+    "file": "assets/plex-500-latin-Cd6jVIg7.woff2",
+    "src": "src/assets/fonts/plex-500-latin.woff2"
+  },
+  "src/assets/fonts/plex-600-arabic.woff2": {
+    "file": "assets/plex-600-arabic-0pRdybE_.woff2",
+    "src": "src/assets/fonts/plex-600-arabic.woff2"
+  },
+  "src/assets/fonts/plex-600-latin.woff2": {
+    "file": "assets/plex-600-latin-KrqB56Mw.woff2",
+    "src": "src/assets/fonts/plex-600-latin.woff2"
+  },
+  "src/assets/fonts/reem-arabic.woff2": {
+    "file": "assets/reem-arabic-DEc70LOo.woff2",
+    "src": "src/assets/fonts/reem-arabic.woff2"
+  },
+  "src/assets/fonts/reem-latin.woff2": {
+    "file": "assets/reem-latin-D4haMHFz.woff2",
+    "src": "src/assets/fonts/reem-latin.woff2"
+  },
+  "src/photos/havix-emblem.webp": {
+    "file": "assets/havix-emblem-BZIZu7OS.webp",
+    "src": "src/photos/havix-emblem.webp"
+  }
+}

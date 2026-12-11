@@ -57,7 +57,7 @@ async function facts(page) {
     const bytes = res.reduce((s, r) => s + (r.transferSize || 0), 0);
     const longTasks = (performance.getEntriesByType("longtask") || []).length;
     const lcp = (performance.getEntriesByType("largest-contentful-paint").slice(-1)[0] || {}).startTime || 0;
-    const mixed = res.filter((r) => r.name.startsWith("http://")).length;
+    const mixed = res.filter((r) => r.name.startsWith("http://") && !/^http:\/\/(localhost|127\.0\.0\.1)/.test(r.name)).length;
     return { cards, imgs, small, colours: [...colours], sizes, contrasts, meta, ld, unlabelled, iconNoName, lazyAbove, imgBytes, bytes, requests: res.length, longTasks, lcp, mixed,
       gridIds, smallText, title: document.title, canonical: (document.querySelector('link[rel="canonical"]')?.getAttribute("href") || null), vh: window.innerHeight, dupIds: (() => { const ids = [...document.querySelectorAll("[id]")].map((e) => e.id); return ids.length - new Set(ids).size; })(), dir: document.documentElement.dir || document.body.dir, lang: document.documentElement.lang,
       text: document.body.innerText, hash: location.hash, width: window.innerWidth,

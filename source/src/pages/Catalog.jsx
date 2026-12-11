@@ -25,7 +25,7 @@ export function CatalogPage({ cart: e, go: t }) {
     [h, m] = _.useState("default"),
     // the generated page carries a short first batch; the first client render has to match it
     // exactly, so the list grows to the real batch size right after hydration
-    [y, k] = _.useState(() => (typeof window !== "undefined" && window.__HV_SHELL__ ? 8 : pageSize())),
+    [y, k] = _.useState(pageSize),
     [S, O] = _.useState(null),
     [p, d] = _.useState(null),
     f = _.useMemo(() => {
@@ -50,7 +50,6 @@ export function CatalogPage({ cart: e, go: t }) {
     }, [n, i, o, c, h]);
   _.useEffect(() => {
     k(pageSize());
-    if (typeof window !== "undefined") window.__HV_SHELL__ = 0;
   }, [n, i, o, c, h]);
   // The button stays for keyboard and no-JS paths; the sentinel only saves the tap. It is
   // driven off the same slice, so it can never append a card twice, and it waits for the

@@ -39,13 +39,13 @@ const end = "<!--skeleton:end-->";
 const a = html.indexOf(start), b = html.indexOf(end);
 if (a === -1 || b === -1) { console.log("prerender: no skeleton markers"); process.exit(0); }
 const fonts = (() => { try { const as = fs.readdirSync(path.join(root, "assets")); const out = []; for (const re of [/^plex-400-arabic.*\.woff2$/, /^reem-arabic.*\.woff2$/]) { const f = as.find((x) => re.test(x)); if (f) out.push(`<link rel="preload" as="font" type="font/woff2" href="./assets/${f}" crossorigin>`); } return out.join(""); } catch { return ""; } })();
-const catTag = `<script>window.__HV_CATALOG__=${JSON.stringify(data).replace(/</g, "\\u003c")};</script>`;
+const catTag = `<script>window.__HV_CATALOG__=${JSON.stringify(data).replace(/</g, "\\u003c")};window.__HV_SHELL__=1;</script>`;
 html = html.slice(0, a + start.length) + body + html.slice(b);
 html = html.replace("</head>", fonts + catTag + "</head>");
 // The hover shot is the same file as the card image, shipped as a CSS custom property. In the
 // static HTML that means every card asks for its photo twice before anyone hovers; React puts
 // the property back on hydration, so the first paint does not need it.
-html = html.replace(/ style="--shot:[^"]*"/g, "");
+
 // the renderer runs from a folder on disk, so relative asset paths come out as file:// URLs.
 // On the site they have to be relative to the page.
 html = html.replace(/file:\/\/[^"\s)]*?\/products\//g, "./products/").replace(/file:\/\/[^"\s)]*?\/assets\//g, "./assets/");
