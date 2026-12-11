@@ -2,7 +2,7 @@
 
 .hv-lb-count {
   font-family: var(--hv-latin);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.04em;
   color: var(--hv-text-3);
   background: #0c0a0ab8;
@@ -86,7 +86,7 @@
   line-height: 1.3;
 }
 .hv-lb-sub {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--hv-text-3);
   margin: 3px 0 0;
   line-height: 1.4;
@@ -133,7 +133,7 @@
 }
 .hv-more-btn span {
   font-family: var(--hv-latin);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--hv-rose);
 }
 .hv-more-btn:hover {
@@ -179,7 +179,7 @@
   border-radius: 999px;
   background: var(--hv-metal);
   color: #1a1010;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 600;
 }
 .hv-cart-btn:hover {

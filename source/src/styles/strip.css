@@ -81,7 +81,7 @@
   background: var(--hv-surface-2);
 }
 .hv-band-name {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--hv-text-3);
   text-align: center;
   white-space: nowrap;

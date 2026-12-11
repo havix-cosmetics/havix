@@ -21,7 +21,7 @@
 }
 .hv .hv-price-off .hv-price-old {
   margin-inline-start: 0;
-  font-size: 0.72em;
+  font-size: 0.75em;
   font-weight: 500;
   color: #f3ece788;
   -webkit-text-fill-color: rgb(243 236 231 / 0.55);
@@ -123,7 +123,7 @@
   overflow-wrap: anywhere;
 }
 .hv .hv-checkout-line-main span {
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   color: #f3ece799;
 }
 .hv .hv-checkout-line em {
@@ -172,7 +172,7 @@
 }
 .hv .hv-checkout-note {
   margin: 10px 0 0;
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   line-height: 1.7;
   color: #f3ece799;
 }
@@ -194,7 +194,7 @@
   font-weight: 800;
 }
 .hv .hv-off-badge-strip {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 800;
 }
 .hv .hv-off-badge-pdp {
@@ -313,7 +313,7 @@
   padding: 3px 9px;
   border-radius: 999px;
   font-family: var(--hv-text-face);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.01em;
   background: #16121a;

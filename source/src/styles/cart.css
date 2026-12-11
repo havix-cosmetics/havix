@@ -126,7 +126,7 @@
 .hv-cart-sum-note {
   display: block !important;
   margin: 0 !important;
-  font-size: 0.74rem !important;
+  font-size: 0.75rem !important;
   color: #f3ece799 !important;
   line-height: 1.7;
 }
@@ -195,7 +195,7 @@
 }
 .hv-field i {
   font-style: normal;
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   color: #e6a294;
 }
 .hv-checkout-send {
@@ -203,3 +203,55 @@
   margin-top: 18px;
   text-decoration: none;
 }
+
+/* the confirmation is one block: heading clear of the sticky header, actions stacked in the
+   order a customer needs them, and no dashed edge running through a button */
+.hv-confirm .hv-cart-title {
+  scroll-margin-top: 110px;
+  margin-bottom: 14px;
+}
+.hv-confirm .hv-cart-empty {
+  padding: 26px 20px 22px;
+  margin-bottom: 0;
+  text-align: center;
+}
+.hv-confirm .hv-cart-empty > p {
+  margin: 0 0 18px;
+}
+.hv-confirm-actions {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 16px;
+}
+.hv-confirm-actions .hv-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  box-sizing: border-box;
+  margin: 0;
+  text-decoration: none;
+}
+.hv-confirm-quiet {
+  justify-self: center;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  color: #f3ece7a6;
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.hv-confirm-note {
+  margin: 0;
+}
+.hv-confirm + * {
+  margin-top: 0;
+}
+.hv-confirm { padding-top: 34px; }
+.hv-confirm .hv-cart-title:focus,
+.hv-confirm .hv-cart-title:focus-visible { outline: none; }
+.hv-confirm .hv-cart-title { scroll-margin-top: 120px; }

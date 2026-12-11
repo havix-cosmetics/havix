@@ -4,6 +4,9 @@ import { getSettings } from "../app/settings.js";
 import { categoryCounts } from "../catalog/catalog.js";
 import { matchesQuery, haystackOf } from "../catalog/search.js";
 import { PRICE_BUCKETS, PAGE_SIZE } from "../catalog/filters.js";
+
+// first batch per surface: 24 on a phone, 40 once there is room for a wide grid
+const pageSize = () => (typeof window !== "undefined" && window.innerWidth >= 720 ? 40 : 24);
 import { useStageReveal } from "../app/useReveal.js";
 import { ce } from "../lib/format.js";
 import { effectivePrice } from "../catalog/price-view.js";
@@ -20,7 +23,7 @@ export function CatalogPage({ cart: e, go: t }) {
     [o, a] = _.useState(""),
     [c, v] = _.useState("all"),
     [h, m] = _.useState("default"),
-    [y, k] = _.useState(PAGE_SIZE),
+    [y, k] = _.useState(pageSize()),
     [S, O] = _.useState(null),
     [p, d] = _.useState(null),
     f = _.useMemo(() => {
@@ -44,8 +47,32 @@ export function CatalogPage({ cart: e, go: t }) {
       );
     }, [n, i, o, c, h]);
   _.useEffect(() => {
-    k(PAGE_SIZE);
+    k(pageSize());
   }, [n, i, o, c, h]);
+  // The button stays for keyboard and no-JS paths; the sentinel only saves the tap. It is
+  // driven off the same slice, so it can never append a card twice, and it waits for the
+  // frame after a batch so it cannot fire while one is landing.
+  const moreRef = _.useRef(null),
+    armed = _.useRef(!0);
+  _.useEffect(() => {
+    const el = moreRef.current;
+    if (!el || typeof IntersectionObserver !== "function") return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((en) => en.isIntersecting) || !armed.current) return;
+        armed.current = !1;
+        k((P) => P + pageSize());
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            armed.current = !0;
+          });
+        });
+      },
+      { rootMargin: "400px 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [y, f.length]);
   const g = _.useCallback(
       (P) => {
         e.add(P.id, 1);
@@ -270,16 +297,20 @@ export function CatalogPage({ cart: e, go: t }) {
       F > 0
         ? u.jsx("div", {
             className: "hv-more",
+            ref: moreRef,
             children: u.jsxs("button", {
               type: "button",
               className: "hv-more-btn",
-              onClick: () => k((P) => P + PAGE_SIZE),
+              onClick: () => k((P) => P + pageSize()),
               children: [
                 "شوف باقي المنتجات",
                 u.jsx("span", { children: ce(String(F)) }),
               ],
             }),
           })
+        : null,
+      f.length > 0 && F === 0
+        ? u.jsx("p", { className: "hv-more-end", children: "دي كل المنتجات في القسم ده." })
         : null,
       S
         ? u.jsx(Lightbox, {

@@ -188,13 +188,13 @@ html.hv-motion .hv-mote {
 }
 .hv-count {
   flex: 0 0 auto;
-  font-size: 11.5px;
+  font-size: 12px;
   letter-spacing: 0.02em;
   color: var(--hv-text-3);
 }
 .hv-chip i {
   font-style: normal;
-  font-size: 10.5px;
+  font-size: 12px;
   margin-inline-start: 6px;
   opacity: 0.62;
 }

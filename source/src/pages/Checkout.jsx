@@ -26,7 +26,7 @@ export function CheckoutPage({ cart: e, go: t, back: n }) {
   }
   if (sentOrder)
     return u.jsxs("div", {
-      className: "hv-cart hv-checkout",
+      className: "hv-cart hv-checkout hv-confirm",
       children: [
         u.jsx("h1", { className: "hv-cart-title", children: "الطلب اتبعت" }),
         u.jsxs("div", {
@@ -36,35 +36,35 @@ export function CheckoutPage({ cart: e, go: t, back: n }) {
               children:
                 "فتحنا واتساب برسالة الطلب. لو مفتحش لوحده، اضغط الزرار ده:",
             }),
-            u.jsx("a", {
-              className: "hv-btn hv-btn-solid",
-              href: sentOrder.href,
-              target: "_blank",
-              rel: "noreferrer",
-              children: "افتح واتساب تاني",
-            }),
-            u.jsx("p", {
-              className: "hv-cart-sum-note",
-              children: "السلة اتفضت. لو الطلب مابعتهوش، رجّعه من هنا.",
-            }),
             u.jsxs("div", {
-              className: "hv-cart-actions",
+              className: "hv-confirm-actions",
               children: [
+                u.jsx("a", {
+                  className: "hv-btn hv-btn-solid hv-confirm-primary",
+                  href: sentOrder.href,
+                  target: "_blank",
+                  rel: "noreferrer",
+                  children: "افتح واتساب تاني",
+                }),
                 u.jsx("button", {
                   type: "button",
-                  className: "hv-btn hv-btn-ghost",
+                  className: "hv-btn hv-btn-ghost hv-confirm-secondary",
+                  onClick: () => t({ name: "home" }),
+                  children: "شوف منتجات تانية",
+                }),
+                u.jsx("button", {
+                  type: "button",
+                  className: "hv-confirm-quiet",
                   onClick: () => {
                     (e.restore(sentOrder.lines), setSentOrder(null));
                   },
                   children: "رجّع السلة",
                 }),
-                u.jsx("button", {
-                  type: "button",
-                  className: "hv-btn hv-btn-solid",
-                  onClick: () => t({ name: "home" }),
-                  children: "شوف منتجات تانية",
-                }),
               ],
+            }),
+            u.jsx("p", {
+              className: "hv-cart-sum-note hv-confirm-note",
+              children: "السلة اتفضت. لو الطلب مابعتهوش، رجّعه من هنا.",
             }),
           ],
         }),

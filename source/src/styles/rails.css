@@ -313,7 +313,7 @@
   inset-inline-end: 6px;
   inset-block-start: 6px;
   padding: 3px 8px;
-  font-size: 10.5px;
+  font-size: 12px;
   line-height: 1.5;
 }
 .hv .hv-off-badge-pdp {
@@ -340,7 +340,7 @@
   background: #efd3c6;
   color: #2a1712;
   font-family: var(--hv-text-face);
-  font-size: 9.5px;
+  font-size: 12px;
   font-weight: 700;
   line-height: 1.4;
   text-align: center;
@@ -352,7 +352,7 @@
   .hv .hv-off-ribbon {
     top: 16%;
     left: 16%;
-    font-size: 10.5px;
+    font-size: 12px;
     padding: 3px 0;
   }
 }
@@ -372,7 +372,7 @@
 }
 .hv .hv-cart-line-name .hv-cart-line-size {
   color: #f3ece799;
-  font-size: 0.74rem;
+  font-size: 0.75rem;
 }
 .hv .hv-cart-line-sep {
   color: #f3ece759;
@@ -387,7 +387,7 @@
   border-radius: 999px;
   background: #efd3c6;
   color: #7a3b2a;
-  font-size: 0.66rem;
+  font-size: 0.75rem;
   font-weight: 700;
   white-space: nowrap;
 }

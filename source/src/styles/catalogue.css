@@ -134,7 +134,7 @@
 }
 .hv-card-latin {
   font-family: var(--hv-latin);
-  font-size: 9.5px;
+  font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -298,7 +298,7 @@
   gap: 10px;
 }
 .hv-foot-title {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--hv-rose);
   margin: 0 0 2px;
@@ -392,7 +392,7 @@
 }
 .hv-band-label {
   margin: 0;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--hv-rose-soft);
   white-space: nowrap;
@@ -401,4 +401,12 @@
   flex: 1;
   height: 1px;
   background: linear-gradient(to left, var(--hv-line-2), transparent);
+}
+
+/* end of the list: a quiet line, so "nothing more loads" is a state and not a bug */
+.hv .hv-more-end {
+  margin: 18px 0 8px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--hv-muted, #9c8f88);
 }

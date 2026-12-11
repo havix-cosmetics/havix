@@ -15,7 +15,7 @@ html:not(.hv-motion) .hv-line-in {
 }
 .hv-eyebrow {
   font-family: var(--hv-latin);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.24em;
   text-transform: uppercase;
