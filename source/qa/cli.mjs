@@ -195,7 +195,9 @@ for (let i = 0; i < steps; i++) {
     explorer.noteFailure(a.name);
     const shot = await run.shot(page, "fail-" + stepsDone + ".png");
     failures.push({ step: stepsDone, seed, action: a.name, value: v, problems: res.problems.slice(0, 4), seq: seq.slice(-6), shot });
-    if (failures.length >= 20) break;
+    // a run does not stop at the first pile of failures: every failure is recorded and the walk
+    // carries on, so one noisy screen cannot hide the rest of the graph
+    if (failures.length >= 200) break;
   }
   if (seq.length > 40) seq = seq.slice(-20);
   if (mutator.corpus.length && rnd() < 0.12) {
