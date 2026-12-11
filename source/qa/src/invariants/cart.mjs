@@ -2,13 +2,20 @@
 // carries the same total. Only checked on the cart route, where both exist.
 export const name = "cart";
 export async function assert(page) {
+  // the lines can mount a frame after the summary; give them one chance before judging
+  const first = await page.evaluate(() => ({ onCart: /^#\/cart/.test(location.hash), lines: document.querySelectorAll(".hv-cart-line-price").length, total: /إجمالي المنتجات/.test(document.body.innerText) }));
+  if (first.onCart && first.total && first.lines === 0) await new Promise((r) => setTimeout(r, 350));
   return page.evaluate(() => {
     const problems = [];
     let checks = 0;
     const A = (ok, m) => { checks++; if (!ok) problems.push(m); };
     if (!/^#\/cart/.test(location.hash)) return { problems, checks };
     const num = (s) => { const m = String(s).replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).match(/[\d,]+/); return m ? Number(m[0].replace(/,/g, "")) : null; };
-    const lines = [...document.querySelectorAll(".hv-cart-line-price")];
+    // the line's own total, which is what the summary adds up; the unit price is a different
+    // number and summing it would compare the wrong things
+    const lines = [...document.querySelectorAll(".hv-cart-line-total")].length
+      ? [...document.querySelectorAll(".hv-cart-line-total")]
+      : [...document.querySelectorAll(".hv-cart-line-price")];
     if (!lines.length) return { problems, checks };
     const sum = lines.reduce((s, t) => s + (num(t) || 0), 0);
     const total = num((document.body.innerText.match(/إجمالي المنتجات[^\d]{0,30}([\d,]+)/) || [])[1]);

@@ -186,6 +186,8 @@
 }
 .hv-lb-btn {
   pointer-events: auto;
+  /* the button stays 34px; the overlay gives a thumb 46px without moving a pixel */
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -196,6 +198,11 @@
   background: #0c0a0ab8;
   color: var(--hv-text);
   cursor: pointer;
+}
+.hv-lb-btn::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
 }
 .hv-lb-btn svg {
   width: 17px;

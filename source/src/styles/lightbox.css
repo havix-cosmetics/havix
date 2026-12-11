@@ -51,6 +51,12 @@
   cursor: pointer;
   z-index: 2;
 }
+/* the arrow stays 32px; the transparent overlay gives a thumb 44px without moving a pixel */
+.hv-lb-nav::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+}
 .hv-lb-nav svg {
   width: 16px;
   height: 16px;

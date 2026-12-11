@@ -255,9 +255,13 @@
   min-height: 44px;
 }
 .hv .hv-card-name a {
+  /* the name is the link, so it carries the height: 18px of text plus 13px of padding on each
+     side reaches 44, and the same negative margin keeps every pixel where it was */
   display: inline-block;
-  padding-block: 14px;
-  margin-block: -14px;
+  /* 11px above and 23px below: the extra height goes down, away from the photo button above,
+     so the two targets never overlap */
+  padding-block: 11px 23px;
+  margin-block: -11px -23px;
 }
 @media (max-width: 760px) {
   .hv .hv-cart-remove,
