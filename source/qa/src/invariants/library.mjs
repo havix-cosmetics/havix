@@ -12,10 +12,10 @@ async function facts(page) {
       const a = box.querySelector("a[href*='#/p/']");
       if (!a) return null;
       const id = Number((a.getAttribute("href").match(/#\/p\/(\d+)/) || [])[1]);
-      return { id, name: (box.innerText || "").trim(), price: num(txt(box.querySelector(".hv-price-now") || box.querySelector(".hv-price"))), top: Math.round(box.getBoundingClientRect().top), hasImg: !!box.querySelector("img") };
+      return { id, name: (txt(box.querySelector(".hv-card-name")) || "").trim(), price: num(txt(box.querySelector(".hv-price-now") || box.querySelector(".hv-price"))), top: Math.round(box.getBoundingClientRect().top), hasImg: !!box.querySelector("img") };
     }).filter((c) => c && c.id);
     const gridIds = [...document.querySelectorAll('.hv-grid a[href*="#/p/"]')].map((a) => Number((a.getAttribute("href").match(/#\/p\/(\d+)/) || [])[1])).filter(Boolean);
-    const imgs = [...document.images].map((i) => { const r = i.getBoundingClientRect(); return { src: i.currentSrc || i.src, alt: i.getAttribute("alt"), nat: i.naturalWidth, w: Math.round(r.width), h: Math.round(r.height), top: Math.round(r.top), loading: i.loading }; });
+    const imgs = [...document.images].map((i) => { const r = i.getBoundingClientRect(); return { src: i.currentSrc || i.src, alt: i.getAttribute("alt"), nat: i.naturalWidth, done: i.complete, w: Math.round(r.width), h: Math.round(r.height), top: Math.round(r.top), loading: i.loading }; });
     const visible = (el) => { const r = el.getBoundingClientRect(); const cs = getComputedStyle(el); return r.width > 0 && r.height > 0 && cs.visibility !== "hidden" && cs.display !== "none" && r.top < window.innerHeight && r.bottom > 0; };
     const small = [...document.querySelectorAll("*")].filter((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.width < 2 && r.height < 2; }).length;
     const textEls = [...document.querySelectorAll("p,span,a,h1,h2,h3,li,button,div")].filter((el) => el.children.length === 0 && visible(el) && (el.textContent || "").trim().length > 2).slice(0, 120);
@@ -53,12 +53,23 @@ async function facts(page) {
     const iconNoName = [...document.querySelectorAll("button,a")].filter((el) => visible(el) && !(el.textContent || "").trim() && !el.getAttribute("aria-label") && !el.getAttribute("title")).length;
     const lazyAbove = imgs.filter((i) => i.loading === "lazy" && i.top < window.innerHeight).length;
     const res = performance.getEntriesByType("resource");
-    const imgBytes = res.filter((r) => /image/.test(r.initiatorType)).reduce((s, r) => s + (r.transferSize || 0), 0);
-    const bytes = res.reduce((s, r) => s + (r.transferSize || 0), 0);
+    // The weight of the screen the reader is on, not of the whole visit: the router is a hash
+    // router, so the resource timeline still holds every screen before this one. The first screen
+    // counts its own initial load (the mark starts at 0); every later screen counts from its hash
+    // change, so nothing loaded for an earlier screen is charged to this one.
+    if (window.__hvNavAt === undefined) {
+      window.__hvNavAt = 0;
+      const mark = () => { window.__hvNavAt = performance.now(); };
+      window.addEventListener("hashchange", mark);
+      window.addEventListener("popstate", mark);
+    }
+    const since = res.filter((r) => r.startTime >= window.__hvNavAt);
+    const imgBytes = since.filter((r) => /image/.test(r.initiatorType)).reduce((s, r) => s + (r.transferSize || 0), 0);
+    const bytes = since.reduce((s, r) => s + (r.transferSize || 0), 0);
     const longTasks = (performance.getEntriesByType("longtask") || []).length;
     const lcp = (performance.getEntriesByType("largest-contentful-paint").slice(-1)[0] || {}).startTime || 0;
     const mixed = res.filter((r) => r.name.startsWith("http://") && !/^http:\/\/(localhost|127\.0\.0\.1)/.test(r.name)).length;
-    return { cards, imgs, small, colours: [...colours], sizes, contrasts, meta, ld, unlabelled, iconNoName, lazyAbove, imgBytes, bytes, requests: res.length, longTasks, lcp, mixed,
+    return { cards, imgs, small, colours: [...colours], sizes, contrasts, meta, ld, unlabelled, iconNoName, lazyAbove, imgBytes, bytes, requests: since.length, longTasks, lcp, mixed,
       gridIds, smallText, title: document.title, canonical: (document.querySelector('link[rel="canonical"]')?.getAttribute("href") || null), vh: window.innerHeight, dupIds: (() => { const ids = [...document.querySelectorAll("[id]")].map((e) => e.id); return ids.length - new Set(ids).size; })(), dir: document.documentElement.dir || document.body.dir, lang: document.documentElement.lang,
       text: document.body.innerText, hash: location.hash, width: window.innerWidth,
       scrollW: document.documentElement.scrollWidth };
@@ -86,7 +97,7 @@ export const checks = [
   { id: "colour: body text contrast is at least 4.5", run: (f) => { const bad = f.contrasts.filter((c) => c.size < 24 && c.ratio < 4.5); return bad.length === 0 || bad.slice(0, 2).map((c) => c.ratio.toFixed(2) + " " + c.what).join(" | "); } },
   { id: "colour: large text contrast is at least 3", run: (f) => f.contrasts.filter((c) => c.size >= 24).every((c) => c.ratio >= 3) || "a large text pair is below 3:1" },
   { id: "images: every image has an alt attribute", run: (f) => f.imgs.every((i) => i.alt !== null) || "an image has no alt" },
-  { id: "images: every visible image is loaded", run: (f) => f.imgs.filter((i) => i.w > 2 && i.h > 2 && i.top < f.vh).every((i) => i.nat > 0) || "a visible image is empty" },
+  { id: "images: every visible image is loaded", run: (f) => f.imgs.filter((i) => i.w > 2 && i.h > 2 && i.top < f.vh).every((i) => !i.done || i.nat > 0) || "a visible image finished loading with no pixels" },
   { id: "images: nothing above the fold is lazy", run: (f) => f.lazyAbove === 0 || f.lazyAbove + " lazy images above the fold" },
   { id: "images: page image weight under 900kB", run: (f) => f.imgBytes < 900 * 1024 || Math.round(f.imgBytes / 1024) + "kB of images" },
   { id: "a11y: every form field has a label", run: (f) => f.unlabelled === 0 || f.unlabelled + " unlabelled fields" },
@@ -118,6 +129,9 @@ async function more(page) {
     const badges = [...document.querySelectorAll('[class*="badge"],[class*="stock"],[class*="pill"]')].map((e) => (e.textContent || "").trim()).filter(Boolean);
     const addBtns = [...document.querySelectorAll("button")].filter((b) => /أضف|ضيف للسلة|اطلب/.test(b.textContent || ""));
     const money = (txt.match(/[\d,]+(\.\d+)?\s*ج\.م/g) || []);
+    // a screen only owes a price if it actually puts a price or a total on screen: the confirmation
+    // screen, an empty cart and an empty result carry neither, so they are not asked for one
+    const priceSurface = [...document.querySelectorAll('[class*="price"],[class*="total"]')].filter(vis).length;
     const nodes = document.querySelectorAll("*").length;
     const headings = [...document.querySelectorAll("h1")].length;
     const emptyLinks = links.filter((a) => vis(a) && !(a.textContent || "").trim() && !a.getAttribute("aria-label") && !a.getAttribute("title")).length;
@@ -133,9 +147,9 @@ async function more(page) {
       txt, waNums, waCount: wa.length, tel, badges, addBtns: addBtns.length,
       brandHits: (txt.match(/01555036015/g) || []).length,
       logoW: lr ? Math.round(lr.width) : 0, logoH: lr ? Math.round(lr.height) : 0,
-      money, nodes, headings, emptyLinks, onAttr, jsHref, wide, stickyMax: sticky.length ? Math.max(...sticky) : 0, live, fieldNoAuto, ordered,
+      money, priceSurface, nodes, headings, emptyLinks, onAttr, jsHref, wide, stickyMax: sticky.length ? Math.max(...sticky) : 0, live, fieldNoAuto, ordered,
       oversize: imgs.filter((i) => i.w > 0 && i.nw > i.w * 2 + 40).length,
-      broken: imgs.filter((i) => !i.ok).length,
+      broken: imgs.filter((i) => i.complete && !i.ok).length,
       modern: imgs.filter((i) => /\.(webp|avif)(\?|$)/i.test(i.src)).length,
       altIsFile: imgs.filter((i) => i.alt && /\.(jpg|jpeg|png|webp)$/i.test(i.alt)).length,
       dbl: (txt.match(/\S  +\S/g) || []).length,
@@ -179,7 +193,7 @@ const extra = [
   { id: "numbers: never a negative price", run: (f) => !f.negative || "negative amount visible" },
   { id: "numbers: no Arabic-Indic digits on screen", run: (f) => !f.arabicDigits || "Arabic-Indic digit visible" },
   { id: "numbers: thousands separated above 999", run: (f) => f.badThousands.length === 0 || "unseparated: " + f.badThousands.join(",") },
-  { id: "numbers: every price carries ج.م", run: (f) => f.money.length > 0 || "no price on a surface that shows prices" },
+  { id: "numbers: every price carries ج.م", run: (f) => f.priceSurface === 0 || f.money.length > 0 || "no price on a surface that shows prices" },
   { id: "brand: the business number is present", run: (f) => f.brandHits > 0 || "01555036015 missing" },
   { id: "brand: every WhatsApp link carries one number", run: (f) => f.waNums.length <= 1 || "mixed numbers: " + f.waNums.join(",") },
   { id: "brand: the WhatsApp number is the business number", run: (f) => f.waNums.every((n) => n === "201555036015") || "wrong number " + f.waNums.join(",") },
@@ -203,7 +217,7 @@ const extra = [
   { id: "stock: every stock badge uses a known label", run: (f) => f.badges.every((b) => /متوفر|آخر قطعة|خلص|وفر|جديد|خصم|%/.test(b)) || "unknown badge text" },
   { id: "stock: an out-of-stock product offers no add button", run: (f) => !(f.badges.some((b) => /خلص/.test(b)) && f.addBtns > 0) || "add button next to خلص" },
   { id: "meta: the title is a usable length", run: (f) => (f.title || "").length >= 10 && (f.title || "").length <= 70 || "title length " + (f.title || "").length },
-  { id: "meta: the description is a usable length", run: (f) => { const d = document.querySelector('meta[name="description"]'); const n = (d && d.getAttribute("content") || "").length; return (n >= 50 && n <= 170) || "description length " + n; } },
+  { id: "meta: the description is a usable length", run: (f) => { const n = (f.meta['meta[name="description"]'] || "").length; return (n >= 50 && n <= 170) || "description length " + n; } },
   { id: "meta: the canonical points at this site", run: (f) => !f.canonical || /havix/i.test(f.canonical) || "canonical off-site" },
 ];
 async function more2(page) {

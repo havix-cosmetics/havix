@@ -125,6 +125,15 @@ await guardNet(page);
 const guard = makeCollector(page);
 const base = "http://localhost:" + port;
 await page.goto(base + "/", { waitUntil: "networkidle2" });
+// The weight of a screen is measured from its own navigation, so the mark has to exist before the
+// first action: otherwise the first read has no mark yet and charges the first screen's load to a
+// later screen. The first screen keeps 0, which counts its own initial load.
+await page.evaluate(() => {
+  window.__hvNavAt = 0;
+  const mark = () => { window.__hvNavAt = performance.now(); };
+  window.addEventListener("hashchange", mark);
+  window.addEventListener("popstate", mark);
+});
 await new Promise((r) => setTimeout(r, 800));
 const ctx = {
   page, searchSel: 'input[type="search"], .hv-search input',
