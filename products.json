@@ -1138,5 +1138,7 @@
  ],
  "campaigns": [],
  "offers": [],
- "lastId": 111
+ "lastId": 111,
+ "featured": [],
+ "featuredOn": false
 }
