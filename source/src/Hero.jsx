@@ -23,7 +23,9 @@ export default function Hero({ waHref, products = [], sections = 0, activity = n
       <div className="hvA2-in">
         <img
           className="hvA2-emblem"
-          src={emblemSmall}
+          src={emblem}
+          srcSet={`${emblemSmall} 128w, ${emblem} 320w`}
+          sizes="84px"
           alt="HAVIX"
           width="70"
           height="70"
