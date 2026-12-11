@@ -143,7 +143,11 @@ async function more(page) {
       engOnly: [...document.querySelectorAll("button,a,h1,h2,h3,label,span,option")].filter((e) => { const t = (e.textContent || "").trim(); return t.length > 3 && /^[A-Za-z][A-Za-z\s'&.-]+$/.test(t) && !/HAVIX|WhatsApp/i.test(t); }).map((e) => (e.textContent || "").trim()).slice(0, 5),
       dotZero: /\d\.0(?!\d)/.test(txt), negative: /-\s*\d+\s*ج/.test(txt),
       arabicDigits: /[٠-٩]/.test(txt),
-      badThousands: (txt.match(/(?<![\d,])\d{4,}(?![\d,])/g) || []).filter((n) => Number(n) > 999).slice(0, 5),
+      // a phone number and an order number are not amounts: only a run that is neither of those
+      // has to carry thousands separators
+      badThousands: (txt.match(/(?<![\d,])\d{4,}(?![\d,])/g) || [])
+        .filter((n) => Number(n) > 999 && n.length < 10 && n !== "201555036015" && n !== "01555036015")
+        .slice(0, 5),
       currencyBefore: /ج\.م\s*\d/.test(txt),
       shipPromise: /شحن مجاني|التوصيل مجاني|خلال ٢٤|خلال 24 ساعة|استرجاع|استبدال/.test(txt),
       hours: /مواعيد العمل|من \d+ ص|من \d+ إلى \d+|مفتوح/.test(txt),
