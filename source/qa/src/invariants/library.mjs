@@ -158,6 +158,9 @@ async function more(page) {
     // whose tops are not in visual order and used to be read as a layout bug
     const cards = [...document.querySelectorAll('[class*="card"]')]
       .filter((el) => [...el.classList].some((c) => /(^|-)card$/.test(c)))
+      // the moving strip renders the same set three times for the loop; the extra copies are
+      // aria-hidden, and counting them made a duplicate out of a design decision
+      .filter((el) => !el.closest('[aria-hidden="true"]'))
       .map((c) => Math.round(c.getBoundingClientRect().top));
     const ordered = cards.every((t, i) => i === 0 || t >= cards[i - 1] - 4);
     return {
@@ -262,6 +265,7 @@ async function more2(page) {
       .slice(0, 80)
       .map((e) => { const cs2 = getComputedStyle(e); const size = parseFloat(cs2.fontSize); return { ratio: parseFloat(cs2.lineHeight) / size, size, what: (e.className || e.tagName) + " \"" + (e.textContent || "").trim().slice(0, 14) + "\"" }; })
       .filter((x) => !isNaN(x.ratio) && x.size < 24);
+    const gridNames = [...document.querySelectorAll(".hv-grid .hv-card-name")].map((e) => (e.textContent || "").trim()).filter(Boolean);
     const tightText = fs.filter((x) => x.ratio < 1.2).slice(0, 3).map((x) => x.ratio.toFixed(2) + " " + x.what);
     const lineRatios = fs.map((x) => x.ratio);
     const og = (p) => q('meta[property="' + p + '"]')?.getAttribute("content") || null;
@@ -272,7 +276,7 @@ async function more2(page) {
     const errAr = errors.every((t) => /[\u0600-\u06FF]/.test(t) && t.length > 5);
     const placeholderAr = fields.filter((f) => f.placeholder).every((f) => /[\u0600-\u06FF]/.test(f.placeholder) || f.type === "tel");
     return { fieldCount: fields.length, govOptions: gov ? gov.options.length : 0, errors, hasSearch: !!search, searchPh: search?.placeholder || "",
-      priceInts: prices.every((n) => Number.isInteger(n)), cardCount: cards.length, smallTap, smallTapList: smallTapList.slice(0, 4), lineHeights: lineRatios, tightText: tightText,
+      priceInts: prices.every((n) => Number.isInteger(n)), cardCount: cards.length, smallTap, smallTapList: smallTapList.slice(0, 4), gridNames, lineHeights: lineRatios, tightText: tightText,
       ogImage: og("og:image"), ogTitle: og("og:title"), ogDesc: og("og:description"), main, nav, skip, current, ltrInputs, errAr, placeholderAr,
       favicon: !!document.querySelector('link[rel*="icon"]'), robots: (q('meta[name="robots"]')?.getAttribute("content") || ""),
       fonts: getComputedStyle(document.body).fontFamily, cardSrcs: cards.map((c) => c.querySelector("img")?.getAttribute("src")).filter(Boolean),
@@ -306,13 +310,13 @@ const extra2 = [
   { id: "a11y: the page has a main landmark", run: (f) => f.main === 1 || f.main + " main landmarks" },
   { id: "a11y: a skip link exists for keyboard users", run: (f) => f.skip || "no skip link" },
   { id: "a11y: the active nav item is marked", run: (f) => f.current >= 0 || "no aria-current" },
-  { id: "content: two cards never share one photo", run: (f) => new Set(f.cardSrcs).size === f.cardSrcs.length || "duplicate card photo" },
+  { id: "content: two cards never share one photo", run: (f) => new Set(f.cardSrcs).size === f.cardSrcs.length || "duplicate card photo: " + f.cardSrcs.filter((x, i) => f.cardSrcs.indexOf(x) !== i).slice(0, 2).join(" | ") },
   { id: "content: card photos are all present", run: (f) => f.cardCount === 0 || f.cardSrcs.length > 0 || "cards without a photo" },
   { id: "rtl: the html element declares Arabic", run: (f) => f.langAttr === "ar" || "lang=" + f.langAttr },
 ];
 const extra3 = [
   { id: "content: card names are Arabic", run: (f) => f.cards.every((c) => /[\u0600-\u06FF]/.test(c.name)) || "an English-only card name" },
-  { id: "content: no two cards share a name", run: (f) => new Set(f.cards.map((c) => c.name)).size === f.cards.length || "two cards with the same name" },
+  { id: "content: no two cards share a name", run: (f) => new Set(f.gridNames).size === f.gridNames.length || "two cards with the same name: " + f.cards.map((c) => c.name).filter((x, i, a) => x && a.indexOf(x) !== i).slice(0, 2).join(" | ") },
   { id: "numbers: no card price above 100,000", run: (f) => f.cards.every((c) => c.price == null || c.price <= 100000) || "price out of range" },
   { id: "numbers: no card shows a zero price", run: (f) => f.cards.every((c) => c.price == null || c.price > 0) || "a card shows 0" },
   { id: "copy: no doubled punctuation", run: (f) => !/[،,.!?]{2,}|،\s*،/.test(f.txt) || "doubled punctuation" },

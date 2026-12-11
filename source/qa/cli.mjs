@@ -105,6 +105,13 @@ let served = JSON.stringify(plain);
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".webp": "image/webp", ".jpg": "image/jpeg", ".png": "image/png", ".svg": "image/svg+xml", ".woff2": "font/woff2" };
 const srv = http.createServer((q, r) => {
   let p = decodeURIComponent(q.url.split("?")[0]); if (p === "/") p = "/index.html";
+  // The walk has no order endpoint behind it (the real one writes to the owner's sheet), so it
+  // answers the way a confirmed order answers. Without that the confirmation state is unreachable
+  // and every check on it reports a failure that says nothing about the page.
+  if (p === "/api/order") {
+    r.setHeader("content-type", "application/json");
+    return r.end(JSON.stringify({ ok: true, orderNo: 5001 }));
+  }
   if (p === "/products.json") { r.setHeader("content-type", "application/json"); r.setHeader("cache-control", "no-store"); return r.end(served); }
   let f = path.join(root, p); if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) f = path.join(root, "index.html");
   r.setHeader("content-type", TYPES[path.extname(f)] || "application/octet-stream"); r.end(fs.readFileSync(f));

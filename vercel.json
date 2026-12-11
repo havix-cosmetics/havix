@@ -5,5 +5,18 @@
     "api/order.js": {
       "includeFiles": "api/catalogue.json"
     }
-  }
+  },
+  "redirects": [
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "havix-cosmetics.vercel.app"
+        }
+      ],
+      "destination": "https://havixcosmetics.pages.dev/$1",
+      "permanent": true
+    }
+  ]
 }

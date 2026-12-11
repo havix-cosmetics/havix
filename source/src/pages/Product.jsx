@@ -254,6 +254,8 @@ export function ProductPage({ product: e, cart: t, go: n, back: r }) {
                             style: { "--shot": `url("${thumbSmall(h.thumb, 256)}")` },
                             children: u.jsx("img", {
                               src: thumbSmall(h.thumb, 256),
+                              srcSet: thumbSmall(h.thumb, 96) + " 96w, " + thumbSmall(h.thumb, 256) + " 256w, " + h.thumb + " 360w",
+                              sizes: "(max-width: 700px) 40vw, 158px",
                               alt: "عبوة " + h.name,
                               width: 120,
                               height: 160,

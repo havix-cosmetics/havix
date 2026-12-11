@@ -1,7 +1,7 @@
 {
- "steps": 5440,
- "assertions": 145010,
- "failures": 1292,
+ "steps": 5580,
+ "assertions": 160442,
+ "failures": 1404,
  "states": 31,
  "edges": 160,
  "runs": [
@@ -388,6 +388,30 @@
    "failures": 25,
    "states": 8,
    "edges": 18
+  },
+  {
+   "base": 4000,
+   "steps": 52,
+   "assertions": 5732,
+   "failures": 38,
+   "states": 4,
+   "edges": 16
+  },
+  {
+   "base": 4100,
+   "steps": 43,
+   "assertions": 4740,
+   "failures": 34,
+   "states": 4,
+   "edges": 9
+  },
+  {
+   "base": 4200,
+   "steps": 45,
+   "assertions": 4960,
+   "failures": 40,
+   "states": 8,
+   "edges": 12
   }
  ]
 }

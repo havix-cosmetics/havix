@@ -75,7 +75,10 @@ export function FeaturedRail({ go: e }) {
                       className: "hv-band-shot",
                       style: { "--shot": `url("${thumbSmall(i.thumb, 256)}")` },
                       children: u.jsx("img", {
-                        src: i.thumb,
+                        // the browser picks the copy its box needs instead of always taking 360px
+                        src: thumbSmall(i.thumb, 256),
+                        srcSet: thumbSmall(i.thumb, 96) + " 96w, " + thumbSmall(i.thumb, 256) + " 256w, " + i.thumb + " 360w",
+                        sizes: "(max-width: 700px) 33vw, 132px",
                         alt: "عبوة " + i.name,
                         width: 132,
                         height: 176,
