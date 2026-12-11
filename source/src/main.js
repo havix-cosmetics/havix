@@ -51,6 +51,9 @@ export function App() {
     t = useCart(s === "ready"),
     { route: n, go: r, back: l, resync: i } = useRouter();
   _.useEffect(() => {
+    // with the catalogue already in the page there is nothing to fetch and nothing to flip:
+    // an update landing while React is still hydrating is exactly what it refuses
+    if (typeof window !== "undefined" && window.__HV_CATALOG__) return;
     let c = !0;
     return (
       loadCatalog(absoluteUrl)
@@ -522,7 +525,9 @@ for (const [rel, type] of [["icon", "image/png"], ["apple-touch-icon", null]]) {
 if (typeof window !== "undefined" && window.__HV_CATALOG__) loadCatalog(absoluteUrl);
 const _el = typeof document !== "undefined" && document.getElementById ? document.getElementById("root") : null;
 if (_el) {
-  (_el.firstElementChild ? _h : _c)(_el).render(
-    u.jsx(u.Fragment, { children: u.jsx(App, {}) }),
-  );
+  const tree = u.jsx(u.Fragment, { children: u.jsx(App, {}) });
+  // hydrateRoot takes the tree as its second argument: calling .render() on the returned root
+  // is an update before hydration and React drops the whole server-rendered page for it
+  if (_el.firstElementChild) _h(_el, tree);
+  else _c(_el).render(tree);
 }

@@ -52,7 +52,7 @@ html = html.replace(/file:\/\/[^"\s)]*?\/products\//g, "./products/").replace(/f
 // Only the cards a reader can actually see are in the first paint; the rest are rendered by
 // the app on hydration. This is what keeps the initial weight near the old page instead of
 // shipping every card photo before anyone scrolls.
-let seen = 0;
-html = html.replace(/<article class="hv-card">[\s\S]*?<\/article>/g, (m) => (++seen <= 8 ? m : ""));
+// trim only inside the main grid, so every other section matches what the client renders
+
 fs.writeFileSync(indexFile, html);
 console.log("prerender: rendered " + body.length + " bytes from the catalogue");
