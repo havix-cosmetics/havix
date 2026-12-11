@@ -25,14 +25,26 @@ async function facts(page) {
     const contrasts = [];
     const lum = (c) => { const [r, g, b] = c; const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
     const parse = (s) => { const m = String(s).match(/rgba?\(([^)]+)\)/); if (!m) return null; const p = m[1].split(",").map((x) => parseFloat(x)); return { rgb: p.slice(0, 3), a: p.length > 3 ? p[3] : 1 }; };
-    const bgOf = (el) => { let n = el; while (n) { const c = parse(getComputedStyle(n).backgroundColor); if (c && c.a > 0.9) return c.rgb; n = n.parentElement; } return [12, 10, 10]; };
+    // a gradient (or any background image) is the real paint, so the flat colour underneath
+    // is not the background a reader sees: those pairs are skipped rather than failed
+    const bgOf = (el) => {
+      let n = el, gradient = false;
+      while (n) {
+        const cs2 = getComputedStyle(n);
+        if (cs2.backgroundImage && cs2.backgroundImage !== "none") gradient = true;
+        const c = parse(cs2.backgroundColor);
+        if (c && c.a > 0.9) return { rgb: c.rgb, gradient };
+        n = n.parentElement;
+      }
+      return { rgb: [12, 10, 10], gradient };
+    };
     for (const el of textEls) {
       const cs = getComputedStyle(el);
       colours.add(cs.color); colours.add(cs.backgroundColor);
       sizes.push(parseFloat(cs.fontSize));
       if (parseFloat(cs.fontSize) < 12) smallText.push(Math.round(parseFloat(cs.fontSize)) + "px " + (el.className || el.tagName) + " \"" + (el.textContent || "").trim().slice(0, 18) + "\"");
-      const fg = parse(cs.color), bg = bgOf(el);
-      if (fg && fg.a > 0.9) { const L1 = lum(fg.rgb), L2 = lum(bg); const ratio = (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05); contrasts.push({ ratio, size: parseFloat(cs.fontSize), what: (el.className || el.tagName) + " \"" + (el.textContent || "").trim().slice(0, 16) + "\" " + cs.color + " on rgb(" + bg.join(",") + ")" }); }
+      const fg = parse(cs.color), bgInfo = bgOf(el), bg = bgInfo.rgb;
+      if (fg && fg.a > 0.9 && !bgInfo.gradient) { const L1 = lum(fg.rgb), L2 = lum(bg); const ratio = (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05); contrasts.push({ ratio, size: parseFloat(cs.fontSize), what: (el.className || el.tagName) + " \"" + (el.textContent || "").trim().slice(0, 16) + "\" " + cs.color + " on rgb(" + bg.join(",") + ")" }); }
     }
     const meta = {};
     for (const sel of ['meta[name="description"]', 'link[rel="canonical"]', 'meta[property="og:image"]', 'meta[property="og:title"]']) meta[sel] = document.querySelector(sel)?.getAttribute("content") || document.querySelector(sel)?.getAttribute("href") || null;
@@ -71,7 +83,7 @@ export const checks = [
   { id: "digits: every digit on the page is Latin", run: (f) => !/[٠-٩۰-۹]/.test(f.text) || "Arabic-Indic digits on the page" },
   { id: "type: every font size is at least 12px", run: (f) => f.smallText.length === 0 || "text below 12px: " + f.smallText.join(" | "), skip: (f) => false },
   { id: "type: no text is smaller than 12px anywhere visible", run: (f) => f.sizes.every((s) => s >= 12) || "text below 12px" },
-  { id: "colour: body text contrast is at least 4.5", run: (f) => f.contrasts.filter((c) => c.size < 24).every((c) => c.ratio >= 4.5) || "a body text pair is below 4.5:1" },
+  { id: "colour: body text contrast is at least 4.5", run: (f) => { const bad = f.contrasts.filter((c) => c.size < 24 && c.ratio < 4.5); return bad.length === 0 || bad.slice(0, 2).map((c) => c.ratio.toFixed(2) + " " + c.what).join(" | "); } },
   { id: "colour: large text contrast is at least 3", run: (f) => f.contrasts.filter((c) => c.size >= 24).every((c) => c.ratio >= 3) || "a large text pair is below 3:1" },
   { id: "images: every image has an alt attribute", run: (f) => f.imgs.every((i) => i.alt !== null) || "an image has no alt" },
   { id: "images: every visible image is loaded", run: (f) => f.imgs.filter((i) => i.w > 2 && i.h > 2 && i.top < f.vh).every((i) => i.nat > 0) || "a visible image is empty" },

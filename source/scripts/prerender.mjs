@@ -42,5 +42,12 @@ const fonts = (() => { try { const as = fs.readdirSync(path.join(root, "assets")
 const catTag = `<script>window.__HV_CATALOG__=${JSON.stringify(data).replace(/</g, "\\u003c")};</script>`;
 html = html.slice(0, a + start.length) + body + html.slice(b);
 html = html.replace("</head>", fonts + catTag + "</head>");
+// The hover shot is the same file as the card image, shipped as a CSS custom property. In the
+// static HTML that means every card asks for its photo twice before anyone hovers; React puts
+// the property back on hydration, so the first paint does not need it.
+html = html.replace(/ style="--shot:[^"]*"/g, "");
+// the renderer runs from a folder on disk, so relative asset paths come out as file:// URLs.
+// On the site they have to be relative to the page.
+html = html.replace(/file:\/\/[^"\s)]*?\/products\//g, "./products/").replace(/file:\/\/[^"\s)]*?\/assets\//g, "./assets/");
 fs.writeFileSync(indexFile, html);
 console.log("prerender: rendered " + body.length + " bytes from the catalogue");
