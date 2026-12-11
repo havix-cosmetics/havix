@@ -402,7 +402,10 @@ function openEditor(index) {
     editing.handOffer ?? (editing.offerBy === "campaign" ? "" : editing.offer ?? "");
   renderPriceSource();
   $("fSize").value = editing.size || "";
+  // the dropdown cannot show "no stock value", so remember what it was showing: a product saved
+  // with the field untouched keeps the value it already had (null stays null)
   $("fStock").value = editing.stock || "متوفر";
+  $("fStock").dataset.orig = $("fStock").value;
   $("fNote").value = editing.note || "";
   $("fFeatures").value = (editing.features || []).join("\n");
   $("fUsage").value = (editing.usage || []).join("\n");
@@ -466,7 +469,10 @@ $("saveProduct").addEventListener("click", async () => {
     price: price.value,
     offer: offer.value,
     size: $("fSize").value.trim() || null,
-    stock: $("fStock").value || "متوفر",
+    stock:
+      $("fStock").dataset.orig === $("fStock").value
+        ? editing.stock ?? null
+        : $("fStock").value || null,
     note: $("fNote").value.trim() || null,
     ...noteLines($("fFeatures").value, "features"),
     ...noteLines($("fUsage").value, "usage"),
