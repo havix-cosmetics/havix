@@ -5,8 +5,9 @@ import { effectivePrice } from "../catalog/price-view.js";
 import { shotLoaded } from "../lib/shot-loaded.js";
 import { waText } from "../lib/order-message.js";
 import { WhatsAppIcon } from "../components/WhatsAppIcon.jsx";
-import { checkoutMessage } from "../lib/order-message.js";
+import { checkoutMessage, summaryMessage, isBigCart } from "../lib/order-message.js";
 import { GOVERNORATES, EMPTY_FORM, validateCheckout } from "../lib/checkout-form.js";
+import { postOrder, orderPayload } from "../lib/order-client.js";
 
 // The checkout: the customer's own details, the review of the lines, and the one place a
 // WhatsApp message carries a name, a phone and an address, because he typed them here.
@@ -15,9 +16,14 @@ export function CheckoutPage({ cart: e, go: t, back: n }) {
   const [r, l] = _.useState(EMPTY_FORM),
     [i, s] = _.useState(!1),
     [sentOrder, setSentOrder] = _.useState(null),
+    [sending, setSending] = _.useState(!1),
+    [sendFailed, setSendFailed] = _.useState(!1),
     c = _.useMemo(() => validateCheckout(r), [r]),
     v = Object.keys(c).length === 0,
-    h = _.useMemo(() => checkoutMessage(e.lines, r, e.subtotal), [e.lines, e.subtotal, r]);
+    h = _.useMemo(
+      () => (isBigCart(e.lines) ? summaryMessage(e.lines, r, e.subtotal) : checkoutMessage(e.lines, r, e.subtotal)),
+      [e.lines, e.subtotal, r],
+    );
   function m(y) {
     return {
       value: r[y],
@@ -28,13 +34,13 @@ export function CheckoutPage({ cart: e, go: t, back: n }) {
     return u.jsxs("div", {
       className: "hv-cart hv-checkout hv-confirm",
       children: [
-        u.jsx("h1", { className: "hv-cart-title", children: "الطلب اتبعت" }),
+        u.jsx("h1", { className: "hv-cart-title", children: "طلبك اتسجل" }),
         u.jsxs("div", {
           className: "hv-cart-empty",
           children: [
             u.jsx("p", {
               children:
-                "فتحنا واتساب برسالة الطلب. لو مفتحش لوحده، اضغط الزرار ده:",
+                "اتسجل عندنا برقم " + sentOrder.orderNo + ". فتحنا واتساب برسالة الطلب، ولو مفتحش لوحده اضغط الزرار ده:",
             }),
             u.jsxs("div", {
               className: "hv-confirm-actions",
@@ -319,14 +325,12 @@ export function CheckoutPage({ cart: e, go: t, back: n }) {
                       }),
                     ],
                   }),
-                  u.jsxs("a", {
+                  u.jsxs("button", {
+                    type: "button",
                     className: "hv-btn hv-btn-solid hv-checkout-send",
-                    href: v ? waText(h) : "#/checkout",
-                    target: "_blank",
-                    rel: "noreferrer",
-                    onClick: (y) => {
+                    disabled: sending,
+                    onClick: async (y) => {
                       if ((s(!0), !v)) {
-                        y.preventDefault();
                         // take the customer to the first thing that is wrong instead of leaving
                         // focus where it was: the order they read the fields is the order we check
                         const order = ["name", "phone", "governorate", "address"];
@@ -340,30 +344,58 @@ export function CheckoutPage({ cart: e, go: t, back: n }) {
                         }
                         return;
                       }
-                      // the order is going to WhatsApp now: keep a copy for undo, then empty the cart
+                      setSendFailed(!1);
+                      setSending(!0);
+                      // the tab is opened on the click itself so the browser keeps the gesture,
+                      // but it is not pointed at WhatsApp until the sheet confirms the order
+                      const tab = window.open("", "_blank");
+                      const res = await postOrder(orderPayload(e.lines, r, e.subtotal, h));
+                      setSending(!1);
+                      if (!res.ok) {
+                        if (tab) tab.close();
+                        setSendFailed(!0);
+                        return;
+                      }
+                      if (tab) tab.location.href = waText(h);
                       setSentOrder({
                         href: waText(h),
+                        orderNo: res.orderNo,
                         lines: e.lines.map((line) => ({ id: line.id, qty: line.qty })),
                       });
                       e.clear();
-                      // the screen reader has to hear that it went: move focus to the heading
                       setTimeout(() => {
-                        const h = document.querySelector(".hv-checkout h1");
-                        if (h) {
-                          h.setAttribute("tabindex", "-1");
-                          h.focus({ preventScroll: !0 });
+                        const head = document.querySelector(".hv-checkout h1");
+                        if (head) {
+                          head.setAttribute("tabindex", "-1");
+                          head.focus({ preventScroll: !0 });
                         }
                       }, 0);
                     },
                     children: [
                       u.jsx(WhatsAppIcon, {}),
-                      u.jsx("span", { children: "أرسل الطلب على واتساب" }),
+                      u.jsx("span", { children: sending ? "بنسجل الطلب..." : "أرسل الطلب على واتساب" }),
                     ],
                   }),
                   i && !v
                     ? u.jsx("p", {
                         className: "hv-checkout-hint",
                         children: "لسه فيه بيانات ناقصة فوق.",
+                      })
+                    : null,
+                  sendFailed
+                    ? u.jsx("p", {
+                        className: "hv-checkout-hint",
+                        children:
+                          "حصلت مشكلة والطلب ماتسجلش. جرّب تاني، أو ابعتلنا على واتساب على طول.",
+                      })
+                    : null,
+                  sendFailed
+                    ? u.jsx("a", {
+                        className: "hv-btn hv-btn-ghost",
+                        href: waText(h),
+                        target: "_blank",
+                        rel: "noreferrer",
+                        children: "ابعت على واتساب",
                       })
                     : null,
                   u.jsx("p", {

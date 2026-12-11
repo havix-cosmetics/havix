@@ -47,13 +47,7 @@ export function App() {
   const e = useReveal("all"),
     // the generated page carries the catalogue, so the first render already has products:
     // starting in "loading" and flipping a tick later is what moved the page under the reader
-    [s, o] = _.useState(() => {
-      if (typeof window !== "undefined" && window.__HV_CATALOG__) {
-        loadCatalog(absoluteUrl);
-        return "ready";
-      }
-      return "loading";
-    }),
+    [s, o] = _.useState(() => (typeof window !== "undefined" && window.__HV_CATALOG__ ? "ready" : "loading")),
     t = useCart(s === "ready"),
     { route: n, go: r, back: l, resync: i } = useRouter();
   _.useEffect(() => {
@@ -522,6 +516,10 @@ for (const [rel, type] of [["icon", "image/png"], ["apple-touch-icon", null]]) {
 // The generated index.html already carries the real home markup, so the first paint is the
 // shop itself. Hydrate it instead of replacing it: replacing the nodes is what the browser
 // scores as layout shift, even when the pixels land in the same place.
+// The generated page carries the catalogue, so the settings are set before React renders and the
+// first render already has products. Doing it inside the component would update state during
+// hydration, which React refuses.
+if (typeof window !== "undefined" && window.__HV_CATALOG__) loadCatalog(absoluteUrl);
 const _el = typeof document !== "undefined" && document.getElementById ? document.getElementById("root") : null;
 if (_el) {
   (_el.firstElementChild ? _h : _c)(_el).render(

@@ -111,3 +111,26 @@ export function cartOrderText(lines, subtotal) {
 export function cartWaHref(cart) {
   return waText(cartOrderText(cart.lines, cart.subtotal));
 }
+
+// A cart too big for a link: WhatsApp carries the count and the total, the sheet carries every
+// line. A 20,000-character wa.me URL gets truncated by in-app browsers and arrives empty.
+export const SUMMARY_LINE_LIMIT = 15;
+export function isBigCart(lines) {
+  return Array.isArray(lines) && lines.length > SUMMARY_LINE_LIMIT;
+}
+export function summaryMessage(lines, form, subtotal) {
+  const count = lines.reduce((n, l) => n + l.qty, 0);
+  return [
+    "طلب جديد من HAVIX",
+    "",
+    "الطلب فيه " + ce(String(lines.length)) + " منتج و" + ce(String(count)) + " قطعة.",
+    "إجمالي المنتجات: " + Te(subtotal),
+    "التفاصيل كاملة عندنا في السجل.",
+    "",
+    "الاسم: " + form.name.trim(),
+    "الموبايل: " + normalizePhone(form.phone),
+    "المحافظة: " + form.governorate,
+    "العنوان: " + form.address.trim(),
+    form.notes.trim() ? "ملاحظات: " + form.notes.trim() : "",
+  ].filter(Boolean).join("\n");
+}
