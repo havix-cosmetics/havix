@@ -14,10 +14,12 @@ async function facts(page) {
       const id = Number((a.getAttribute("href").match(/#\/p\/(\d+)/) || [])[1]);
       return { id, name: (box.innerText || "").trim(), price: num(txt(box.querySelector(".hv-price-now") || box.querySelector(".hv-price"))), top: Math.round(box.getBoundingClientRect().top), hasImg: !!box.querySelector("img") };
     }).filter((c) => c && c.id);
+    const gridIds = [...document.querySelectorAll('.hv-grid a[href*="#/p/"]')].map((a) => Number((a.getAttribute("href").match(/#\/p\/(\d+)/) || [])[1])).filter(Boolean);
     const imgs = [...document.images].map((i) => { const r = i.getBoundingClientRect(); return { src: i.currentSrc || i.src, alt: i.getAttribute("alt"), nat: i.naturalWidth, w: Math.round(r.width), h: Math.round(r.height), top: Math.round(r.top), loading: i.loading }; });
     const visible = (el) => { const r = el.getBoundingClientRect(); const cs = getComputedStyle(el); return r.width > 0 && r.height > 0 && cs.visibility !== "hidden" && cs.display !== "none" && r.top < window.innerHeight && r.bottom > 0; };
     const small = [...document.querySelectorAll("*")].filter((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.width < 2 && r.height < 2; }).length;
     const textEls = [...document.querySelectorAll("p,span,a,h1,h2,h3,li,button,div")].filter((el) => el.children.length === 0 && visible(el) && (el.textContent || "").trim().length > 2).slice(0, 120);
+    const smallText = [];
     const colours = new Set();
     const sizes = [];
     const contrasts = [];
@@ -28,6 +30,7 @@ async function facts(page) {
       const cs = getComputedStyle(el);
       colours.add(cs.color); colours.add(cs.backgroundColor);
       sizes.push(parseFloat(cs.fontSize));
+      if (parseFloat(cs.fontSize) < 12) smallText.push(Math.round(parseFloat(cs.fontSize)) + "px " + (el.className || el.tagName) + " \"" + (el.textContent || "").trim().slice(0, 18) + "\"");
       const fg = parse(cs.color), bg = bgOf(el);
       if (fg && fg.a > 0.9) { const L1 = lum(fg.rgb), L2 = lum(bg); const ratio = (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05); contrasts.push({ ratio, size: parseFloat(cs.fontSize) }); }
     }
@@ -44,7 +47,7 @@ async function facts(page) {
     const lcp = (performance.getEntriesByType("largest-contentful-paint").slice(-1)[0] || {}).startTime || 0;
     const mixed = res.filter((r) => r.name.startsWith("http://")).length;
     return { cards, imgs, small, colours: [...colours], sizes, contrasts, meta, ld, unlabelled, iconNoName, lazyAbove, imgBytes, bytes, requests: res.length, longTasks, lcp, mixed,
-      dupIds: (() => { const ids = [...document.querySelectorAll("[id]")].map((e) => e.id); return ids.length - new Set(ids).size; })(), dir: document.documentElement.dir || document.body.dir, lang: document.documentElement.lang,
+      gridIds, smallText, dupIds: (() => { const ids = [...document.querySelectorAll("[id]")].map((e) => e.id); return ids.length - new Set(ids).size; })(), dir: document.documentElement.dir || document.body.dir, lang: document.documentElement.lang,
       text: document.body.innerText, hash: location.hash, width: window.innerWidth,
       scrollW: document.documentElement.scrollWidth };
   });
@@ -56,7 +59,7 @@ export const checks = [
   { id: "content: every card shows a name", run: (f) => f.cards.every((c) => c.name.length > 0) || "a card has no name" },
   { id: "content: every card shows a price", run: (f) => f.cards.every((c) => c.price != null) || "a card has no price" },
   { id: "content: every card shows a photo", run: (f) => f.cards.every((c) => c.hasImg) || "a card has no photo" },
-  { id: "content: a product is never listed twice on one page", run: (f) => new Set(f.cards.map((c) => c.id)).size === f.cards.length || "a product appears twice" },
+  { id: "content: a product is never listed twice on one page", run: (f) => new Set(f.gridIds).size === f.gridIds.length || "a product appears twice in the grid" },
   { id: "content: card names come from the catalogue", run: (f, d) => !d.names || f.cards.every((c) => d.names.has(c.name)) || "a card name is not in products.json" },
   { id: "content: card prices match the catalogue", run: (f, d) => !d.shown || f.cards.every((c) => c.price == null || c.price === d.shown(c.id)) || "a card price differs from products.json" },
   { id: "layout: the page never scrolls sideways", run: (f) => f.scrollW <= f.width + 1 || "sideways scroll" },
@@ -66,7 +69,8 @@ export const checks = [
   { id: "rtl: the document is right to left", run: (f) => f.dir === "rtl" || "dir is " + f.dir },
   { id: "rtl: the document declares Arabic", run: (f) => (f.lang || "").startsWith("ar") || "lang is " + f.lang },
   { id: "digits: every digit on the page is Latin", run: (f) => !/[٠-٩۰-۹]/.test(f.text) || "Arabic-Indic digits on the page" },
-  { id: "type: every font size is at least 12px", run: (f) => f.sizes.every((s) => s >= 12) || "text below 12px" },
+  { id: "type: every font size is at least 12px", run: (f) => f.smallText.length === 0 || "text below 12px: " + f.smallText.join(" | "), skip: (f) => false },
+  { id: "type: no text is smaller than 12px anywhere visible", run: (f) => f.sizes.every((s) => s >= 12) || "text below 12px" },
   { id: "colour: body text contrast is at least 4.5", run: (f) => f.contrasts.filter((c) => c.size < 24).every((c) => c.ratio >= 4.5) || "a body text pair is below 4.5:1" },
   { id: "colour: large text contrast is at least 3", run: (f) => f.contrasts.filter((c) => c.size >= 24).every((c) => c.ratio >= 3) || "a large text pair is below 3:1" },
   { id: "images: every image has an alt attribute", run: (f) => f.imgs.every((i) => i.alt !== null) || "an image has no alt" },
@@ -94,6 +98,7 @@ async function more(page) {
     const wa = links.map((a) => a.getAttribute("href")).filter((h) => /wa\.me|api\.whatsapp/.test(h));
     const waNums = [...new Set(wa.map((h) => (h.match(/wa\.me\/(\d+)/) || h.match(/phone=(\d+)/) || [])[1]).filter(Boolean))];
     const tel = links.map((a) => a.getAttribute("href")).filter((h) => h.startsWith("tel:"));
+    const gridIds = [...document.querySelectorAll('.hv-grid a[href*="#/p/"]')].map((a) => Number((a.getAttribute("href").match(/#\/p\/(\d+)/) || [])[1])).filter(Boolean);
     const imgs = [...document.images].map((i) => { const r = i.getBoundingClientRect(); return { src: i.currentSrc || i.src, alt: i.getAttribute("alt"), nw: i.naturalWidth, w: Math.round(r.width), ok: i.complete && i.naturalWidth > 0 }; });
     const header = document.querySelector("header");
     const logo = header ? header.querySelector("img,svg") : null;

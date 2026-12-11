@@ -8,6 +8,7 @@ import { config } from "./config.mjs";
 import { runProperties } from "./src/properties.mjs";
 import { checkShell } from "./src/invariants/shell.mjs";
 import { runFocus, id as focusId } from "./src/invariants/focus.mjs";
+import { runBatching } from "./src/invariants/batching.mjs";
 import { resolve, best, cartTotal } from "./src/model.mjs";
 
 const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, all) => {
@@ -124,6 +125,8 @@ for (let i = 0; i < steps; i++) {
   await page.evaluate(async () => { const run = document.getAnimations().filter((x) => x.playState === "running"); await Promise.race([Promise.all(run.map((x) => x.finished.catch(() => {}))), new Promise((r) => setTimeout(r, 250))]); }).catch(() => {});
   const res = await runAll(page, guard, dataForChecks);
   try {
+    const bt = await runBatching(page, base, plain);
+    res.checks += bt.checks; res.problems.push(...bt.problems);
     const fo = await runFocus(page, base, plain.products[0].id);
     res.checks += 4;
     if (!fo.ok) res.problems.push(focusId + " — focus went to " + (fo.empty === "name" ? fo.phone : fo.empty));

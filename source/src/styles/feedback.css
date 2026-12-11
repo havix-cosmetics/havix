@@ -86,11 +86,11 @@
   gap: 2px;
 }
 .hv-added-text strong {
-  font-size: 0.9rem;
+  font-size: max(12px, 0.75rem);
   color: var(--hv-rose-soft);
 }
 .hv-added-text span {
-  font-size: 0.78rem;
+  font-size: max(12px, 0.75rem);
   opacity: 0.8;
   white-space: nowrap;
   overflow: hidden;
@@ -105,7 +105,7 @@
   background: linear-gradient(135deg, #e8b9a6, #c98b78);
   color: #1a1012;
   font-family: var(--hv-text-face);
-  font-size: 0.9rem;
+  font-size: max(12px, 0.75rem);
   font-weight: 700;
   cursor: pointer;
 }
@@ -174,7 +174,7 @@ select option:disabled {
   border-radius: 999px;
   background: #ffffff08;
   color: var(--hv-text-2);
-  font-size: 0.84rem;
+  font-size: max(12px, 0.75rem);
   line-height: 1.5;
   overflow-wrap: anywhere;
 }

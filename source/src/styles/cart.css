@@ -62,7 +62,7 @@
 .hv-cart-line-main a {
   display: block;
   color: var(--hv-text);
-  font-size: 0.92rem;
+  font-size: max(12px, 0.75rem);
   text-decoration: none;
 }
 .hv-cart-line-main a:hover {
@@ -70,7 +70,7 @@
 }
 .hv-cart-line-main p {
   margin: 4px 0 10px;
-  font-size: 0.76rem;
+  font-size: max(12px, 0.75rem);
   color: #f3ece799;
 }
 .hv-cart-line-actions {
@@ -83,7 +83,7 @@
   background: transparent;
   color: #f3ece799;
   font-family: var(--hv-text-face);
-  font-size: 0.78rem;
+  font-size: max(12px, 0.75rem);
   cursor: pointer;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -93,7 +93,7 @@
 }
 .hv-cart-line-total {
   margin: 0;
-  font-size: 0.88rem;
+  font-size: max(12px, 0.75rem);
   color: var(--hv-rose-soft);
   white-space: nowrap;
 }
@@ -109,7 +109,7 @@
   justify-content: space-between;
   gap: 12px;
   margin: 0 0 10px;
-  font-size: 0.86rem;
+  font-size: max(12px, 0.75rem);
   color: #f3ece799;
 }
 .hv-cart-sum-total {
@@ -126,7 +126,7 @@
 .hv-cart-sum-note {
   display: block !important;
   margin: 0 !important;
-  font-size: 0.75rem !important;
+  font-size: 12px !important;
   color: #f3ece799 !important;
   line-height: 1.7;
 }
@@ -148,7 +148,7 @@
 }
 .hv-checkout-lede {
   margin: -8px 0 22px;
-  font-size: 0.88rem;
+  font-size: max(12px, 0.75rem);
   line-height: 1.8;
   color: #f3ece799;
   max-width: 34em;
@@ -163,7 +163,7 @@
   gap: 7px;
 }
 .hv-field > span {
-  font-size: 0.78rem;
+  font-size: max(12px, 0.75rem);
   color: #f3ece78c;
 }
 .hv-field input,
@@ -176,7 +176,7 @@
   background: #ffffff08;
   color: var(--hv-text);
   font-family: var(--hv-text-face);
-  font-size: 0.92rem;
+  font-size: max(12px, 0.75rem);
   resize: vertical;
 }
 .hv-field input::placeholder,
@@ -195,7 +195,7 @@
 }
 .hv-field i {
   font-style: normal;
-  font-size: 0.75rem;
+  font-size: 12px;
   color: #e6a294;
 }
 .hv-checkout-send {

@@ -158,7 +158,7 @@
   border: 1px solid var(--hv-line-2);
   border-radius: 999px;
   color: var(--hv-text);
-  font-size: 0.82rem;
+  font-size: max(12px, 0.75rem);
   text-decoration: none;
   transition:
     border-color 0.18s ease,
@@ -179,7 +179,7 @@
   border-radius: 999px;
   background: var(--hv-metal);
   color: #1a1010;
-  font-size: 0.75rem;
+  font-size: 12px;
   font-weight: 600;
 }
 .hv-cart-btn:hover {
@@ -202,14 +202,14 @@
   border-radius: 999px;
   background: #ffffff05;
   color: var(--hv-muted, rgb(243 236 231 / 0.6));
-  font-size: 0.78rem;
+  font-size: max(12px, 0.75rem);
 }
 .hv-select select {
   border: 0;
   background: transparent;
   color: var(--hv-text);
   font-family: var(--hv-text-face);
-  font-size: 0.82rem;
+  font-size: max(12px, 0.75rem);
   padding: 0 2px;
   max-width: 11em;
 }

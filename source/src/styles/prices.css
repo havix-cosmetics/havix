@@ -21,7 +21,7 @@
 }
 .hv .hv-price-off .hv-price-old {
   margin-inline-start: 0;
-  font-size: 0.86em;
+  font-size: max(12px, 0.86em);
   font-weight: 500;
   color: #f3ece788;
   -webkit-text-fill-color: rgb(243 236 231 / 0.55);
@@ -117,18 +117,18 @@
   min-width: 0;
 }
 .hv .hv-checkout-line-main b {
-  font-size: 0.84rem;
+  font-size: max(12px, 0.75rem);
   font-weight: 600;
   color: var(--hv-text);
   overflow-wrap: anywhere;
 }
 .hv .hv-checkout-line-main span {
-  font-size: 0.75rem;
+  font-size: 12px;
   color: #f3ece799;
 }
 .hv .hv-checkout-line em {
   font-style: normal;
-  font-size: 0.84rem;
+  font-size: max(12px, 0.75rem);
   color: var(--hv-rose-soft);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
@@ -146,7 +146,7 @@
   justify-content: space-between;
   gap: 12px;
   margin: 0;
-  font-size: 0.82rem;
+  font-size: max(12px, 0.75rem);
   color: #f3ece799;
 }
 .hv .hv-checkout-totals b {
@@ -157,7 +157,7 @@
 .hv .hv-checkout-total {
   padding-top: 10px;
   border-top: 1px solid var(--hv-line);
-  font-size: 0.95rem !important;
+  font-size: max(12px, 0.75rem) !important;
   color: var(--hv-text) !important;
 }
 .hv .hv-checkout-total b {
@@ -172,7 +172,7 @@
 }
 .hv .hv-checkout-note {
   margin: 10px 0 0;
-  font-size: 0.75rem;
+  font-size: 12px;
   line-height: 1.7;
   color: #f3ece799;
 }
@@ -206,7 +206,7 @@
   font-weight: 800;
 }
 .hv .hv-cart-line-off {
-  font-size: 0.76rem;
+  font-size: max(12px, 0.75rem);
   font-weight: 800;
 }
 

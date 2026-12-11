@@ -372,7 +372,7 @@
 }
 .hv .hv-cart-line-name .hv-cart-line-size {
   color: #f3ece799;
-  font-size: 0.75rem;
+  font-size: 12px;
 }
 .hv .hv-cart-line-sep {
   color: #f3ece759;
@@ -387,7 +387,7 @@
   border-radius: 999px;
   background: #efd3c6;
   color: #7a3b2a;
-  font-size: 0.75rem;
+  font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
 }

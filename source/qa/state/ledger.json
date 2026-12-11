@@ -1,7 +1,7 @@
 {
- "steps": 4487,
- "assertions": 38426,
- "failures": 324,
+ "steps": 4562,
+ "assertions": 47240,
+ "failures": 399,
  "states": 31,
  "edges": 160,
  "runs": [
@@ -196,6 +196,54 @@
    "failures": 16,
    "states": 1,
    "edges": 7
+  },
+  {
+   "base": 3800,
+   "steps": 11,
+   "assertions": 1290,
+   "failures": 11,
+   "states": 1,
+   "edges": 4
+  },
+  {
+   "base": 3900,
+   "steps": 14,
+   "assertions": 1654,
+   "failures": 14,
+   "states": 1,
+   "edges": 6
+  },
+  {
+   "base": 3960,
+   "steps": 13,
+   "assertions": 1523,
+   "failures": 13,
+   "states": 1,
+   "edges": 3
+  },
+  {
+   "base": 3970,
+   "steps": 10,
+   "assertions": 1190,
+   "failures": 10,
+   "states": 1,
+   "edges": 7
+  },
+  {
+   "base": 3980,
+   "steps": 13,
+   "assertions": 1523,
+   "failures": 13,
+   "states": 1,
+   "edges": 6
+  },
+  {
+   "base": 3990,
+   "steps": 14,
+   "assertions": 1634,
+   "failures": 14,
+   "states": 1,
+   "edges": 5
   }
  ]
 }
