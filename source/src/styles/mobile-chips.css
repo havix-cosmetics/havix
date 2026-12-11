@@ -10,38 +10,42 @@
     padding-block: 6px 4px;
     margin-bottom: 6px;
   }
-  .hv .hv-chips-rail .hv-rail-scroll .hv-chips {
-    display: flex;
-    flex-wrap: nowrap;
+  /* the scroller is the element the rail already measures, so its start/end state drives the fade */
+  .hv .hv-chips-rail .hv-rail-scroll {
     overflow-x: auto;
     overflow-y: hidden;
-    gap: 8px;
-    padding-bottom: 2px;
-    margin-bottom: 0;
     -webkit-overflow-scrolling: touch;
     overscroll-behavior-x: contain;
     scrollbar-width: none;
   }
-  .hv .hv-chips-rail .hv-rail-scroll .hv-chips::-webkit-scrollbar {
+  .hv .hv-chips-rail .hv-rail-scroll::-webkit-scrollbar {
     display: none;
+  }
+  .hv .hv-chips-rail .hv-rail-scroll .hv-chips {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow: visible;
+    gap: 8px;
+    padding-bottom: 2px;
+    margin-bottom: 0;
   }
   .hv .hv-chips-rail .hv-chip {
     min-height: 44px;
     padding: 0 16px;
     font-size: 13px;
   }
-  /* the end side (left, in RTL) */
-  .hv .hv-chips-rail:not(.hv-rail-at-end) .hv-chips {
+  /* chips still to the left (the reading direction end, in RTL) */
+  .hv .hv-chips-rail:not(.hv-rail-at-end) .hv-rail-scroll {
     -webkit-mask-image: linear-gradient(to left, #000 80%, transparent 100%);
     mask-image: linear-gradient(to left, #000 80%, transparent 100%);
   }
-  /* the start side (right, in RTL) */
-  .hv .hv-chips-rail:not(.hv-rail-at-start) .hv-chips {
+  /* chips already scrolled past, on the right */
+  .hv .hv-chips-rail:not(.hv-rail-at-start) .hv-rail-scroll {
     -webkit-mask-image: linear-gradient(to right, #000 80%, transparent 100%);
     mask-image: linear-gradient(to right, #000 80%, transparent 100%);
   }
-  /* both sides */
-  .hv .hv-chips-rail:not(.hv-rail-at-start):not(.hv-rail-at-end) .hv-chips {
+  /* scrolled into the middle: fade both sides */
+  .hv .hv-chips-rail:not(.hv-rail-at-start):not(.hv-rail-at-end) .hv-rail-scroll {
     -webkit-mask-image: linear-gradient(to right, transparent 0, #000 16%, #000 84%, transparent 100%);
     mask-image: linear-gradient(to right, transparent 0, #000 16%, #000 84%, transparent 100%);
   }
