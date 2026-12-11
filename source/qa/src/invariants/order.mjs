@@ -114,6 +114,27 @@ export async function checkOrder() {
     checks++;
     if (sent.length) problems.push("order: a refused request still reached the sheet");
 
+    // 5b. Apps Script answers POST with a 302 to another host; the order number is behind that redirect
+    sent = [];
+    const realFetch2 = globalThis.fetch;
+    let posts = 0, gets = 0;
+    globalThis.fetch = async (url, opts = {}) => {
+      if ((opts.method || "GET") === "POST") {
+        posts++;
+        sent.push(JSON.parse(opts.body));
+        return { status: 302, headers: { get: () => "https://script.googleusercontent.com/macros/echo?key=abc" }, ok: false, json: async () => null };
+      }
+      gets++;
+      return { status: 200, headers: { get: () => null }, ok: true, json: async () => ({ ok: true, orderNo: 777 }) };
+    };
+    const redirected = await call({ ...base, lines: [{ id: good.id, qty: 2 }] }, "2.2.2.9");
+    globalThis.fetch = realFetch2;
+    checks++;
+    if (posts !== 1 || gets !== 1) problems.push("order: a 302 from the sheet was not followed by hand (posts " + posts + ", gets " + gets + ")");
+    checks++;
+    if (redirected.status !== 200 || redirected.body.orderNo !== 777)
+      problems.push("order: the order number behind the redirect was lost — " + JSON.stringify(redirected.body));
+
     // 6. the sixth order in a minute from one address is refused
     const codes = [];
     const one = priceOrder({ lines: [{ id: good.id, qty: 1 }] }).total;

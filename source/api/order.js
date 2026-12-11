@@ -141,14 +141,25 @@ export default async function handler(req, res) {
   };
 
   try {
+    // Apps Script answers a POST with a 302 to script.googleusercontent.com. Following it with a
+    // POST turns the request into a GET, which lands on doGet and loses the order number, so the
+    // redirect is read by hand: take the Location and GET it, which is where the JSON actually is.
     const r = await fetch(conf.url, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify(payload),
-      redirect: "follow",
+      redirect: "manual",
     });
-    const j = await r.json().catch(() => null);
-    if (!r.ok || !j || j.ok !== true || !j.orderNo) return res.status(502).json({ ok: false, error: "sheet did not confirm" });
+    let j = null;
+    if (r.status >= 300 && r.status < 400) {
+      const location = r.headers.get("location");
+      if (!location) return res.status(502).json({ ok: false, error: "sheet gave no answer" });
+      const answer = await fetch(location, { redirect: "follow" });
+      j = await answer.json().catch(() => null);
+    } else {
+      j = await r.json().catch(() => null);
+    }
+    if (!j || j.ok !== true || !j.orderNo) return res.status(502).json({ ok: false, error: "sheet did not confirm" });
     return res.status(200).json({ ok: true, orderNo: j.orderNo });
   } catch {
     return res.status(502).json({ ok: false, error: "sheet unreachable" });
