@@ -5,7 +5,7 @@ import { effectivePrice } from "../catalog/price-view.js";
 import { shotLoaded } from "../lib/shot-loaded.js";
 import { waText } from "../lib/order-message.js";
 import { WhatsAppIcon } from "../components/WhatsAppIcon.jsx";
-import { checkoutMessage, summaryMessage, isBigCart } from "../lib/order-message.js";
+import { checkoutMessage, summaryMessage, isBigCart, withOrderNo } from "../lib/order-message.js";
 import { GOVERNORATES, EMPTY_FORM, validateCheckout } from "../lib/checkout-form.js";
 import { postOrder, orderPayload } from "../lib/order-client.js";
 import { sanitizeTypedPhone } from "../lib/phone.js";
@@ -359,9 +359,11 @@ export function CheckoutPage({ cart: e, go: t, back: n }) {
                         setSendFailed(!0);
                         return;
                       }
-                      if (tab) tab.location.href = waText(h);
+                      // the sheet has taken the order: the message now carries its number
+                      const sent = waText(withOrderNo(h, res.orderNo));
+                      if (tab) tab.location.href = sent;
                       setSentOrder({
-                        href: waText(h),
+                        href: sent,
                         orderNo: res.orderNo,
                         lines: e.lines.map((line) => ({ id: line.id, qty: line.qty })),
                       });

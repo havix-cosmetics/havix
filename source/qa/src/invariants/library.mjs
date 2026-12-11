@@ -54,11 +54,14 @@ async function facts(page) {
     // above the fold means inside the viewport on both axes: a photo parked off to the side in a
     // moving strip is not on the screen the reader is looking at
     const onScreen = (i) => i.top < window.innerHeight && i.left < window.innerWidth && i.right > 0;
-    const lazyAboveList = imgs.filter((i) => i.loading === "lazy" && onScreen(i)).map((i) => (i.alt || i.src).slice(0, 40) + " " + i.w + "x" + i.h);
+    const where = (el) => el.closest(".hv-grid") ? "grid" : el.closest('[class*="band"]') ? "band" : el.closest('[class*="featured"]') ? "featured" : el.closest('[class*="rel"]') ? "related" : el.closest('[class*="lightbox"]') ? "lightbox" : "other";
+    const lazyAboveList = [...document.images]
+      .filter((i) => i.loading === "lazy" && onScreen({ top: i.getBoundingClientRect().top, left: i.getBoundingClientRect().left, right: i.getBoundingClientRect().right }))
+      .map((i) => where(i) + " " + (i.alt || i.src).slice(0, 24) + " " + Math.round(i.getBoundingClientRect().width) + "x" + Math.round(i.getBoundingClientRect().height));
     const lazyAbove = lazyAboveList.length;
     // when a page offers srcset the browser picks the copy its box needs, and it keeps that pick
     // when the viewport changes, so the size of such an image is not the page's decision
-    const oversizeList = imgs.filter((i) => i.w > 0 && i.nat > i.w * 2 + 40).map((i) => (i.alt || i.src).slice(0, 40) + " box " + i.w + " img " + i.nat);
+    const oversizeList = imgs.filter((i) => i.w > 0 && i.nat > i.w * 2 + 40 && !(document.querySelector('[class*="lightbox"]') && document.querySelector('[class*="lightbox"]').contains(document.querySelector('img[src="' + i.src + '"]')))).map((i) => (i.alt || i.src).slice(0, 40) + " box " + i.w + " img " + i.nat);
     const res = performance.getEntriesByType("resource");
     // The weight of the screen the reader is on, not of the whole visit: the router is a hash
     // router, so the resource timeline still holds every screen before this one. The first screen

@@ -162,7 +162,7 @@ export default function Band({ label, items, renderItem }) {
             <div className="hv-band-set" key={copy} aria-hidden={copy === 0 ? undefined : true}>
               {items.map((item, index) =>
                 // the strip holds three copies of the same set, so the key carries the copy number
-                cloneElement(renderItem(item, copy), { key: copy + "-" + (item && item.id != null ? item.id : index) }),
+                cloneElement(renderItem(item, copy, index), { key: copy + "-" + (item && item.id != null ? item.id : index) }),
               )}
             </div>
           ))}

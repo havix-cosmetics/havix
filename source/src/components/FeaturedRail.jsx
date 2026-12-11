@@ -59,7 +59,7 @@ export function FeaturedRail({ go: e }) {
           u.jsx(Band, {
             label: headLabel,
             items: row,
-            renderItem: (i, copy) =>
+            renderItem: (i, copy, index) =>
               u.jsxs(
                 "a",
                 {
@@ -82,7 +82,8 @@ export function FeaturedRail({ go: e }) {
                         alt: "عبوة " + i.name,
                         width: 132,
                         height: 176,
-                        loading: "lazy",
+                        // the first cards of the visible copy are on screen at once
+                        loading: copy === 0 && index < 4 ? "eager" : "lazy",
                         decoding: "async",
                         draggable: false,
                         onLoad: shotLoaded,
