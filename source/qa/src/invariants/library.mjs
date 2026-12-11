@@ -54,7 +54,9 @@ async function facts(page) {
     // above the fold means inside the viewport on both axes: a photo parked off to the side in a
     // moving strip is not on the screen the reader is looking at
     const onScreen = (i) => i.top < window.innerHeight && i.left < window.innerWidth && i.right > 0;
-    const lazyAbove = imgs.filter((i) => i.loading === "lazy" && onScreen(i)).length;
+    const lazyAboveList = imgs.filter((i) => i.loading === "lazy" && onScreen(i)).map((i) => (i.alt || i.src).slice(0, 40) + " " + i.w + "x" + i.h);
+    const lazyAbove = lazyAboveList.length;
+    const oversizeList = imgs.filter((i) => i.w > 0 && i.nat > i.w * 2 + 40).map((i) => (i.alt || i.src).slice(0, 40) + " box " + i.w + " img " + i.nat);
     const res = performance.getEntriesByType("resource");
     // The weight of the screen the reader is on, not of the whole visit: the router is a hash
     // router, so the resource timeline still holds every screen before this one. The first screen
@@ -73,7 +75,7 @@ async function facts(page) {
     const lcp = (performance.getEntriesByType("largest-contentful-paint").slice(-1)[0] || {}).startTime || 0;
     const mixed = res.filter((r) => r.name.startsWith("http://") && !/^http:\/\/(localhost|127\.0\.0\.1)/.test(r.name)).length;
     return { cards, imgs, small, colours: [...colours], sizes, contrasts, meta, ld, unlabelled, iconNoName, lazyAbove, imgBytes, bytes, requests: since.length, longTasks, lcp, mixed,
-      gridIds, smallText, title: document.title, canonical: (document.querySelector('link[rel="canonical"]')?.getAttribute("href") || null), vh: window.innerHeight, dupIds: (() => { const ids = [...document.querySelectorAll("[id]")].map((e) => e.id); return ids.length - new Set(ids).size; })(), dir: document.documentElement.dir || document.body.dir, lang: document.documentElement.lang,
+      gridIds, smallText, lazyAboveList, oversizeList, title: document.title, canonical: (document.querySelector('link[rel="canonical"]')?.getAttribute("href") || null), vh: window.innerHeight, dupIds: (() => { const ids = [...document.querySelectorAll("[id]")].map((e) => e.id); return ids.length - new Set(ids).size; })(), dir: document.documentElement.dir || document.body.dir, lang: document.documentElement.lang,
       text: document.body.innerText, hash: location.hash, width: window.innerWidth,
       scrollW: document.documentElement.scrollWidth };
   });
@@ -101,7 +103,7 @@ export const checks = [
   { id: "colour: large text contrast is at least 3", run: (f) => f.contrasts.filter((c) => c.size >= 24).every((c) => c.ratio >= 3) || "a large text pair is below 3:1" },
   { id: "images: every image has an alt attribute", run: (f) => f.imgs.every((i) => i.alt !== null) || "an image has no alt" },
   { id: "images: every visible image is loaded", run: (f) => f.imgs.filter((i) => i.w > 2 && i.h > 2 && i.top < f.vh).every((i) => !i.done || i.nat > 0) || "a visible image finished loading with no pixels" },
-  { id: "images: nothing above the fold is lazy", run: (f) => f.lazyAbove === 0 || f.lazyAbove + " lazy images above the fold" },
+  { id: "images: nothing above the fold is lazy", run: (f) => f.lazyAbove === 0 || f.lazyAbove + " lazy images above the fold: " + f.lazyAboveList.slice(0, 3).join(" | ") },
   { id: "images: page image weight under 900kB", run: (f) => f.imgBytes < 900 * 1024 || Math.round(f.imgBytes / 1024) + "kB of images" },
   { id: "a11y: every form field has a label", run: (f) => f.unlabelled === 0 || f.unlabelled + " unlabelled fields" },
   { id: "a11y: every icon-only control has a name", run: (f) => f.iconNoName === 0 || f.iconNoName + " unnamed controls" },
@@ -141,10 +143,15 @@ async function more(page) {
     const emptyLinks = links.filter((a) => vis(a) && !(a.textContent || "").trim() && !a.getAttribute("aria-label") && !a.getAttribute("title")).length;
     const onAttr = [...document.querySelectorAll("*")].filter((e) => [...e.attributes].some((a) => /^on/i.test(a.name))).length;
     const jsHref = links.filter((a) => /^javascript:/i.test(a.getAttribute("href") || "")).length;
-    const wide = [...document.querySelectorAll("main *, body > *")].filter((e) => { const r = e.getBoundingClientRect(); return r.width > window.innerWidth + 2 && getComputedStyle(e).position !== "fixed"; }).length;
+    // an element inside a container that scrolls or clips on purpose (the moving strip) is not an
+    // overflow: the page itself never scrolls sideways, which is checked on its own
+    const clipped = (e) => { for (let n = e.parentElement; n; n = n.parentElement) { const ox = getComputedStyle(n).overflowX; if (ox === "hidden" || ox === "auto" || ox === "scroll") return true; } return false; };
+    const wideList = [...document.querySelectorAll("main *, body > *")].filter((e) => { const r = e.getBoundingClientRect(); return r.width > window.innerWidth + 2 && getComputedStyle(e).position !== "fixed" && !clipped(e); }).map((e) => (e.className || e.tagName) + " " + Math.round(e.getBoundingClientRect().width));
+    const wide = wideList.length;
     const sticky = [...document.querySelectorAll("*")].filter((e) => getComputedStyle(e).position === "fixed").map((e) => Math.round(e.getBoundingClientRect().height));
     const live = document.querySelectorAll('[aria-live],[role="status"],[role="alert"]').length;
-    const fieldNoAuto = [...document.querySelectorAll("input:not([type=hidden])")].filter((e) => !e.getAttribute("autocomplete")).length;
+    const fieldNoAutoList = [...document.querySelectorAll("input:not([type=hidden])")].filter((e) => !e.getAttribute("autocomplete")).map((e) => (e.name || e.type || e.tagName) + " \"" + (e.placeholder || "").slice(0, 14) + "\"");
+    const fieldNoAuto = fieldNoAutoList.length;
     // the same boxes the card checks use: [class*="card"] also matches .hv-card-name and friends,
     // whose tops are not in visual order and used to be read as a layout bug
     const cards = [...document.querySelectorAll('[class*="card"]')]
@@ -155,7 +162,7 @@ async function more(page) {
       txt, waNums, waCount: wa.length, tel, badges, addBtns: addBtns.length,
       brandHits: (txt.match(/01555036015/g) || []).length,
       logoW: lr ? Math.round(lr.width) : 0, logoH: lr ? Math.round(lr.height) : 0,
-      money, priceSurface, nodes, headings, emptyLinks, onAttr, jsHref, wide, stickyMax: sticky.length ? Math.max(...sticky) : 0, live, fieldNoAuto, ordered,
+      money, priceSurface, nodes, headings, emptyLinks, onAttr, jsHref, wide, wideList: wideList.slice(0, 5), stickyMax: sticky.length ? Math.max(...sticky) : 0, live, fieldNoAuto, fieldNoAutoList: fieldNoAutoList.slice(0, 4), ordered,
       oversize: imgs.filter((i) => i.w > 0 && i.nw > i.w * 2 + 40).length,
       broken: imgs.filter((i) => i.complete && !i.ok).length,
       modern: imgs.filter((i) => /\.(webp|avif)(\?|$)/i.test(i.src)).length,
@@ -210,18 +217,18 @@ const extra = [
   { id: "brand: a tel link, where present, is the business number", run: (f) => f.tel.every((h) => h.replace(/\D/g, "") === "201555036015" || h.replace(/\D/g, "") === "01555036015") || "tel link mismatch" },
   { id: "brand: the header logo renders", run: (f) => (f.logoW > 0 && f.logoH > 0) || "no logo in header" },
   { id: "brand: the logo stays inside a sane size", run: (f) => f.logoH <= 80 && f.logoW <= 240 || "logo " + f.logoW + "x" + f.logoH },
-  { id: "images: no image delivered at more than 2x its box", run: (f) => f.oversize === 0 || f.oversize + " oversized" },
+  { id: "images: no image delivered at more than 2x its box", run: (f) => f.oversize === 0 || f.oversize + " oversized: " + f.oversizeList.slice(0, 3).join(" | ") },
   { id: "images: no broken image", run: (f) => f.broken === 0 || f.broken + " broken" },
   { id: "images: alt is not a file name", run: (f) => f.altIsFile === 0 || "alt looks like a file name" },
   { id: "images: modern formats where available", run: (f) => f.modern > 0 || "no webp/avif in use" },
   { id: "a11y: exactly one h1 per page", run: (f) => f.headings === 1 || f.headings + " h1 elements" },
   { id: "a11y: no link without an accessible name", run: (f) => f.emptyLinks === 0 || f.emptyLinks + " unnamed links" },
   { id: "a11y: cart changes are announced", run: (f) => f.addBtns === 0 || f.live > 0 || "no aria-live region where the cart can change" },
-  { id: "a11y: form fields declare autocomplete", run: (f) => f.fieldNoAuto === 0 || f.fieldNoAuto + " fields without autocomplete" },
+  { id: "a11y: form fields declare autocomplete", run: (f) => f.fieldNoAuto === 0 || f.fieldNoAuto + " fields without autocomplete: " + f.fieldNoAutoList.join(" | ") },
   { id: "a11y: DOM order matches visual order", run: (f) => f.ordered || "cards out of visual order in the DOM" },
   { id: "safety: no inline on* handlers", run: (f) => f.onAttr === 0 || f.onAttr + " inline handlers" },
   { id: "safety: no javascript: links", run: (f) => f.jsHref === 0 || "javascript: href" },
-  { id: "layout: nothing is wider than the viewport", run: (f) => f.wide === 0 || f.wide + " elements overflow" },
+  { id: "layout: nothing is wider than the viewport", run: (f) => f.wide === 0 || f.wide + " elements overflow: " + f.wideList.join(" | ") },
   { id: "layout: fixed bars stay under 120px", run: (f) => f.stickyMax <= 120 || "fixed bar " + f.stickyMax + "px" },
   { id: "perf: the DOM stays under 3000 nodes", run: (f) => f.nodes < 3000 || f.nodes + " nodes" },
   { id: "stock: every stock badge uses a known label", run: (f) => f.badges.every((b) => /متوفر|آخر قطعة|خلص|وفر|جديد|خصم|%/.test(b)) || "unknown badge text" },

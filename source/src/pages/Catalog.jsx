@@ -148,6 +148,8 @@ export function CatalogPage({ cart: e, go: t }) {
                 onChange: (P) => a(P.target.value),
                 placeholder: "ابحث باسم المنتج",
                 "aria-label": "ابحث باسم المنتج",
+                // a search box is not a saved address or a card: the browser must not offer to fill it
+                autoComplete: "off",
                 enterKeyHint: "search",
               }),
             ],
@@ -275,6 +277,7 @@ export function CatalogPage({ cart: e, go: t }) {
                         onOpen: T,
                         onAdd: g,
                         go: t,
+                        eager: ze < 2,
                       }),
                     },
                     "featured-" + P.id,

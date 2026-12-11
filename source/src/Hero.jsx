@@ -1,5 +1,8 @@
 import emblem from "./photos/havix-emblem.webp";
 
+// the hero mark is drawn at 70px, so it takes the 128px copy the publish step writes
+const emblemSmall = emblem.replace(/havix-emblem[^/]*\.webp$/, "emblem-128.webp");
+
 // Home hero (poster layout). One offer line, one CTA, brand mark on top.
 const fmt = (n) => n.toLocaleString("en-US");
 
@@ -18,7 +21,20 @@ export default function Hero({ waHref, products = [], sections = 0, activity = n
   return (
     <section className="hvA2" aria-labelledby="hv-hero-title">
       <div className="hvA2-in">
-        <img className="hvA2-emblem" src={emblem} alt="HAVIX" width="70" height="70" />
+        <img
+          className="hvA2-emblem"
+          src={emblemSmall}
+          alt="HAVIX"
+          width="70"
+          height="70"
+          onError={(e) => {
+            const el = e.currentTarget;
+            if (!el.dataset.emblemFallback) {
+              el.dataset.emblemFallback = "1";
+              el.src = emblem;
+            }
+          }}
+        />
         <p className="hvA2-kicker">
           <span dir="ltr">HAVIX</span> <i aria-hidden="true">·</i> كتالوج 2026
         </p>

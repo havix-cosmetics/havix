@@ -103,7 +103,7 @@ export function applyHead(route, product) {
     robots = "noindex,follow";
   } else if (route.name === "checkout") {
     title = "إتمام الطلب | HAVIX";
-    desc = "إتمام الطلب في HAVIX على واتساب.";
+    desc = "إتمام الطلب في HAVIX على واتساب: اكتب اسمك ورقم موبايلك وعنوانك، ونتأكد معاك من الطلب والتوصيل.";
     robots = "noindex,follow";
   }
   document.title = title;

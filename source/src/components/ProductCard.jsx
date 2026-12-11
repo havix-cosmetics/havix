@@ -22,7 +22,10 @@ export function ProductCard({ product, onOpen, onAdd, go, eager }) {
         "aria-label": "اعرض صورة " + e.name + " بالحجم الكامل",
         children: [
           u.jsx("img", {
+            // the browser picks the copy its box needs instead of always taking the 360px one
             src: thumbSmall(e.thumb, 256),
+            srcSet: thumbSmall(e.thumb, 96) + " 96w, " + thumbSmall(e.thumb, 256) + " 256w, " + e.thumb + " 360w",
+            sizes: "(max-width: 700px) 24vw, 160px",
             alt: "عبوة " + e.name + (e.size ? "، " + e.size : ""),
             // the first row is on screen at once, so it loads with the page; the rest wait
             loading: eager ? "eager" : "lazy",
