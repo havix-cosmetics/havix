@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && vite build --ssr src/entry-server.js --outDir dist-ssr && node scripts/prerender.mjs dist && node scripts/gen-pages.mjs dist",
+    "build": "vite build && vite build --ssr src/entry-server.js --outDir dist-ssr && node scripts/prerender.mjs dist && node scripts/gen-pages.mjs dist && node scripts/gen-og.mjs dist",
     "preview": "vite preview",
     "test": "node --test test/*.test.mjs",
     "publish": "node scripts/publish.mjs",
@@ -16,6 +16,7 @@
     "react-dom": "18.3.1"
   },
   "devDependencies": {
-    "vite": "^5.4.0"
+    "vite": "^5.4.0",
+    "sharp": "^0.35.6"
   }
 }

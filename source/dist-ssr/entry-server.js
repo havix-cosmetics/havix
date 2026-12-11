@@ -591,6 +591,21 @@ function applyHead(route, product) {
   putMeta('meta[property="og:description"]', meta, "content", desc);
   putMeta('meta[property="og:url"]', meta, "content", url);
   putMeta('meta[property="og:image"]', meta, "content", img);
+  putMeta('meta[property="og:image:width"]', meta, "content", isProduct ? "" : "1200");
+  putMeta('meta[property="og:image:height"]', meta, "content", isProduct ? "" : "630");
+  putMeta(
+    'meta[property="og:image:alt"]',
+    meta,
+    "content",
+    isProduct ? product.name + " | HAVIX" : "HAVIX — كتالوج بروتينات وأجهزة ومستلزمات صالونات"
+  );
+  putMeta('meta[name="twitter:image"]', meta, "content", img);
+  putMeta(
+    'meta[name="twitter:image:alt"]',
+    meta,
+    "content",
+    isProduct ? product.name + " | HAVIX" : "HAVIX — كتالوج بروتينات وأجهزة ومستلزمات صالونات"
+  );
   setLd("Organization", {
     "@context": "https://schema.org",
     "@type": "Organization",
