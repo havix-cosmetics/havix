@@ -23,10 +23,10 @@
   flex: none;
   min-height: 40px;
   padding: 0 18px;
-  border: 1px solid var(--hv-line);
+  border: 1px solid #8a6358;
   border-radius: 999px;
-  background: transparent;
-  color: var(--hv-text-2);
+  background: #1a1516;
+  color: #f3ece7;
   font-family: var(--hv-text-face);
   font-size: 13px;
   font-weight: 500;
@@ -38,11 +38,13 @@
   -webkit-tap-highlight-color: transparent;
 }
 .hv-chip:hover:not([aria-pressed="true"]) {
-  background: #ffffff0a;
-  color: var(--hv-text);
+  background: #241d1e;
+  border-color: #a17c72;
+  color: #ffffff;
 }
 .hv-chip[aria-pressed="true"] {
-  background: var(--hv-metal);
+  /* the brand gradient with its darkest stop lifted, so the dark label keeps 7.4:1 at the worst point */
+  background: linear-gradient(100deg, #e9c3b0 0%, #d9a894 40%, #cf9682 72%, #e2bda9 100%);
   border-color: transparent;
   color: #1a1010;
   font-weight: 600;
