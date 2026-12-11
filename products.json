@@ -19,8 +19,7 @@
   "الاجهزة",
   "ترابيزة الاجهزة والتربوهات",
   "الكراسي والشيزلونج",
-  "الرفايع",
-  "قسم اختبار الجولة"
+  "الرفايع"
  ],
  "products": [
   {
@@ -1141,21 +1140,15 @@
  ],
  "campaigns": [],
  "offers": [],
- "lastId": 112,
- "featured": [
-  1
- ],
- "featuredOn": true,
+ "lastId": 111,
+ "featured": [],
+ "featuredOn": false,
  "catalogFeatured": [
   1,
   8,
   10,
   12,
-  16,
-  15
- ],
- "activity": {
-  "on": false,
-  "text": "عرض تجريبي 10%"
- }
+  15,
+  16
+ ]
 }
