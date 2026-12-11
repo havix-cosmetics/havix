@@ -1,0 +1,48 @@
+// The order sheet script, tested without Google: a fake SpreadsheetApp runs the same code, so
+// the header row, the sequential numbers and the rejection of an incomplete order are checked
+// on every run instead of being trusted.
+import fs from "node:fs";
+
+export const ids = [
+  "sheet: the header row is the ten columns we promised",
+  "sheet: every accepted order gets the next number",
+  "sheet: two orders never share a number",
+  "sheet: an order with no name, phone or lines is refused",
+];
+
+export function checkSheet(scriptPath = "../scripts/sheet-appsscript.gs") {
+  const problems = [];
+  const src = fs.readFileSync(scriptPath, "utf8");
+  const rows = [];
+  let locked = false;
+  const sheet = {
+    getLastRow: () => rows.length,
+    appendRow: (r) => rows.push(r),
+    getRange: (r, c) => ({ getValue: () => (rows[r - 1] ? rows[r - 1][c - 1] : null), setFontWeight: () => {} }),
+    setFrozenRows: () => {},
+  };
+  const g = globalThis;
+  const saved = { SpreadsheetApp: g.SpreadsheetApp, LockService: g.LockService, ContentService: g.ContentService };
+  g.SpreadsheetApp = { getActiveSpreadsheet: () => ({ getSheetByName: () => sheet, insertSheet: () => sheet }) };
+  g.LockService = { getScriptLock: () => ({ waitLock: () => { if (locked) throw new Error("locked"); locked = true; }, releaseLock: () => { locked = false; } }) };
+  g.ContentService = { createTextOutput: (t) => ({ setMimeType: () => t }), MimeType: { JSON: "json" } };
+  let api;
+  try {
+    api = new Function(src + "; return { doPost, HEADER };")();
+    const post = (body) => JSON.parse(api.doPost({ postData: { contents: JSON.stringify(body) } }));
+    const order = (n) => ({ name: "تجربة " + n, phone: "01555036015", governorate: "القاهرة", address: "شارع الاختبار 12", notes: "", total: 2700, lines: [{ name: "ميكس كوفي", size: "1 لتر", qty: 1, total: 1100 }] });
+    post(order(0));
+    if (JSON.stringify(rows[0]) !== JSON.stringify(api.HEADER)) problems.push(ids[0] + " — header is " + JSON.stringify(rows[0]));
+    const nums = [1, 2, 3, 4, 5].map((i) => post(order(i)).orderNo);
+    if (nums.some((n) => typeof n !== "number")) problems.push(ids[1] + " — a post returned no number: " + JSON.stringify(nums));
+    if (new Set(nums).size !== nums.length) problems.push(ids[2] + " — duplicate numbers " + nums.join(","));
+    if (nums.some((n, i) => i > 0 && n !== nums[i - 1] + 1)) problems.push(ids[1] + " — numbers are not consecutive: " + nums.join(","));
+    const bad = post({ name: "", phone: "", lines: [] });
+    if (bad.ok !== false) problems.push(ids[3] + " — an empty order was accepted");
+  } catch (e) {
+    problems.push("sheet: script could not run — " + String(e).slice(0, 80));
+  } finally {
+    g.SpreadsheetApp = saved.SpreadsheetApp; g.LockService = saved.LockService; g.ContentService = saved.ContentService;
+  }
+  return { problems, checks: ids.length };
+}
