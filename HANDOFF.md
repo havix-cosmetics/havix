@@ -40,7 +40,7 @@ git-connected to `havix-cosmetics/havix`. Vercel's free plan is for non-commerci
 the host the shop can actually sell on.
 
 - **Production branch: `rebuild-from-source`.** Every push to it is a production deployment. `main` is
-  the old build (the one Vercel and GitHub Pages still serve) and is no longer where new work lands.
+  the old build (the one GitHub Pages still serves) and is no longer where new work lands.
 - **Build command: `node source/scripts/gen-catalogue-root.mjs`, output `/`.** No framework, no install:
   the repo root *is* the published site. The build command exists for one reason — it regenerates
   `api/catalogue.json` from `products.json`, so a price edited in `/admin` cannot leave the order
@@ -54,18 +54,19 @@ the host the shop can actually sell on.
   sent to the sheet) proves the two answer identically; re-run it after touching either file.
 - **Environment (Pages -> Settings -> Variables and secrets, Production and Preview):** `ORDER_ENDPOINT`
   (the Apps Script web app `/exec` url) and `ORDER_SECRET` (the shared secret). Both are set as secrets
-  and appear in no file here. The same two values are what Vercel holds.
+  and appear in no file here.
 - **`/admin` writes `products.json` to `rebuild-from-source`** (the `BRANCH` constant in `admin.js` and
   `source/public/admin.js`), because that is the branch that deploys. Point it elsewhere only if the
   production branch moves.
 - **Rollback:** Pages -> Deployments -> pick an earlier production deployment -> Rollback. No rebuild.
 - **Vercel is gone.** The owner asked for it to be deleted on 2026-12-11; the project `havix` (team
   `havix-cosmetics`) and its domains are removed, and `havix-cosmetics.vercel.app` returns
-  DEPLOYMENT_NOT_FOUND. `api/order.js` and `vercel.json` stay in the repo only as the old form of the
-  handler; nothing deploys them.
-- **Open decision:** `site.json` still sets the public origin to `https://havix-cosmetics.vercel.app`,
-  so the canonical, `og:url` and the sitemap point at the Vercel copy while the shop is served from
-  pages.dev. Change that one value when the owner decides which host is canonical.
+  DEPLOYMENT_NOT_FOUND. `vercel.json` was removed with it; `api/order.js` stays as the Node form of the
+  handler, with nothing deploying it.
+- **Public origin:** `site.json` says `https://havixcosmetics.pages.dev`, and `gen-pages.mjs` bakes it
+  into the canonical, `og:url`, `sitemap.xml` and `robots.txt`. Changing that value changes nothing on
+  the live site until the pages are rebuilt and published — the origin is in the files, not read at
+  request time.
 
 ## Checks, by name
 
@@ -127,6 +128,12 @@ build look broken — it now points at `dist`.
    number is shown to the customer, and screenshot both.
 
 ## Open, not started
+
+- `source/.github/workflows/regen-pages.yml` still triggers on pushes to `main` only. The admin now
+  writes `products.json` to `rebuild-from-source`, so a price edit no longer regenerates the static
+  `p/*.html` pages, `sitemap.xml` and `robots.txt` (the shop itself is right, because the app reads
+  `products.json` at runtime and the build regenerates `api/catalogue.json`; the baked pages and the
+  sitemap go stale). Adding `rebuild-from-source` to the workflow's `branches` list fixes it.
 
 - One build-time-only React warning: `Each child in a list should have a unique "key" prop`, printed by
   the prerender step, never seen in the browser. The exact element was not pinned down; a `key` was
