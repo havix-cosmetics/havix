@@ -6,7 +6,7 @@ export const ids = [
   "batching: scrolling appends one more batch",
   "batching: appending never duplicates a card",
   "batching: search finds a product outside the first batch",
-  "batching: sorting reorders the whole catalogue, not the loaded page",
+  "batching: sorting covers the whole catalogue, not the first batch",
   "batching: the catalogue is fetched once",
 ];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -40,17 +40,24 @@ export async function runBatching(page, base, data) {
     }, outside.name);
     if (found <= 0) problems.push(ids[3] + " — no result for a product past the first batch");
   }
-  // sorting has to consider the whole catalogue, so the cheapest card after sorting must be
-  // the cheapest product in the data, not the cheapest of the first 24
-  const cheapest = Math.min(...data.products.map((p) => (typeof p.offer === "number" && p.offer > 0 ? p.offer : p.price)).filter((n) => typeof n === "number"));
+  // Sorting the whole catalogue and then showing the first batch is the intended behaviour, so the
+  // check is that the order covers the catalogue: with the most expensive first, the card on top is
+  // the most expensive product in the data even when it is nowhere near the first 24.
+  const priceOf = (p) => (typeof p.offer === "number" && p.offer > 0 ? p.offer : p.price);
+  const dearest = Math.max(...data.products.map(priceOf).filter((n) => typeof n === "number"));
   const sorted = await page.evaluate(async () => {
-    const b = [...document.querySelectorAll("button,select")].find((e) => /الأرخص|السعر/.test(e.textContent || ""));
-    if (!b) return null;
-    b.click(); await new Promise((r) => setTimeout(r, 600));
-    const first = document.querySelector(".hv-card .hv-price");
+    const el = document.querySelector('select[aria-label="ترتيب المنتجات"]') || [...document.querySelectorAll("select")].find((s2) => [...s2.options].some((o) => /الأغلى|الأرخص/.test(o.textContent || "")));
+    if (!el) return null;
+    const opt = [...el.options].find((o) => /الأغلى/.test(o.textContent || ""));
+    if (!opt) return null;
+    el.value = opt.value;
+    el.dispatchEvent(new Event("change", { bubbles: true }));
+    await new Promise((r) => setTimeout(r, 700));
+    const first = document.querySelector(".hv-card .hv-price-now, .hv-card .hv-price");
     return first ? Number((first.textContent || "").replace(/[^\d]/g, "")) : null;
   });
-  if (sorted != null && sorted !== cheapest) problems.push(ids[4] + " — cheapest shown " + sorted + ", cheapest in data " + cheapest);
+  if (sorted == null) problems.push(ids[4] + " — the sort control was not found");
+  else if (sorted !== dearest) problems.push(ids[4] + " — most expensive shown " + sorted + ", most expensive in data " + dearest);
   if (fetched > 1) problems.push(ids[5] + " — products.json requested " + fetched + " times");
   return { problems, checks: ids.length };
 }

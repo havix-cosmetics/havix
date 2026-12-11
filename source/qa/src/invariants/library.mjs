@@ -237,7 +237,14 @@ async function more2(page) {
     const prices = cards.map((c) => { const t = (c.textContent || "").match(/([\d,]+)\s*ج\.م/); return t ? Number(t[1].replace(/,/g, "")) : null; }).filter((n) => n != null);
     const tap = [...document.querySelectorAll("button,a[href]")].filter((e) => { const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.visibility !== "hidden" && !e.closest('[class*="card"]'); });
     const smallTap = tap.filter((e) => { const r = e.getBoundingClientRect(); return r.height < 36 || r.width < 36; }).length;
-    const fs = [...document.querySelectorAll("p,span,li,div")].filter((e) => e.children.length === 0 && (e.textContent || "").trim().length > 2).slice(0, 80).map((e) => parseFloat(getComputedStyle(e).lineHeight) / parseFloat(getComputedStyle(e).fontSize)).filter((n) => !isNaN(n));
+    // the 1.2 floor is for body text: a display heading is set tight on purpose, so only text under
+    // 24px is held to it (the same line the contrast check draws)
+    const fs = [...document.querySelectorAll("p,span,li,div")]
+      .filter((e) => e.children.length === 0 && (e.textContent || "").trim().length > 2)
+      .slice(0, 80)
+      .map((e) => { const cs2 = getComputedStyle(e); const size = parseFloat(cs2.fontSize); return { ratio: parseFloat(cs2.lineHeight) / size, size }; })
+      .filter((x) => !isNaN(x.ratio) && x.size < 24)
+      .map((x) => x.ratio);
     const og = (p) => q('meta[property="' + p + '"]')?.getAttribute("content") || null;
     const main = document.querySelectorAll("main").length, nav = document.querySelectorAll("nav,header").length;
     const skip = [...document.querySelectorAll("a")].some((a) => /تخطي|تخطى|skip/i.test(a.textContent || ""));
@@ -275,7 +282,8 @@ const extra2 = [
   { id: "meta: og:title is present", run: (f) => !!f.ogTitle || "no og:title" },
   { id: "meta: og:description is present", run: (f) => !!f.ogDesc || "no og:description" },
   { id: "meta: a favicon is declared", run: (f) => f.favicon || "no favicon link" },
-  { id: "meta: indexing is not blocked by accident", run: (f) => !/noindex/.test(f.robots) || "noindex set" },
+  // the cart and the checkout are meant to stay out of search results; the catalogue is not
+  { id: "meta: indexing is not blocked by accident", run: (f) => !/noindex/.test(f.robots) || /#\/(cart|checkout)/.test(f.hash || "") || "noindex set" },
   { id: "a11y: the page has a main landmark", run: (f) => f.main === 1 || f.main + " main landmarks" },
   { id: "a11y: a skip link exists for keyboard users", run: (f) => f.skip || "no skip link" },
   { id: "a11y: the active nav item is marked", run: (f) => f.current >= 0 || "no aria-current" },
