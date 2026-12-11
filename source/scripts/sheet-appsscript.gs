@@ -1,3 +1,4 @@
+const SECRET = 'PASTE_SECRET_HERE'; // the same value as ORDER_SECRET on the server
 const SHEET = 'الطلبات';
 const HEAD = ['التاريخ والساعة', 'رقم الطلب', 'الاسم', 'الرقم', 'المحافظة', 'العنوان', 'المنتجات', 'الكمية', 'الإجمالي', 'ملاحظات'];
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -11,7 +12,8 @@ function doGet() { return out_({ ok: true, ready: true }); }
 function doPost(e) {
   try {
     var b = JSON.parse(e.postData.contents);
-    if (!b || !b.name || !b.phone || !Array.isArray(b.lines) || !b.lines.length) return out_({ ok: false, error: 'incomplete' });
+    if (!b || b.secret !== SECRET) return out_({ ok: false, error: 'forbidden' });
+    if (!b.name || !b.phone || !Array.isArray(b.lines) || !b.lines.length) return out_({ ok: false, error: 'incomplete' });
     var lock = LockService.getScriptLock();
     lock.waitLock(20000);
     try {

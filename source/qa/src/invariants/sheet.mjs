@@ -8,6 +8,7 @@ export const ids = [
   "sheet: every accepted order gets the next number",
   "sheet: two orders never share a number",
   "sheet: an order with no name, phone or lines is refused",
+  "sheet: a request without the shared secret never touches the sheet",
 ];
 
 export function checkSheet(scriptPath = "../scripts/sheet-appsscript.gs") {
@@ -30,15 +31,23 @@ export function checkSheet(scriptPath = "../scripts/sheet-appsscript.gs") {
   try {
     api = new Function(src + "; return { doPost: doPost, HEAD: HEAD };")();
     const post = (body) => JSON.parse(api.doPost({ postData: { contents: JSON.stringify(body) } }));
-    const order = (n) => ({ name: "تجربة " + n, phone: "01555036015", governorate: "القاهرة", address: "شارع الاختبار 12", notes: "", total: 2700, lines: [{ name: "ميكس كوفي", size: "1 لتر", qty: 1, total: 1100 }] });
+    const SECRET = (src.match(/const SECRET = '([^']*)'/) || [])[1] || "";
+    const order = (n) => ({ secret: SECRET, name: "تجربة " + n, phone: "01555036015", governorate: "القاهرة", address: "شارع الاختبار 12", notes: "", total: 2700, lines: [{ name: "ميكس كوفي", size: "1 لتر", qty: 1, total: 1100 }] });
     post(order(0));
     if (JSON.stringify(rows[0]) !== JSON.stringify(api.HEAD)) problems.push(ids[0] + " — header is " + JSON.stringify(rows[0]));
     const nums = [1, 2, 3, 4, 5].map((i) => post(order(i)).orderNo);
     if (nums.some((n) => typeof n !== "number")) problems.push(ids[1] + " — a post returned no number: " + JSON.stringify(nums));
     if (new Set(nums).size !== nums.length) problems.push(ids[2] + " — duplicate numbers " + nums.join(","));
     if (nums.some((n, i) => i > 0 && n !== nums[i - 1] + 1)) problems.push(ids[1] + " — numbers are not consecutive: " + nums.join(","));
-    const bad = post({ name: "", phone: "", lines: [] });
+    const bad = post({ secret: SECRET, name: "", phone: "", lines: [] });
     if (bad.ok !== false) problems.push(ids[3] + " — an empty order was accepted");
+    const before = rows.length;
+    const noSecret = post({ ...order(9), secret: "" });
+    const wrongSecret = post({ ...order(10), secret: "nope" });
+    const noField = post({ name: "x", phone: "1", lines: [{ name: "a", qty: 1 }] });
+    if (noSecret.ok !== false || wrongSecret.ok !== false || noField.ok !== false)
+      problems.push(ids[4] + " — a request without the right secret was accepted");
+    if (rows.length !== before) problems.push(ids[4] + " — a request without the right secret wrote a row");
   } catch (e) {
     problems.push("sheet: script could not run — " + String(e).slice(0, 80));
   } finally {

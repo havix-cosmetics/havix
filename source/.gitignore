@@ -1,2 +1,5 @@
 node_modules
 dist
+
+# the sheet url and the shared secret live in the server environment, never in the repo
+api/order-endpoint.json

@@ -1,37 +1,149 @@
-// The one place an order is written. It forwards to the sheet's Apps Script web app and only
-// answers ok when the sheet answered ok with the order number it assigned.
-// The endpoint is a public URL, not a secret: it can only append a row. It is read from the
-// ORDER_ENDPOINT env var, or from api/order-endpoint.json committed next to this file.
+// The one place an order is written. Everything the browser says about money is ignored:
+// the price of every line is recomputed here from api/catalogue.json (generated from the same
+// products.json the site shows), and a total that does not match is refused, not corrected.
+// Customer text is cleaned before it goes near the sheet, so a name like =IMPORTXML(...) is
+// stored as text instead of running as a formula.
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { resolveProducts, linesOf } from "../public/pricing.js";
 
-function endpoint() {
-  if (process.env.ORDER_ENDPOINT) return process.env.ORDER_ENDPOINT;
+const MAX_BYTES = 8192;
+const MAX_LINES = 30;
+const MAX_QTY = 20;
+const MAX_PER_WINDOW = 5;
+const WINDOW_MS = 60000;
+const FIELD_MAX = { name: 60, phone: 20, governorate: 40, address: 200, notes: 300 };
+// message and at are what older copies of the page still send; they are accepted and dropped
+const ALLOWED = ["name", "phone", "governorate", "address", "notes", "lines", "total", "message", "at"];
+const hits = new Map();
+
+function local(name) {
   try {
-    const file = fileURLToPath(new URL("./order-endpoint.json", import.meta.url));
-    const url = JSON.parse(readFileSync(file, "utf8")).url;
-    return typeof url === "string" ? url : "";
+    return JSON.parse(readFileSync(fileURLToPath(new URL("./" + name, import.meta.url)), "utf8"));
   } catch {
-    return "";
+    return null;
   }
+}
+
+// Both come from the server environment and nowhere else: the repo is public, so neither the
+// sheet url nor the shared secret may appear in a tracked file.
+function config() {
+  const url = process.env.ORDER_ENDPOINT || "";
+  const secret = process.env.ORDER_SECRET || "";
+  return url && secret ? { url, secret } : null;
+}
+
+// text that cannot start a formula, cannot carry control characters, cannot run long
+export function cleanText(value, max) {
+  const s = String(value == null ? "" : value)
+    .replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028\u2029]/g, " ")
+    .trim()
+    .slice(0, max);
+  return /^[=+\-@]/.test(s) ? "'" + s : s;
+}
+
+function overLimit(ip) {
+  const now = Date.now();
+  const live = (hits.get(ip) || []).filter((t) => now - t < WINDOW_MS);
+  if (live.length >= MAX_PER_WINDOW) {
+    hits.set(ip, live);
+    return true;
+  }
+  live.push(now);
+  hits.set(ip, live);
+  if (hits.size > 5000) {
+    for (const [k, v] of hits) if (!v.some((t) => now - t < WINDOW_MS)) hits.delete(k);
+  }
+  return false;
+}
+
+export function priceOrder(body) {
+  const catalogue = local("catalogue.json");
+  if (!catalogue) return { error: "catalogue missing" };
+  const byId = new Map(catalogue.products.map((p) => [String(p.id), p]));
+  const lines = linesOf(catalogue);
+  const priced = resolveProducts(catalogue.products, lines);
+  const priceById = new Map(priced.map((p) => [String(p.id), p]));
+  const out = [];
+  for (const line of body.lines) {
+    const product = byId.get(String(line.id));
+    if (!product) return { error: "unknown product " + String(line.id).slice(0, 20) };
+    const resolved = priceById.get(String(product.id));
+    if (String(product.stock || "").trim() === "خلص") return { error: "out of stock " + product.id };
+    const unit = typeof resolved.offer === "number" && resolved.offer > 0 ? resolved.offer : resolved.price;
+    if (!(unit > 0)) return { error: "no price " + product.id };
+    out.push({ name: product.name, size: product.size || "", qty: line.qty, unit, total: unit * line.qty });
+  }
+  const total = out.reduce((n, l) => n + l.total, 0);
+  return { lines: out, total };
 }
 
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ ok: false, error: "POST only" });
+
+  const ip = String((req.headers && (req.headers["x-forwarded-for"] || req.headers["x-real-ip"])) || "")
+    .split(",")[0]
+    .trim() || "unknown";
+  if (overLimit(ip)) return res.status(429).json({ ok: false, error: "too many orders" });
+
   let body = req.body;
   if (typeof body === "string") {
-    try { body = JSON.parse(body); } catch { return res.status(400).json({ ok: false, error: "bad json" }); }
+    if (body.length > MAX_BYTES) return res.status(413).json({ ok: false, error: "too large" });
+    try {
+      body = JSON.parse(body);
+    } catch {
+      return res.status(400).json({ ok: false, error: "bad json" });
+    }
   }
-  if (!body || !body.name || !body.phone || !Array.isArray(body.lines) || body.lines.length === 0) {
-    return res.status(400).json({ ok: false, error: "incomplete order" });
+  if (!body || typeof body !== "object" || Array.isArray(body)) return res.status(400).json({ ok: false, error: "bad body" });
+  if (JSON.stringify(body).length > MAX_BYTES) return res.status(413).json({ ok: false, error: "too large" });
+
+  const keys = Object.keys(body);
+  if (keys.some((k) => !ALLOWED.includes(k))) return res.status(400).json({ ok: false, error: "unexpected field" });
+  if (!Array.isArray(body.lines) || body.lines.length === 0) return res.status(400).json({ ok: false, error: "no lines" });
+  if (body.lines.length > MAX_LINES) return res.status(400).json({ ok: false, error: "too many lines" });
+
+  const lines = [];
+  for (const raw of body.lines) {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return res.status(400).json({ ok: false, error: "bad line" });
+    if (Object.keys(raw).some((k) => !["id", "qty", "name", "size", "unit", "total"].includes(k)))
+      return res.status(400).json({ ok: false, error: "unexpected line field" });
+    const qty = Number(raw.qty);
+    if (!Number.isInteger(qty) || qty < 1 || qty > MAX_QTY) return res.status(400).json({ ok: false, error: "bad qty" });
+    if (raw.id == null || String(raw.id) === "") return res.status(400).json({ ok: false, error: "bad id" });
+    lines.push({ id: raw.id, qty });
   }
-  const url = endpoint();
-  if (!url) return res.status(503).json({ ok: false, error: "no order endpoint configured" });
+
+  for (const f of ["name", "phone"]) {
+    if (typeof body[f] !== "string" || body[f].trim() === "") return res.status(400).json({ ok: false, error: "missing " + f });
+  }
+  for (const f of ["governorate", "address", "notes"]) {
+    if (body[f] != null && typeof body[f] !== "string") return res.status(400).json({ ok: false, error: "bad " + f });
+  }
+
+  const priced = priceOrder({ lines });
+  if (priced.error) return res.status(400).json({ ok: false, error: "order refused" });
+  if (Number(body.total) !== priced.total) return res.status(400).json({ ok: false, error: "total mismatch" });
+
+  const conf = config();
+  if (!conf) return res.status(503).json({ ok: false, error: "no order endpoint configured" });
+
+  const payload = {
+    name: cleanText(body.name, FIELD_MAX.name),
+    phone: cleanText(body.phone, FIELD_MAX.phone),
+    governorate: cleanText(body.governorate, FIELD_MAX.governorate),
+    address: cleanText(body.address, FIELD_MAX.address),
+    notes: cleanText(body.notes, FIELD_MAX.notes),
+    lines: priced.lines.map((l) => ({ name: cleanText(l.name, 80), size: cleanText(l.size, 30), qty: l.qty, total: l.total })),
+    total: priced.total,
+    secret: conf.secret,
+  };
+
   try {
-    const r = await fetch(url, {
+    const r = await fetch(conf.url, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify(body),
+      body: JSON.stringify(payload),
       redirect: "follow",
     });
     const j = await r.json().catch(() => null);

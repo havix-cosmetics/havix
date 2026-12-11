@@ -24,16 +24,9 @@ export function orderPayload(lines, form, subtotal, message) {
     governorate: form.governorate,
     address: form.address.trim(),
     notes: (form.notes || "").trim(),
-    lines: lines.map((l) => ({
-      id: l.id,
-      name: l.product.name,
-      size: l.product.size || "",
-      qty: l.qty,
-      unit: typeof l.product.offer === "number" && l.product.offer > 0 ? l.product.offer : l.product.price,
-      total: l.total,
-    })),
+    // only what the server cannot work out for itself: the id and how many. The name, the unit
+    // price and the line total are recomputed there from the catalogue.
+    lines: lines.map((l) => ({ id: l.id, qty: l.qty })),
     total: subtotal,
-    message,
-    at: new Date().toISOString(),
   };
 }
