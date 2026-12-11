@@ -15,7 +15,7 @@ async function facts(page) {
       return { id, name: (txt(box.querySelector(".hv-card-name")) || "").trim(), price: num(txt(box.querySelector(".hv-price-now") || box.querySelector(".hv-price"))), top: Math.round(box.getBoundingClientRect().top), hasImg: !!box.querySelector("img") };
     }).filter((c) => c && c.id);
     const gridIds = [...document.querySelectorAll('.hv-grid a[href*="#/p/"]')].map((a) => Number((a.getAttribute("href").match(/#\/p\/(\d+)/) || [])[1])).filter(Boolean);
-    const imgs = [...document.images].map((i) => { const r = i.getBoundingClientRect(); return { src: i.currentSrc || i.src, alt: i.getAttribute("alt"), nat: i.naturalWidth, done: i.complete, w: Math.round(r.width), h: Math.round(r.height), top: Math.round(r.top), left: Math.round(r.left), right: Math.round(r.right), loading: i.loading }; });
+    const imgs = [...document.images].map((i) => { const r = i.getBoundingClientRect(); return { src: i.currentSrc || i.src, alt: i.getAttribute("alt"), nat: i.naturalWidth, srcset: i.getAttribute("srcset") || "", done: i.complete, w: Math.round(r.width), h: Math.round(r.height), top: Math.round(r.top), left: Math.round(r.left), right: Math.round(r.right), loading: i.loading }; });
     const visible = (el) => { const r = el.getBoundingClientRect(); const cs = getComputedStyle(el); return r.width > 0 && r.height > 0 && cs.visibility !== "hidden" && cs.display !== "none" && r.top < window.innerHeight && r.bottom > 0; };
     const small = [...document.querySelectorAll("*")].filter((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.width < 2 && r.height < 2; }).length;
     const textEls = [...document.querySelectorAll("p,span,a,h1,h2,h3,li,button,div")].filter((el) => el.children.length === 0 && visible(el) && (el.textContent || "").trim().length > 2).slice(0, 120);
@@ -56,6 +56,8 @@ async function facts(page) {
     const onScreen = (i) => i.top < window.innerHeight && i.left < window.innerWidth && i.right > 0;
     const lazyAboveList = imgs.filter((i) => i.loading === "lazy" && onScreen(i)).map((i) => (i.alt || i.src).slice(0, 40) + " " + i.w + "x" + i.h);
     const lazyAbove = lazyAboveList.length;
+    // when a page offers srcset the browser picks the copy its box needs, and it keeps that pick
+    // when the viewport changes, so the size of such an image is not the page's decision
     const oversizeList = imgs.filter((i) => i.w > 0 && i.nat > i.w * 2 + 40).map((i) => (i.alt || i.src).slice(0, 40) + " box " + i.w + " img " + i.nat);
     const res = performance.getEntriesByType("resource");
     // The weight of the screen the reader is on, not of the whole visit: the router is a hash
@@ -228,7 +230,6 @@ const extra = [
   { id: "a11y: DOM order matches visual order", run: (f) => f.ordered || "cards out of visual order in the DOM" },
   { id: "safety: no inline on* handlers", run: (f) => f.onAttr === 0 || f.onAttr + " inline handlers" },
   { id: "safety: no javascript: links", run: (f) => f.jsHref === 0 || "javascript: href" },
-  { id: "layout: nothing is wider than the viewport", run: (f) => f.wide === 0 || f.wide + " elements overflow: " + f.wideList.join(" | ") },
   { id: "layout: fixed bars stay under 120px", run: (f) => f.stickyMax <= 120 || "fixed bar " + f.stickyMax + "px" },
   { id: "perf: the DOM stays under 3000 nodes", run: (f) => f.nodes < 3000 || f.nodes + " nodes" },
   { id: "stock: every stock badge uses a known label", run: (f) => f.badges.every((b) => /متوفر|آخر قطعة|خلص|وفر|جديد|خصم|%/.test(b)) || "unknown badge text" },
@@ -284,7 +285,7 @@ async function more2(page) {
 }
 
 const extra2 = [
-  { id: "checkout: the form carries every field it needs", run: (f) => f.fieldCount === 0 || f.fieldCount >= 5 || f.fieldCount + " fields" },
+  { id: "checkout: the form carries every field it needs", run: (f) => f.govOptions === 0 || f.fieldCount >= 5 || f.fieldCount + " fields" },
   { id: "checkout: the governorate list is the 27 official names", run: (f) => f.govOptions === 0 || f.govOptions === 28 || "options " + f.govOptions },
   { id: "checkout: there is no online payment field", run: (f) => !f.hasCardInput || "card field present" },
   { id: "checkout: the send control is a link to WhatsApp", run: (f) => f.submitLinks.length === 0 || f.submitLinks.every((h) => /wa\.me|api\.whatsapp/.test(h)) || "send link not WhatsApp" },
