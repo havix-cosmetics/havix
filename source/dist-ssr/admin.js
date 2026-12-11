@@ -1003,6 +1003,9 @@ $("cApply").addEventListener("click", async () => {
 // While a campaign is on the strip shows the discounted products instead.
 let feat = [];
 let featDirty = false;
+// same as the catalogue picker: every product is reachable, 40 at a time
+const FEAT_PAGE = 40;
+let featShown = FEAT_PAGE;
 // Whether the owner touched the on/off switch in this visit. Only a real touch may change
 // featuredOn: the switch is filled from the page's copy of the file, which can be older than what
 // was last saved, and saving an ordering change used to switch the strip back on by itself.
@@ -1014,6 +1017,7 @@ async function openFeatured() {
     : [];
   featDirty = false;
   featOnDirty = false;
+  featShown = FEAT_PAGE;
   $("featOn").checked = data.featuredOn !== false;
   $("featSearch").value = "";
   renderFeatured();
@@ -1102,14 +1106,13 @@ function renderFeatured() {
   const list = $("featList");
   list.replaceChildren();
   const query = ($("featSearch").value || "").trim();
-  const rest = data.products
-    .filter(
-      (p) =>
-        !feat.includes(p.id) &&
-        (!query || p.name.includes(query) || (p.cat || "").includes(query)),
-    )
-    .slice(0, 60);
-  if (!rest.length) {
+  const matches = data.products.filter(
+    (p) =>
+      !feat.includes(p.id) &&
+      (!query || p.name.includes(query) || (p.cat || "").includes(query)),
+  );
+  const rest = matches.slice(0, featShown);
+  if (!matches.length) {
     const empty = document.createElement("p");
     empty.className = "hint";
     empty.textContent = "مفيش منتج مطابق.";
@@ -1126,13 +1129,27 @@ function renderFeatured() {
       ]),
     );
   }
+  if (matches.length > rest.length) {
+    const more = document.createElement("li");
+    more.className = "more";
+    more.append(
+      featButton("شوف المزيد (" + (matches.length - rest.length) + " كمان)", () => {
+        featShown += FEAT_PAGE;
+        renderFeatured();
+      }, true),
+    );
+    list.append(more);
+  }
   $("featSave").disabled = !featDirty;
   $("featSave").textContent = featDirty ? "احفظ المختارات" : "محفوظ";
 }
 
 $("openFeatured").addEventListener("click", openFeatured);
 $("featBack").addEventListener("click", closeFeatured);
-$("featSearch").addEventListener("input", renderFeatured);
+$("featSearch").addEventListener("input", () => {
+  featShown = FEAT_PAGE;
+  renderFeatured();
+});
 $("featOn").addEventListener("change", () => {
   featDirty = true;
   featOnDirty = true;
@@ -1264,12 +1281,22 @@ if (token) {
 // means the section does not render at all.
 let cf = [];
 let cfDirty = false;
+// the «باقي المنتجات» list: every product is reachable, shown 40 at a time so the pictures do
+// not all load at once
+const CF_PAGE = 40;
+let cfShown = CF_PAGE;
+const normSearch = (value) =>
+  String(value || "")
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .trim();
 
 function openCatFeat() {
   cf = Array.isArray(data.catalogFeatured)
     ? data.catalogFeatured.filter((id) => data.products.some((p) => p.id === id))
     : [];
   cfDirty = false;
+  cfShown = CF_PAGE;
   $("cfSearch").value = "";
   renderCatFeat();
   hide("app");
@@ -1316,15 +1343,16 @@ function renderCatFeat() {
   });
   const list = $("cfList");
   list.replaceChildren();
-  const query = ($("cfSearch").value || "").trim();
-  const rest = data.products
-    .filter(
-      (p) =>
-        !cf.includes(p.id) &&
-        (!query || p.name.includes(query) || (p.cat || "").includes(query)),
-    )
-    .slice(0, 60);
-  if (!rest.length) {
+  const query = normSearch($("cfSearch").value);
+  const matches = data.products.filter(
+    (p) =>
+      !cf.includes(p.id) &&
+      (!query ||
+        normSearch(p.name).includes(query) ||
+        normSearch(p.cat).includes(query)),
+  );
+  const rest = matches.slice(0, cfShown);
+  if (!matches.length) {
     const empty = document.createElement("p");
     empty.className = "hint";
     empty.textContent = "مفيش منتج مطابق.";
@@ -1341,13 +1369,27 @@ function renderCatFeat() {
       ]),
     );
   }
+  if (matches.length > rest.length) {
+    const more = document.createElement("li");
+    more.className = "more";
+    more.append(
+      featButton("شوف المزيد (" + (matches.length - rest.length) + " كمان)", () => {
+        cfShown += CF_PAGE;
+        renderCatFeat();
+      }, true),
+    );
+    list.append(more);
+  }
   $("cfSave").disabled = !cfDirty;
   $("cfSave").textContent = cfDirty ? "احفظ المختارات" : "محفوظ";
 }
 
 $("openCatFeat").addEventListener("click", openCatFeat);
 $("cfBack").addEventListener("click", closeCatFeat);
-$("cfSearch").addEventListener("input", renderCatFeat);
+$("cfSearch").addEventListener("input", () => {
+  cfShown = CF_PAGE;
+  renderCatFeat();
+});
 $("cfClear").addEventListener("click", () => {
   cf = [];
   cfDirty = true;
