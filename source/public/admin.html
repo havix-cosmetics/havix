@@ -36,28 +36,34 @@
                 display: flex;
                 align-items: center;
                 justify-content: space-between;
-                gap: 12px;
-                padding: 12px 16px;
+                gap: 10px;
+                padding: 8px 12px;
                 /* opaque: the panel under it must not show through while the page scrolls */
                 background: #0a0909;
                 border-bottom: 1px solid var(--line);
                 backdrop-filter: blur(8px);
+                /* sliding up out of the way does not change the layout, so nothing jumps */
+                transition: transform 0.18s ease;
+                will-change: transform;
             }
+            header.hdr-hidden { transform: translateY(-100%); }
             /* The site emblem sits above the admin title, the same mark the shop header shows. */
             .brand {
                 display: flex;
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 6px;
+                flex-direction: row;
+                align-items: center;
+                gap: 9px;
             }
             .brand-mark {
                 display: block;
-                width: clamp(40px, 9vw, 52px);
+                width: clamp(26px, 6vw, 34px);
                 height: auto;
                 border-radius: 50%;
             }
-            header b { font-size: 1rem; letter-spacing: 0.02em; }
+            header b { font-size: 0.95rem; letter-spacing: 0.02em; }
             header .sub { font-size: 0.72rem; color: rgb(243 236 231 / 0.45); }
+            /* the line under the logo carries «رجوع» while a panel is open, and goes back there */
+            header .sub.is-back { color: var(--rose-soft); font-weight: 700; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
             main { padding: 16px; max-width: 720px; margin: 0 auto 80px; }
             .card {
                 border: 1px solid var(--line);
@@ -220,7 +226,7 @@
                 <img class="brand-mark" src="emblem.webp" alt="HAVIX" width="128" height="128" />
                 <div>
                     <b>HAVIX</b>
-                    <div class="sub">لوحة تحكم المنتجات</div>
+                    <div class="sub" id="hdrSub">لوحة تحكم المنتجات</div>
                 </div>
             </div>
             <button class="btn btn-ghost hidden" id="signOut" type="button">خروج</button>

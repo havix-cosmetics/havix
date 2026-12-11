@@ -1232,6 +1232,12 @@ function syncBackTop() {
   });
   arrow.dataset.target = hit ? hit[1] : "";
   arrow.classList.toggle("hidden", !hit);
+  // the word under the logo: «رجوع» while a panel is open, the dashboard name otherwise
+  const label = $("hdrSub");
+  if (label) {
+    label.textContent = hit ? "رجوع" : "لوحة تحكم المنتجات";
+    label.classList.toggle("is-back", Boolean(hit));
+  }
 }
 
 const backArrow = $("backTop");
@@ -1245,4 +1251,39 @@ if (backArrow) {
     if (panel) new MutationObserver(syncBackTop).observe(panel, { attributes: true, attributeFilter: ["class"] });
   });
   syncBackTop();
+
+  const label = $("hdrSub");
+  if (label) {
+    label.addEventListener("click", () => {
+      if (!label.classList.contains("is-back")) return;
+      const target = $(backArrow.dataset.target || "");
+      if (target && !target.classList.contains("hidden")) target.click();
+    });
+  }
 }
+
+// ---- the header gets out of the way on the way down, and is back on the way up ----------------
+// It only moves with a transform, so the page below it does not shift when it leaves or returns.
+(() => {
+  const header = document.querySelector("header");
+  if (!header) return;
+  let last = window.scrollY;
+  let queued = false;
+  const apply = () => {
+    queued = false;
+    const y = window.scrollY;
+    if (y <= 24) header.classList.remove("hdr-hidden");
+    else if (y > last + 6) header.classList.add("hdr-hidden");
+    else if (y < last - 6) header.classList.remove("hdr-hidden");
+    last = y;
+  };
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(apply);
+    },
+    { passive: true }
+  );
+})();
