@@ -28,11 +28,11 @@ export function checkSheet(scriptPath = "../scripts/sheet-appsscript.gs") {
   g.ContentService = { createTextOutput: (t) => ({ setMimeType: () => t }), MimeType: { JSON: "json" } };
   let api;
   try {
-    api = new Function(src + "; return { doPost, HEADER };")();
+    api = new Function(src + "; return { doPost: doPost, HEAD: HEAD };")();
     const post = (body) => JSON.parse(api.doPost({ postData: { contents: JSON.stringify(body) } }));
     const order = (n) => ({ name: "تجربة " + n, phone: "01555036015", governorate: "القاهرة", address: "شارع الاختبار 12", notes: "", total: 2700, lines: [{ name: "ميكس كوفي", size: "1 لتر", qty: 1, total: 1100 }] });
     post(order(0));
-    if (JSON.stringify(rows[0]) !== JSON.stringify(api.HEADER)) problems.push(ids[0] + " — header is " + JSON.stringify(rows[0]));
+    if (JSON.stringify(rows[0]) !== JSON.stringify(api.HEAD)) problems.push(ids[0] + " — header is " + JSON.stringify(rows[0]));
     const nums = [1, 2, 3, 4, 5].map((i) => post(order(i)).orderNo);
     if (nums.some((n) => typeof n !== "number")) problems.push(ids[1] + " — a post returned no number: " + JSON.stringify(nums));
     if (new Set(nums).size !== nums.length) problems.push(ids[2] + " — duplicate numbers " + nums.join(","));
