@@ -48,6 +48,8 @@ export async function checkOrder() {
       if (sent[0].lines[0].qty !== 2 || sent[0].lines[0].total !== price.lines[0].total)
         problems.push("order: forwarded line is not the recomputed one");
       checks++;
+      if (!/^'\d/.test(sent[0].phone)) problems.push("order: the phone was not kept as text — " + sent[0].phone);
+      checks++;
       if (sent[0].name !== good.name && sent[0].lines[0].name !== good.name)
         problems.push("order: the product name did not come from the catalogue");
     }

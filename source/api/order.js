@@ -130,7 +130,8 @@ export default async function handler(req, res) {
 
   const payload = {
     name: cleanText(body.name, FIELD_MAX.name),
-    phone: cleanText(body.phone, FIELD_MAX.phone),
+    // a leading apostrophe keeps Sheets from turning the number into 1555036015 and dropping the 0
+    phone: "'" + cleanText(body.phone, FIELD_MAX.phone),
     governorate: cleanText(body.governorate, FIELD_MAX.governorate),
     address: cleanText(body.address, FIELD_MAX.address),
     notes: cleanText(body.notes, FIELD_MAX.notes),
