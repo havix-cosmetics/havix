@@ -25,7 +25,7 @@
   padding: 0 18px;
   border: 1px solid #8a6358;
   border-radius: 999px;
-  background: #1a1516;
+  background: #1f191a;
   color: #f3ece7;
   font-family: var(--hv-text-face);
   font-size: 13px;
@@ -38,7 +38,7 @@
   -webkit-tap-highlight-color: transparent;
 }
 .hv-chip:hover:not([aria-pressed="true"]) {
-  background: #241d1e;
+  background: #2a2223;
   border-color: #a17c72;
   color: #ffffff;
 }
