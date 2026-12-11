@@ -359,8 +359,9 @@ test("guard: every surface file that shows a price imports the pricing module", 
 test("guard: the site has no second copy of the campaign rules", () => {
   const src = read("src/main.js");
   assert.equal(/applyCampaign|clearCampaign|repriceCampaignOffer/.test(src), false);
-  assert.match(src, /bannerText\(/, "the banner figure must come from the module");
-  assert.equal(/campaign\.title/.test(src), false, "the banner never shows a typed title");
+  const banner = read("src/components/CampaignBanner.jsx");
+  assert.match(banner, /bannerText\(/, "the banner figure must come from the module");
+  assert.equal(/campaign\.title/.test(banner), false, "the banner never shows a typed title");
 });
 
 // ---- the schedule is a toggle: off by default, and off means no dates at all ----

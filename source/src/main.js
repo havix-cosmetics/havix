@@ -52,6 +52,14 @@ import Rail from "./Rail.jsx";
 import Band from "./Band.jsx";
 import { WhatsAppIcon } from "./components/WhatsAppIcon.jsx";
 import { ProductCard } from "./components/ProductCard.jsx";
+import { Lightbox } from "./components/Lightbox.jsx";
+import { SiteHeader } from "./components/SiteHeader.jsx";
+import { FeaturedRail } from "./components/FeaturedRail.jsx";
+import { AddedBar } from "./components/AddedBar.jsx";
+import { CampaignBanner } from "./components/CampaignBanner.jsx";
+import { Motes, Rule } from "./components/Ornaments.jsx";
+import { useStageReveal, useReveal } from "./app/useReveal.js";
+import { displayPhone } from "./lib/display-phone.js";
 import { QtyStepper } from "./components/QtyStepper.jsx";
 import { useHideOnScrollDown } from "./app/useHideOnScrollDown.js";
 // the product page stops the stepper at 1; a cart line may reach 0 to drop the line
@@ -131,296 +139,6 @@ const oi = [
   { key: "1000-2000", label: "1000 – 2000", test: (e) => e > 1e3 && e <= 2e3 },
   { key: "o2000", label: "أكتر من 2000", test: (e) => e > 2e3 },
 ];
-function xp() {
-  const e = _.useRef(null);
-  return (
-    _.useLayoutEffect(() => {
-      const t = e.current;
-      if (
-        !t ||
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-        typeof IntersectionObserver > "u" ||
-        t.getBoundingClientRect().top < window.innerHeight * 0.9
-      )
-        return;
-      t.dataset.stage = "armed";
-      const n = new IntersectionObserver(
-        (r) => {
-          r.some((l) => l.isIntersecting) &&
-            ((t.dataset.stage = "in"), n.disconnect());
-        },
-        { threshold: 0.15 },
-      );
-      return (n.observe(t), () => n.disconnect());
-    }, []),
-    e
-  );
-}
-function kp({ items: e, index: t, anchorTop: n, onClose: r, onMove: l }) {
-  const i = e[t],
-    s = _.useRef(null),
-    o = _.useRef(null),
-    [a, c] = _.useState(1),
-    [v, h] = _.useState({ x: 0, y: 0 }),
-    m = _.useRef({
-      pointers: new Map(),
-      startX: 0,
-      startY: 0,
-      startDist: 0,
-      startZoom: 1,
-      startPan: { x: 0, y: 0 },
-      swiped: !1,
-      lastTap: 0,
-    });
-  (_.useEffect(() => {
-    (c(1), h({ x: 0, y: 0 }));
-  }, [t]),
-    _.useEffect(() => {
-      var d, f;
-      ((d = s.current) == null ||
-        d.scrollIntoView({ block: "center", inline: "nearest" }),
-        (f = o.current) == null || f.focus({ preventScroll: !0 }));
-    }, []),
-    _.useEffect(() => {
-      const d = { hvLightbox: !0 };
-      try {
-        history.pushState(d, "");
-      } catch {
-        return;
-      }
-      const f = () => r();
-      return (
-        window.addEventListener("popstate", f),
-        () => {
-          (window.removeEventListener("popstate", f),
-            history.state && history.state.hvLightbox && history.back());
-        }
-      );
-    }, [r]),
-    _.useEffect(() => {
-      const d = (f) => {
-        f.key === "Escape"
-          ? (f.preventDefault(), r())
-          : (f.key === "ArrowRight" || f.key === "ArrowLeft") &&
-            (f.preventDefault(), l(f.key === "ArrowRight" ? t - 1 : t + 1));
-      };
-      return (
-        window.addEventListener("keydown", d),
-        () => window.removeEventListener("keydown", d)
-      );
-    }, [t, r, l]));
-  const y = _.useCallback((d, f) => {
-      var C;
-      const g = (C = s.current) == null ? void 0 : C.getBoundingClientRect();
-      if (!g) return d;
-      const x = (g.width * (f - 1)) / 2,
-        N = (g.height * (f - 1)) / 2;
-      return {
-        x: Math.max(-x, Math.min(x, d.x)),
-        y: Math.max(-N, Math.min(N, d.y)),
-      };
-    }, []),
-    k = (d) => {
-      const f = m.current;
-      if (
-        (f.pointers.set(d.pointerId, { x: d.clientX, y: d.clientY }),
-        f.pointers.size === 1)
-      )
-        ((f.startX = d.clientX),
-          (f.startY = d.clientY),
-          (f.startPan = v),
-          (f.swiped = !1));
-      else if (f.pointers.size === 2) {
-        const [g, x] = Array.from(f.pointers.values());
-        ((f.startDist = Math.hypot(g.x - x.x, g.y - x.y)), (f.startZoom = a));
-      }
-    },
-    S = (d) => {
-      const f = m.current;
-      if (!f.pointers.has(d.pointerId)) return;
-      if (
-        (f.pointers.set(d.pointerId, { x: d.clientX, y: d.clientY }),
-        f.pointers.size === 2)
-      ) {
-        const [N, C] = Array.from(f.pointers.values()),
-          z = Math.hypot(N.x - C.x, N.y - C.y);
-        if (f.startDist > 0) {
-          const F = Math.max(1, Math.min(4, (z / f.startDist) * f.startZoom));
-          (c(F), h((T) => y(T, F)));
-        }
-        return;
-      }
-      const g = d.clientX - f.startX,
-        x = d.clientY - f.startY;
-      a > 1
-        ? h(y({ x: f.startPan.x + g, y: f.startPan.y + x }, a))
-        : Math.abs(g) > 12 && Math.abs(g) > Math.abs(x) && (f.swiped = !0);
-    },
-    O = (d) => {
-      const f = m.current,
-        g = f.pointers.get(d.pointerId);
-      if ((f.pointers.delete(d.pointerId), !g)) return;
-      const x = d.clientX - f.startX;
-      if (
-        (f.pointers.size === 0 &&
-          (a > 1
-            ? a < 1.15 && (c(1), h({ x: 0, y: 0 }))
-            : f.swiped && Math.abs(x) > 48 && l(x > 0 ? t + 1 : t - 1),
-          (f.swiped = !1)),
-        d.pointerType === "touch" && f.pointers.size === 0)
-      ) {
-        const N = Date.now();
-        N - f.lastTap < 320 && Math.abs(x) < 12
-          ? (c((C) => (C > 1 ? 1 : 2.4)), h({ x: 0, y: 0 }), (f.lastTap = 0))
-          : (f.lastTap = N);
-      }
-    },
-    p = e.length;
-  return u.jsxs("div", {
-    className: "hv-lb",
-    role: "presentation",
-    children: [
-      u.jsx("div", {
-        className: "hv-lb-backdrop",
-        onClick: r,
-        "aria-hidden": "true",
-      }),
-      u.jsxs("div", {
-        className: "hv-lb-panel",
-        role: "dialog",
-        "aria-modal": "true",
-        "aria-label": "صورة " + i.name,
-        ref: s,
-        style: { top: n },
-        onPointerDown: k,
-        onPointerMove: S,
-        onPointerUp: O,
-        onPointerCancel: O,
-        children: [
-          u.jsxs("div", {
-            className: "hv-lb-bar",
-            children: [
-              u.jsx("button", {
-                type: "button",
-                className: "hv-lb-btn",
-                onClick: r,
-                ref: o,
-                "aria-label": "اقفل الصورة",
-                children: u.jsx("svg", {
-                  viewBox: "0 0 24 24",
-                  "aria-hidden": "true",
-                  children: u.jsx("path", {
-                    d: "M6 6l12 12M18 6L6 18",
-                    fill: "none",
-                    stroke: "currentColor",
-                    strokeWidth: "1.6",
-                    strokeLinecap: "round",
-                  }),
-                }),
-              }),
-              u.jsxs("span", {
-                className: "hv-lb-count",
-                "aria-live": "polite",
-                dir: "ltr",
-                children: [t + 1, " / ", p],
-              }),
-            ],
-          }),
-          u.jsxs("div", {
-            className: "hv-lb-stage" + (a > 1 ? " hv-lb-zoomed" : ""),
-            children: [
-              u.jsx("img", {
-                src: i.img,
-                alt: "عبوة " + i.name + (i.size ? "، " + i.size : ""),
-                loading: "lazy",
-                onLoad: shotLoaded,
-                width: 680,
-                height: 900,
-                decoding: "async",
-                draggable: !1,
-                style: {
-                  transform:
-                    "translate3d(" +
-                    v.x +
-                    "px," +
-                    v.y +
-                    "px,0) scale(" +
-                    a +
-                    ")",
-                },
-              }),
-              u.jsx("button", {
-                type: "button",
-                className: "hv-lb-nav hv-lb-prev",
-                onClick: () => l(t - 1),
-                "aria-label": "المنتج السابق",
-                children: u.jsx("svg", {
-                  viewBox: "0 0 24 24",
-                  "aria-hidden": "true",
-                  children: u.jsx("path", {
-                    d: "M15 5l-7 7 7 7",
-                    fill: "none",
-                    stroke: "currentColor",
-                    strokeWidth: "1.6",
-                    strokeLinecap: "round",
-                    strokeLinejoin: "round",
-                  }),
-                }),
-              }),
-              u.jsx("button", {
-                type: "button",
-                className: "hv-lb-nav hv-lb-next",
-                onClick: () => l(t + 1),
-                "aria-label": "المنتج التالي",
-                children: u.jsx("svg", {
-                  viewBox: "0 0 24 24",
-                  "aria-hidden": "true",
-                  children: u.jsx("path", {
-                    d: "M9 5l7 7-7 7",
-                    fill: "none",
-                    stroke: "currentColor",
-                    strokeWidth: "1.6",
-                    strokeLinecap: "round",
-                    strokeLinejoin: "round",
-                  }),
-                }),
-              }),
-            ],
-          }),
-          u.jsxs("div", {
-            className: "hv-lb-foot",
-            children: [
-              u.jsxs("div", {
-                className: "hv-lb-meta",
-                children: [
-                  u.jsx("h3", { className: "hv-lb-name", children: i.name }),
-                  u.jsxs("p", {
-                    className: "hv-lb-sub",
-                    children: [
-                      i.cat,
-                      i.size ? " · " + i.size : "",
-                      effectivePrice(i) !== null ? " · " + Vn(effectivePrice(i)) + " ج.م" : "",
-                    ],
-                  }),
-                ],
-              }),
-              u.jsxs("a", {
-                className: "hv-btn hv-btn-solid hv-lb-order",
-                href: productOrderText(i),
-                target: "_blank",
-                rel: "noreferrer",
-                children: [
-                  u.jsx(WhatsAppIcon, {}),
-                  u.jsx("span", { children: "اطلب على واتساب" }),
-                ],
-              }),
-            ],
-          }),
-        ],
-      }),
-    ],
-  });
-}
 const ai = 24;
 function Sp({ cart: e, go: t }) {
   const { products: n, categories: r } = getSettings(),
@@ -470,7 +188,7 @@ function Sp({ cart: e, go: t }) {
         xe = P(n.filter((te) => te.cat.startsWith("مجموعة"))).slice(0, 2);
       return [...ze, ...xe];
     }, [n]),
-    N = xp(),
+    N = useStageReveal(),
     C = i === "all" && o.trim() === "" && c === "all" && h === "default",
     z = f.slice(0, y),
     F = f.length - z.length,
@@ -691,7 +409,7 @@ function Sp({ cart: e, go: t }) {
           })
         : null,
       S
-        ? u.jsx(kp, {
+        ? u.jsx(Lightbox, {
             items: f,
             index: S.index,
             anchorTop: S.anchorTop,
@@ -1573,275 +1291,8 @@ function _p({ cart: e, go: t, back: n }) {
         ],
       });
 }
-// shop phone as customers dial it (the WhatsApp number without the 20 country code)
-function displayPhone() {
-  return "0" + waNumber().replace(/^20/, "");
-}
-function Ln() {
-  return u.jsx("svg", {
-    className: "hv-wa",
-    viewBox: "0 0 24 24",
-    "aria-hidden": "true",
-    focusable: "false",
-    children: u.jsx("path", {
-      fill: "currentColor",
-      d: "M12.04 2.4a9.5 9.5 0 0 0-8.1 14.44L2.4 21.6l4.88-1.5a9.5 9.5 0 1 0 4.76-17.7Zm0 1.72a7.78 7.78 0 0 1 6.6 11.88 7.78 7.78 0 0 1-10.9 2.3l-.3-.19-2.86.88.88-2.8-.2-.3A7.78 7.78 0 0 1 12.04 4.12Zm-3.1 3.5c-.18 0-.46.06-.7.32-.24.26-.9.88-.9 2.12 0 1.24.9 2.44 1.02 2.6.12.16 1.72 2.74 4.24 3.72 2.1.82 2.52.66 2.98.62.46-.04 1.48-.6 1.7-1.2.2-.58.2-1.08.14-1.18-.06-.1-.22-.16-.46-.28-.24-.12-1.44-.7-1.66-.78-.22-.08-.38-.12-.54.12-.16.24-.62.78-.76.94-.14.16-.28.18-.52.06-.24-.12-1.02-.38-1.94-1.2-.72-.64-1.2-1.42-1.34-1.66-.14-.24-.02-.38.1-.5.12-.12.28-.32.42-.48.14-.16.18-.28.28-.46.1-.18.04-.34-.02-.46-.06-.12-.54-1.32-.74-1.8-.18-.44-.36-.44-.5-.45h-.46Z",
-    }),
-  });
-}
-function Lr() {
-  return u.jsx("div", {
-    className: "hv-rule",
-    "data-reveal": !0,
-    "aria-hidden": "true",
-    children: u.jsx("svg", {
-      viewBox: "0 0 1000 2",
-      preserveAspectRatio: "none",
-      children: u.jsx("path", { d: "M0 1H1000" }),
-    }),
-  });
-}
-function CampaignBanner({ onShop }) {
-  const { products, campaigns } = getSettings();
-  // the figure is read off the resolved prices, never typed, so it cannot promise more
-  // than the cards actually give
-  const text = bannerText(products, campaigns);
-  if (!text) return null;
-  return u.jsx("aside", {
-    className: "hv-campaign",
-    role: "note",
-    children: u.jsx("strong", { className: "hv-campaign-title", children: text }),
-  });
-}
-function ho({ count: e }) {
-  return u.jsx("div", {
-    className: "hv-motes",
-    "aria-hidden": "true",
-    children: Array.from({ length: e }, (t, n) =>
-      u.jsx("i", { className: "hv-mote hv-mote-" + (n + 1) }, n),
-    ),
-  });
-}
-function Lp(e) {
-  const t = _.useRef(null),
-    n = _.useRef(null),
-    r = _.useRef(!0);
-  return (
-    _.useEffect(() => {
-      const l = t.current;
-      if (!l) return;
-      if (
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-        typeof IntersectionObserver > "u"
-      ) {
-        l.querySelectorAll("[data-reveal]").forEach((a) =>
-          a.classList.add("hv-in", "hv-instant"),
-        );
-        return;
-      }
-      n.current ||
-        (n.current = new IntersectionObserver(
-          (a) => {
-            (a.forEach((c) => {
-              var v;
-              c.isIntersecting &&
-                (c.target.classList.add("hv-in"),
-                r.current && c.target.classList.add("hv-instant"),
-                (v = n.current) == null || v.unobserve(c.target));
-            }),
-              (r.current = !1));
-          },
-          { rootMargin: "0px 0px -6% 0px", threshold: 0.06 },
-        ));
-      const s = () => {
-        Array.from(l.querySelectorAll("[data-reveal]:not(.hv-in)")).forEach(
-          (c) => {
-            var v;
-            return (v = n.current) == null ? void 0 : v.observe(c);
-          },
-        );
-      };
-      s();
-      const o = new MutationObserver(s);
-      return (
-        o.observe(l, { childList: !0, subtree: !0 }),
-        () => o.disconnect()
-      );
-    }, [e]),
-    _.useEffect(
-      () => () => {
-        var l;
-        return (l = n.current) == null ? void 0 : l.disconnect();
-      },
-      [],
-    ),
-    t
-  );
-}
-function Tp({ cart: e }) {
-  const hidden = useHideOnScrollDown();
-
-  return u.jsxs("a", {
-    className: "hv-sticky-wa" + (hidden ? " hv-sticky-hidden" : ""),
-    tabIndex: hidden ? -1 : void 0,
-    href: cartWaHref(e),
-    target: "_blank",
-    rel: "noreferrer",
-    "aria-label": e.count > 0 ? "اطلب السلة على واتساب" : "اطلب على واتساب",
-    children: [
-      u.jsx(Ln, {}),
-      u.jsx("span", { children: "اطلب" }),
-      e.count > 0
-        ? u.jsx("i", {
-            className: "hv-sticky-count",
-            children: ce(String(e.count)),
-          })
-        : null,
-    ],
-  });
-}
-const mo = 14;
-function Rp({ go: e }) {
-  const { products: t, campaigns } = getSettings();
-  if (t.length === 0) return null;
-  const n = Math.max(1, Math.floor(t.length / mo)),
-    r = t.filter((l, i) => i % n === 0).slice(0, mo);
-  // One slot, two fills: while a campaign is running the row shows the discounted
-  // products, otherwise it shows the featured picks. Same component either way.
-  // capped: a site-wide campaign used to put all 109 products in the strip three times over
-  const deals = t.filter(hasOffer).slice(0, mo);
-  // normalizeCampaign only yields a campaign while one is switched on in admin
-  const showDeals = !!(campaigns && campaigns.some((c) => campaignLive(c)) && deals.length >= 2);
-  // the picks he makes in admin, in his order; empty means the automatic spread
-  const picks = getSettings().featured.map((id) => productById(id)).filter((x) => !!x);
-  // his picks first; if he picked fewer than a screenful, the automatic spread fills the rest
-  // so the strip never loops the same product over and over
-  let row = showDeals ? deals : picks.length ? picks : r;
-  if (!showDeals && picks.length && row.length < 6) {
-    const fill = r.filter((x) => !row.some((y) => y.id === x.id));
-    row = row.concat(fill.slice(0, 6 - row.length));
-  }
-  // fixed heading on purpose: the campaign title already shows in the banner under the header
-  const headLabel = showDeals ? "خصومات HAVIX" : "مختارات من HAVIX";
-  const need = showDeals ? 2 : picks.length ? 1 : 4;
-  // he can hide the strip from التحكم; a running campaign still shows, because a sale is
-  // a promise the site is making right now
-  if (!showDeals && getSettings().featuredOn === false) return null;
-  return row.length < need
-    ? null
-    : u.jsxs("section", {
-        className: "hv-band",
-        "aria-label": headLabel,
-        children: [
-          u.jsxs("div", {
-            className: "hv-band-head",
-            children: [
-              u.jsx("p", {
-                className: "hv-band-label",
-                children: headLabel,
-              }),
-              u.jsx("span", {
-                className: "hv-band-rule",
-                "aria-hidden": "true",
-              }),
-            ],
-          }),
-          u.jsx(Band, {
-            label: headLabel,
-            items: row,
-            renderItem: (i, copy) =>
-              u.jsxs(
-                "a",
-                {
-                  className: "hv-band-item",
-                  style: { "--shot": `url("${i.thumb}")` },
-                  href: routeHref({ name: "product", id: i.id }),
-                  tabIndex: copy === 0 ? undefined : -1,
-                  onClick: (ev) => {
-                    (ev.preventDefault(), e({ name: "product", id: i.id }));
-                  },
-                  children: [
-                    u.jsx("span", {
-                      className: "hv-band-shot",
-                      style: { "--shot": `url("${i.thumb}")` },
-                      children: u.jsx("img", {
-                        src: i.thumb,
-                        alt: "عبوة " + i.name,
-                        width: 132,
-                        height: 176,
-                        loading: "lazy",
-                        decoding: "async",
-                        draggable: false,
-                        onLoad: shotLoaded,
-                      }),
-                    }),
-                    hasOffer(i)
-                      ? u.jsx("span", {
-                          className: "hv-off-ribbon",
-                          children: offerLabel(i),
-                        })
-                      : null,
-                    u.jsx("span", { className: "hv-band-name", children: i.name }),
-                  ],
-                },
-                copy + "-" + i.id,
-              ),
-          }),
-        ],
-      });
-}
-// Shown after every add-to-cart: what was added, how many pieces are in the cart now,
-// and a direct button to the cart (the header pill was the only way in).
-function AddedBar({ cart: e, route: n, go: t }) {
-  const a = e.added,
-    dismiss = e.dismissAdded;
-  _.useEffect(() => {
-    if (!a) return;
-    const id = window.setTimeout(dismiss, 8000);
-    return () => window.clearTimeout(id);
-  }, [a && a.nonce]);
-  const hidden = !a || n.name === "cart" || n.name === "checkout";
-  _.useEffect(() => {
-    document.documentElement.classList.toggle("hv-added-open", !hidden);
-    return () => document.documentElement.classList.remove("hv-added-open");
-  }, [hidden]);
-  if (hidden) return null;
-  const p = productById(a.id);
-  return u.jsxs("div", {
-    className: "hv-added",
-    role: "status",
-    "aria-live": "polite",
-    children: [
-      u.jsxs("div", {
-        className: "hv-added-text",
-        children: [
-          u.jsx("strong", { children: "اتضاف للسلة ✓" }),
-          u.jsx("span", {
-            children: (p ? p.name + " · " : "") + "في السلة " + ce(String(e.count)) + " قطعة",
-          }),
-        ],
-      }),
-      u.jsx("button", {
-        type: "button",
-        className: "hv-added-go",
-        onClick: () => {
-          dismiss();
-          t({ name: "cart" });
-        },
-        children: "روح للسلة",
-      }),
-      u.jsx("button", {
-        type: "button",
-        className: "hv-added-x",
-        "aria-label": "إغلاق",
-        onClick: dismiss,
-        children: "×",
-      }),
-    ],
-  });
-}
 function Mp() {
-  const e = Lp("all"),
+  const e = useReveal("all"),
     [s, o] = _.useState("loading"),
     t = useCart(s === "ready"),
     { route: n, go: r, back: l, resync: i } = useRouter();
@@ -1972,7 +1423,7 @@ function Mp() {
                   target: "_blank",
                   rel: "noreferrer",
                   children: [
-                    u.jsx(Ln, {}),
+                    u.jsx(WhatsAppIcon, {}),
                     u.jsx("span", { children: "اطلب" }),
                   ],
                 }),
@@ -2010,8 +1461,8 @@ function Mp() {
             ? u.jsxs(u.Fragment, {
                 children: [
                   u.jsx(Hero, { waHref: cartWaHref(t), products: getSettings().products, sections: getSettings().categories.length, activity: getSettings().activity }),
-                  u.jsx(Rp, { go: r }),
-                  u.jsx(Lr, {}),
+                  u.jsx(FeaturedRail, { go: r }),
+                  u.jsx(Rule, {}),
                   u.jsxs("section", {
                     className: "hv-section",
                     id: "products",
@@ -2038,7 +1489,7 @@ function Mp() {
                       u.jsx(Sp, { cart: t, go: r }),
                     ],
                   }),
-                  u.jsx(Lr, {}),
+                  u.jsx(Rule, {}),
                   u.jsxs("section", {
                     className: "hv-section hv-why",
                     children: [
@@ -2139,12 +1590,12 @@ function Mp() {
                       }),
                     ],
                   }),
-                  u.jsx(Lr, {}),
+                  u.jsx(Rule, {}),
                   u.jsxs("section", {
                     className: "hv-delivery",
                     "data-reveal": !0,
                     children: [
-                      u.jsx(ho, { count: 5 }),
+                      u.jsx(Motes, { count: 5 }),
                       u.jsx("p", {
                         className: "hv-eyebrow",
                         children: "التوصيل",
@@ -2177,7 +1628,7 @@ function Mp() {
                         target: "_blank",
                         rel: "noreferrer",
                         children: [
-                          u.jsx(Ln, {}),
+                          u.jsx(WhatsAppIcon, {}),
                           u.jsx("span", { children: "اطلب على واتساب" }),
                         ],
                       }),
@@ -2199,7 +1650,7 @@ function Mp() {
                     className: "hv-section hv-route",
                     children: u.jsx(_p, { cart: t, go: r, back: l }),
                   }),
-        u.jsx(Lr, {}),
+        u.jsx(Rule, {}),
         u.jsxs("footer", {
           className: "hv-foot",
           children: [
@@ -2219,7 +1670,7 @@ function Mp() {
                       target: "_blank",
                       rel: "noreferrer",
                       children: [
-                        u.jsx(Ln, {}),
+                        u.jsx(WhatsAppIcon, {}),
                         u.jsx("span", { children: "اطلب على واتساب" }),
                       ],
                     }),
@@ -2292,7 +1743,7 @@ function Mp() {
           ],
         }),
         n.name === "home"
-          ? u.jsx(Tp, { cart: t })
+          ? u.jsx(SiteHeader, { cart: t })
           : null,
         u.jsx(AddedBar, { cart: t, route: n, go: r }),
       ],
