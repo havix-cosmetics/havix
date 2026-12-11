@@ -81,14 +81,10 @@ export function CatalogPage({ cart: e, go: t }) {
       },
       [e],
     ),
+    // the featured grid is his own pick from admin, in his order; no pick means no section
     x = _.useMemo(() => {
-      const P = (te) =>
-          [...te].sort(
-            (Q, j) => (effectivePrice(j) ?? 0) - (effectivePrice(Q) ?? 0) || Q.id - j.id,
-          ),
-        ze = P(n.filter((te) => te.cat === "البروتينات")).slice(0, 4),
-        xe = P(n.filter((te) => te.cat.startsWith("مجموعة"))).slice(0, 2);
-      return [...ze, ...xe];
+      const P = getSettings().catalogFeatured || [];
+      return P.map((id) => n.find((te) => te.id === id)).filter(Boolean);
     }, [n]),
     N = useStageReveal(),
     C = i === "all" && o.trim() === "" && c === "all" && h === "default",
@@ -259,7 +255,7 @@ export function CatalogPage({ cart: e, go: t }) {
                     }),
                     u.jsx("p", {
                       className: "hv-featured-sub",
-                      children: "بروتينات ومجموعات من أعلى فئة في الكتالوج.",
+                      children: "اختيار HAVIX من الكتالوج.",
                     }),
                   ],
                 }),

@@ -271,6 +271,7 @@
                     <input type="search" id="search" placeholder="ابحث باسم المنتج" />
                     <button class="btn btn-ghost" id="openCampaign" type="button">خصومات</button>
                     <button class="btn btn-ghost" id="openFeatured" type="button">المختارات</button>
+                    <button class="btn btn-ghost" id="openCatFeat" type="button">مختارات الكتالوج</button>
                     <button class="btn btn-ghost" id="openActivity" type="button">سطر النشاط</button>
                     <button class="btn" id="newProduct" type="button">+ منتج</button>
                 </div>
@@ -383,6 +384,21 @@
                     <button class="btn" id="featSave" type="button">احفظ المختارات</button>
                     <button class="btn btn-ghost" id="featClear" type="button">فضّي المختارات</button>
                     <button class="btn btn-ghost" id="featBack" type="button">رجوع</button>
+                </div>
+            </section>
+
+            <section id="catFeat" class="card hidden">
+                <h2>مختارات HAVIX المميزة</h2>
+                <p class="hint">ده القسم اللي في صفحة الكتالوج، مش شريط الرئيسية. اختار المنتجات اللي تظهر فيه من كل الكتالوج، بأي عدد، والترتيب هنا هو ترتيب ظهورها. لو مليش اختيار محفوظ القسم مش بيظهر خالص.</p>
+                <label><span>دوّر على منتج تضيفه</span><input type="search" id="cfSearch" placeholder="اسم المنتج أو القسم" /></label>
+                <h3 style="margin-top:18px">هيظهر في القسم (<span id="cfCount">0</span>)</h3>
+                <ul class="list" id="cfChosen"></ul>
+                <h3 style="margin-top:18px">باقي المنتجات</h3>
+                <ul class="list" id="cfList"></ul>
+                <div class="row" style="margin-top: 14px">
+                    <button class="btn" id="cfSave" type="button">احفظ المختارات</button>
+                    <button class="btn btn-ghost" id="cfClear" type="button">فضّي المختارات</button>
+                    <button class="btn btn-ghost" id="cfBack" type="button">رجوع</button>
                 </div>
             </section>
 

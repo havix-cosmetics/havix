@@ -74,6 +74,10 @@ export function normalizeCatalog(raw, resolveUrl) {
       ? t.featured.filter((id) => typeof id == "number")
       : [],
     featuredOn: t.featuredOn !== false,
+    // the featured grid inside /catalog: his own picks, in his order, any number
+    catalogFeatured: Array.isArray(t.catalogFeatured)
+      ? t.catalogFeatured.filter((id) => typeof id == "number")
+      : [],
     activity: normalizeActivity(t.activity),
   };
 }

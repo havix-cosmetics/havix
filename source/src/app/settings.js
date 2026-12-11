@@ -8,6 +8,7 @@ let current = {
   campaigns: [],
   featured: [],
   featuredOn: true,
+  catalogFeatured: [],
   activity: null,
 };
 export function getSettings() {

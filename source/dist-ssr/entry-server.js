@@ -104,6 +104,7 @@ let current = {
   campaigns: [],
   featured: [],
   featuredOn: true,
+  catalogFeatured: [],
   activity: null
 };
 function getSettings() {
@@ -392,6 +393,8 @@ function normalizeCatalog(raw, resolveUrl) {
     campaigns: cmp,
     featured: Array.isArray(t.featured) ? t.featured.filter((id) => typeof id == "number") : [],
     featuredOn: t.featuredOn !== false,
+    // the featured grid inside /catalog: his own picks, in his order, any number
+    catalogFeatured: Array.isArray(t.catalogFeatured) ? t.catalogFeatured.filter((id) => typeof id == "number") : [],
     activity: normalizeActivity(t.activity)
   };
 }
@@ -1540,10 +1543,8 @@ function CatalogPage({ cart: e, go: t }) {
     },
     [e]
   ), x = _.useMemo(() => {
-    const P = (te) => [...te].sort(
-      (Q, j) => (effectivePrice(j) ?? 0) - (effectivePrice(Q) ?? 0) || Q.id - j.id
-    ), ze = P(n.filter((te) => te.cat === "البروتينات")).slice(0, 4), xe = P(n.filter((te) => te.cat.startsWith("مجموعة"))).slice(0, 2);
-    return [...ze, ...xe];
+    const P = getSettings().catalogFeatured || [];
+    return P.map((id) => n.find((te) => te.id === id)).filter(Boolean);
   }, [n]), N = useStageReveal(), C = i === "all" && o.trim() === "" && c === "all" && h === "default", z = f.slice(0, y), F = f.length - z.length, T = _.useCallback(
     (P, ze) => {
       const xe = f.findIndex((j) => j.id === P.id);
@@ -1705,7 +1706,7 @@ function CatalogPage({ cart: e, go: t }) {
                 }),
                 u.jsx("p", {
                   className: "hv-featured-sub",
-                  children: "بروتينات ومجموعات من أعلى فئة في الكتالوج."
+                  children: "اختيار HAVIX من الكتالوج."
                 })
               ]
             })
