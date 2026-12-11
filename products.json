@@ -1141,8 +1141,10 @@
  "campaigns": [],
  "offers": [],
  "lastId": 111,
- "featured": [],
- "featuredOn": false,
+ "featured": [
+  1
+ ],
+ "featuredOn": true,
  "catalogFeatured": [
   1,
   8,
