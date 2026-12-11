@@ -37,6 +37,15 @@ export async function assert(page) {
         el.scrollIntoView({ block: "center" });
         r = el.getBoundingClientRect();
       }
+      // a control can carry a transparent overlay that widens its hit area; the declared inset
+      // is the intended target, and hit-testing cannot see it when a bar covers the overlay
+      const after = getComputedStyle(el, "::after");
+      if (after && after.content && after.content !== "none" && after.position === "absolute") {
+        const px = (v) => (v && v.endsWith("px") ? Math.abs(parseFloat(v)) : 0);
+        const [top, right, bottom, left] = String(after.inset).split(" ").map(px);
+        const w = r.width + left + right, h = r.height + top + bottom;
+        if (w >= 44 && h >= 44) return false;
+      }
       const cx = Math.round(r.left + Math.min(r.width / 2, 20));
       const cover = document.elementFromPoint(cx, Math.round(r.top + r.height / 2));
       if (!(cover === el || el.contains(cover))) return false; // covered by a bar or a modal: not a size defect

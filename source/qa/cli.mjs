@@ -6,6 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { config } from "./config.mjs";
 import { runProperties } from "./src/properties.mjs";
+import { runFocus, id as focusId } from "./src/invariants/focus.mjs";
 import { resolve, best, cartTotal } from "./src/model.mjs";
 
 const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, all) => {
@@ -93,6 +94,10 @@ const ctx = {
   click: async (sel) => { await page.evaluate((s) => { const el = document.querySelector(s); if (el) el.click(); }, sel); await new Promise((r) => setTimeout(r, 120)); },
 };
 const cats = [...new Set(plain.products.map((p) => p.cat))];
+const names = new Set(plain.products.map((p) => p.name));
+const idset = new Set(plain.products.map((p) => p.id));
+const shown = (id) => { const p = plain.products.find((x) => x.id === id); if (!p) return null; return p.offer != null ? p.offer : p.price; };
+const dataForChecks = { names, ids: idset, shown };
 const ids = plain.products.map((p) => p.id);
 const actions = buildActions({ cats, ids, rnd, pick: (r, l) => l[Math.floor(r() * l.length)], numberShapes: null, LONG_TEXT });
 const explorer = new Explorer(rnd);
@@ -111,7 +116,12 @@ for (let i = 0; i < steps; i++) {
   try { await a.fn(ctx, v); } catch (e) { thrown = String(e).slice(0, 120); }
   await page.evaluate(async () => { let last = -1, stable = 0; for (let k = 0; k < 6; k++) { await new Promise((r) => requestAnimationFrame(r)); const n = document.body.innerText.length; if (n === last) { if (++stable >= 1) break; } else { stable = 0; last = n; } } }).catch(() => {});
   await page.evaluate(async () => { const run = document.getAnimations().filter((x) => x.playState === "running"); await Promise.race([Promise.all(run.map((x) => x.finished.catch(() => {}))), new Promise((r) => setTimeout(r, 250))]); }).catch(() => {});
-  const res = await runAll(page, guard);
+  const res = await runAll(page, guard, dataForChecks);
+  try {
+    const fo = await runFocus(page, base, plain.products[0].id);
+    res.checks += 1;
+    if (!fo.ok) res.problems.push(focusId + " — focus went to " + (fo.empty === "name" ? fo.phone : fo.empty));
+  } catch (e) { res.problems.push(focusId + " — threw: " + String(e).slice(0, 50)); }
   if (thrown) res.problems.unshift("action threw: " + thrown);
   stepsDone++; assertions += res.checks; corrected += res.corrected;
   if (res.suspects && res.suspects.length) suspects.push(...res.suspects);

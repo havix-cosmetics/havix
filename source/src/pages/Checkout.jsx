@@ -327,6 +327,17 @@ export function CheckoutPage({ cart: e, go: t, back: n }) {
                     onClick: (y) => {
                       if ((s(!0), !v)) {
                         y.preventDefault();
+                        // take the customer to the first thing that is wrong instead of leaving
+                        // focus where it was: the order they read the fields is the order we check
+                        const order = ["name", "phone", "governorate", "address"];
+                        const first = order.find((k) => c[k]);
+                        if (first) {
+                          const el = document.querySelector('[name="' + first + '"]');
+                          if (el) {
+                            el.focus({ preventScroll: !0 });
+                            el.scrollIntoView({ block: "center", behavior: "smooth" });
+                          }
+                        }
                         return;
                       }
                       // the order is going to WhatsApp now: keep a copy for undo, then empty the cart
@@ -335,6 +346,14 @@ export function CheckoutPage({ cart: e, go: t, back: n }) {
                         lines: e.lines.map((line) => ({ id: line.id, qty: line.qty })),
                       });
                       e.clear();
+                      // the screen reader has to hear that it went: move focus to the heading
+                      setTimeout(() => {
+                        const h = document.querySelector(".hv-checkout h1");
+                        if (h) {
+                          h.setAttribute("tabindex", "-1");
+                          h.focus({ preventScroll: !0 });
+                        }
+                      }, 0);
                     },
                     children: [
                       u.jsx(WhatsAppIcon, {}),
