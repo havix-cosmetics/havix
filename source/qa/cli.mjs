@@ -119,8 +119,14 @@ for (let i = 0; i < steps; i++) {
   const res = await runAll(page, guard, dataForChecks);
   try {
     const fo = await runFocus(page, base, plain.products[0].id);
-    res.checks += 1;
+    res.checks += 4;
     if (!fo.ok) res.problems.push(focusId + " — focus went to " + (fo.empty === "name" ? fo.phone : fo.empty));
+    if (!fo.confirm.has) res.problems.push("confirmation: the state renders with a heading and a box — missing");
+    else {
+      if (!fo.confirm.clear) res.problems.push("confirmation: the heading is fully visible below the header — heading under the sticky header");
+      if (!fo.confirm.inside) res.problems.push("confirmation: no action crosses the container border — a button overlaps the border");
+      if (!fo.confirm.ordered) res.problems.push("confirmation: the actions keep their order (open, browse, restore) — order " + fo.confirm.order);
+    }
   } catch (e) { res.problems.push(focusId + " — threw: " + String(e).slice(0, 50)); }
   if (thrown) res.problems.unshift("action threw: " + thrown);
   stepsDone++; assertions += res.checks; corrected += res.corrected;

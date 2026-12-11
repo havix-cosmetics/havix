@@ -17,5 +17,25 @@ export async function runFocus(page, base, productId) {
   await sleep(200);
   await send(); await sleep(350);
   const phone = await page.evaluate(() => document.activeElement?.name || document.activeElement?.tagName);
-  return { empty, phone, ok: empty === "name" && phone === "phone" };
+  // finish the order so the confirmation state can be judged too
+  await page.evaluate(() => { const i = document.querySelector('input[name="phone"]'); i.focus(); i.select(); });
+  await page.type('input[name="phone"]', "01555036015");
+  await sleep(200);
+  const pop = new Promise((r) => { page.once("popup", r); setTimeout(() => r(null), 2500); });
+  await send();
+  const pu = await pop; if (pu) await pu.close().catch(() => {});
+  await sleep(700);
+  const confirm = await page.evaluate(() => {
+    const h1 = document.querySelector(".hv-confirm .hv-cart-title");
+    const box = document.querySelector(".hv-confirm .hv-cart-empty");
+    const header = document.querySelector("header");
+    const hh = header ? header.getBoundingClientRect().height : 0;
+    const hr = h1 ? h1.getBoundingClientRect() : null;
+    const br = box ? box.getBoundingClientRect() : null;
+    const acts = box ? [...box.querySelectorAll("a,button")].map((e) => ({ t: (e.textContent || "").trim(), r: e.getBoundingClientRect() })) : [];
+    const inside = acts.every((a) => br && a.r.top >= br.top - 1 && a.r.bottom <= br.bottom + 1);
+    const order = acts.map((a) => (/افتح/.test(a.t) ? 0 : /شوف منتجات/.test(a.t) ? 1 : /رجّع/.test(a.t) ? 2 : 9));
+    return { has: !!h1 && !!box, clear: !!(hr && hr.top >= hh - 1), inside, ordered: order.join("") === "012", order: order.join("") };
+  });
+  return { empty, phone, confirm, ok: empty === "name" && phone === "phone" };
 }

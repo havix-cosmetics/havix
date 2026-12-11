@@ -61,7 +61,7 @@
 .hv-price s,
 .hv-pdp-price s {
   margin-inline-start: 8px;
-  font-size: 0.78em;
+  font-size: 0.86em;
   color: #f3ece7cc;
   -webkit-text-fill-color: rgb(243 236 231 / 0.8);
   text-decoration: line-through;
@@ -69,7 +69,7 @@
 }
 /* the product page carries the struck price at a larger size, so it gets its own weight */
 .hv-pdp-price s {
-  font-size: 0.82em;
+  font-size: 0.86em;
   font-weight: 600;
   -webkit-text-fill-color: rgb(243 236 231 / 0.88);
 }

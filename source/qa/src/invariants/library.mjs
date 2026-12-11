@@ -6,7 +6,9 @@ async function facts(page) {
   return page.evaluate(() => {
     const txt = (el) => (el ? el.textContent.trim() : "");
     const num = (s) => { const m = String(s).replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).match(/[\d,]+/); return m ? Number(m[0].replace(/,/g, "")) : null; };
-    const cards = [...document.querySelectorAll('[class*="card"]')].map((box) => {
+    // the card container only: [class*="card"] also matches .hv-card-name and .hv-card-price
+    const boxes = [...document.querySelectorAll('[class*="card"]')].filter((el) => [...el.classList].some((c) => /(^|-)card$/.test(c)));
+    const cards = boxes.map((box) => {
       const a = box.querySelector("a[href*='#/p/']");
       if (!a) return null;
       const id = Number((a.getAttribute("href").match(/#\/p\/(\d+)/) || [])[1]);
