@@ -1140,6 +1140,6 @@
  "offers": [],
  "lastId": 111,
  "featured": [],
- "featuredOn": true,
+ "featuredOn": false,
  "catalogFeatured": []
 }
