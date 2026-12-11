@@ -28,6 +28,8 @@ export async function assert(page) {
       ? [...document.querySelectorAll(".hv-cart-line-total")]
       : [...document.querySelectorAll(".hv-cart-line-price")];
     if (!lines.length) return { problems, checks };
+    const texts = lines.map((t) => t.textContent.trim());
+    if (texts.every((t) => !t)) return { problems, checks, suspect: "line elements with no text yet" };
     const sum = lines.reduce((s, t) => s + (num(t) || 0), 0);
     const total = num((document.body.innerText.match(/إجمالي المنتجات[^\d]{0,30}([\d,]+)/) || [])[1]);
     A(total === sum, "cart total " + total + " != sum " + sum);

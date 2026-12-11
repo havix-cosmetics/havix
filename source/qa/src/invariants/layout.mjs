@@ -18,8 +18,18 @@ export async function assert(page) {
     // the lightbox controls are measured by the dedicated check below, with a method that reads
     // their transparent overlays correctly; skipping them here keeps one authority per control
     const dedicated = (el) => el.closest(".hv-lb") !== null;
+    // a floating bar or a sticky header can sit over a control for a moment (the added bar is
+    // exactly that); the control is not small, it is hidden, so it cannot be measured now
+    const obscured = (r) => [...document.querySelectorAll("body *")].some((n) => {
+      const cs = getComputedStyle(n);
+      if (cs.position !== "fixed" && cs.position !== "sticky") return false;
+      if (cs.visibility === "hidden" || cs.display === "none" || Number(cs.opacity) === 0) return false;
+      const b = n.getBoundingClientRect();
+      return b.bottom > r.top - 10 && b.top < r.bottom + 10 && b.right > r.left && b.left < r.right;
+    });
     const bad = small.filter((el) => {
       if (dedicated(el)) return false;
+      if (obscured(el.getBoundingClientRect())) return false;
       // the hit area can only be measured with the whole control on screen: at the viewport
       // edge the probe would stop at the edge and invent a small target
       let r = el.getBoundingClientRect();

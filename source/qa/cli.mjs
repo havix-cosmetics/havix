@@ -100,6 +100,7 @@ const mutator = new Mutator(rnd);
 const run = openRun({ dir: config.artifacts, seed });
 let stepsDone = 0, assertions = 0, corrected = 0;
 const failures = [];
+const suspects = [];
 let seq = [];
 for (let i = 0; i < steps; i++) {
   guard.reset();
@@ -113,6 +114,7 @@ for (let i = 0; i < steps; i++) {
   const res = await runAll(page, guard);
   if (thrown) res.problems.unshift("action threw: " + thrown);
   stepsDone++; assertions += res.checks; corrected += res.corrected;
+  if (res.suspects && res.suspects.length) suspects.push(...res.suspects);
   const sig = (await page.evaluate(() => location.hash)).replace(/\/p\/\d+/, "/p/:id") + "|" + (await page.evaluate(() => document.querySelectorAll(".hv-cart-line").length ? "cart:full" : "cart:empty")) + "|" + (await page.evaluate(() => !!document.querySelector(".hv-campaign") ? "campaign" : "plain"));
   const isNew = explorer.recordState(sig);
   explorer.recordEdge(a.name, v, sig);
@@ -140,6 +142,7 @@ for (let i = 0; i < steps; i++) {
 const summary = summarise({ seed, steps: stepsDone, assertions, coverage: explorer.coverage(), properties: [], failures, corrected, ms: Date.now() - started });
 run.write("summary.json", summary);
 run.write("failures.json", failures);
+run.write("suspects.json", suspects);
 run.write("graph.json", explorer.toJSON());
 run.write("corpus.json", mutator.toJSON());
 console.log(JSON.stringify(summary));
