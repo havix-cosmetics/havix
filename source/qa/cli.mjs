@@ -87,8 +87,17 @@ const srv = http.createServer((q, r) => {
 }).listen(port);
 
 const browser = await puppeteer.launch({ executablePath: "/usr/bin/google-chrome", protocolTimeout: 120000, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
-const page = await browser.newPage();
+let page = await browser.newPage();
+// nothing off-site is loaded during a walk: the order links point at WhatsApp, and following
+// them stalls the page on a network this sandbox does not have
+const guardNet = async (p) => {
+  try {
+    await p.setRequestInterception(true);
+    p.on("request", (r) => { try { const u = r.url(); (u.startsWith("http://localhost") || u.startsWith("data:") || u.startsWith("blob:")) ? r.continue() : r.abort(); } catch {} });
+  } catch {}
+};
 await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+await guardNet(page);
 const guard = makeCollector(page);
 const base = "http://localhost:" + port;
 await page.goto(base + "/", { waitUntil: "networkidle2" });
@@ -113,6 +122,7 @@ const run = openRun({ dir: config.artifacts, seed });
 let stepsDone = 0, assertions = 0, corrected = 0;
 const failures = [];
 const suspects = [];
+const probeProblems = [];
 let seq = [];
 for (let i = 0; i < steps; i++) {
   guard.reset();
@@ -123,27 +133,28 @@ for (let i = 0; i < steps; i++) {
   try { await a.fn(ctx, v); } catch (e) { thrown = String(e).slice(0, 120); }
   await page.evaluate(async () => { let last = -1, stable = 0; for (let k = 0; k < 6; k++) { await new Promise((r) => requestAnimationFrame(r)); const n = document.body.innerText.length; if (n === last) { if (++stable >= 1) break; } else { stable = 0; last = n; } } }).catch(() => {});
   await page.evaluate(async () => { const run = document.getAnimations().filter((x) => x.playState === "running"); await Promise.race([Promise.all(run.map((x) => x.finished.catch(() => {}))), new Promise((r) => setTimeout(r, 250))]); }).catch(() => {});
-  const res = await runAll(page, guard, dataForChecks);
+  // an action can leave the page on WhatsApp (every order link is target=_blank or a wa.me
+  // navigation); the frame is gone after that, so come back before judging anything
   try {
-    const probe = stepsDone === 0 ? await page.browser().newPage() : null;
-    try {
-      if (probe) { const bt = await runBatching(probe, base, plain); res.checks += bt.checks; res.problems.push(...bt.problems); }
-    } catch (e) { res.problems.push("batching: probe could not run — " + String(e).slice(0, 60)); }
-    const fo = probe ? await runFocus(probe, base, plain.products[0].id) : { ok: true, confirm: { has: true, clear: true, inside: true, ordered: true } };
-    res.checks += 4;
-    if (!fo.ok) res.problems.push(focusId + " — focus went to " + (fo.empty === "name" ? fo.phone : fo.empty));
-    if (!fo.confirm.has) res.problems.push("confirmation: the state renders with a heading and a box — missing");
-    else {
-      if (!fo.confirm.clear) res.problems.push("confirmation: the heading is fully visible below the header — heading under the sticky header");
-      if (!fo.confirm.inside) res.problems.push("confirmation: no action crosses the container border — a button overlaps the border");
-      if (!fo.confirm.ordered) res.problems.push("confirmation: the actions keep their order (open, browse, restore) — order " + fo.confirm.order);
-    }
-  } catch (e) { res.problems.push(focusId + " — threw: " + String(e).slice(0, 50)); }
-  try { if (probe) await probe.close(); } catch {}
+    const here = page.url();
+    if (!here.startsWith(base)) await page.goto(base + "/#/", { waitUntil: "load" });
+  } catch { try { await page.goto(base + "/#/", { waitUntil: "load" }); } catch {} }
+  let res;
+  try { res = await runAll(page, guard, dataForChecks); }
+  catch (e) { res = { problems: ["page lost during checks: " + String(e).slice(0, 60)], checks: 0 }; }
   if (thrown) res.problems.unshift("action threw: " + thrown);
   stepsDone++; assertions += res.checks; corrected += res.corrected;
   if (res.suspects && res.suspects.length) suspects.push(...res.suspects);
-  const sig = (await page.evaluate(() => location.hash)).replace(/\/p\/\d+/, "/p/:id") + "|" + (await page.evaluate(() => document.querySelectorAll(".hv-cart-line").length ? "cart:full" : "cart:empty")) + "|" + (await page.evaluate(() => !!document.querySelector(".hv-campaign") ? "campaign" : "plain"));
+  // a dead page is a harness problem, not a site problem: replace it and carry on
+  let sig = "unknown|unknown|unknown";
+  try {
+    sig = (await page.evaluate(() => location.hash)).replace(/\/p\/\d+/, "/p/:id") + "|" + (await page.evaluate(() => document.querySelectorAll(".hv-cart-line").length ? "cart:full" : "cart:empty")) + "|" + (await page.evaluate(() => !!document.querySelector(".hv-campaign") ? "campaign" : "plain"));
+  } catch {
+    try { await page.close(); } catch {}
+    page = await browser.newPage();
+    await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+    await page.goto(base + "/#/", { waitUntil: "load" });
+  }
   const isNew = explorer.recordState(sig);
   explorer.recordEdge(a.name, v, sig);
   if (isNew || res.problems.length) mutator.add(seq);
@@ -167,6 +178,27 @@ for (let i = 0; i < steps; i++) {
     }
   }
 }
+// probes: they drive the page themselves (a second tab, a popup), so they get their own
+// browser once the walk is done instead of sharing the walking page
+try {
+  const pb = await puppeteer.launch({ executablePath: "/usr/bin/google-chrome", protocolTimeout: 120000, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
+  const pp = await pb.newPage();
+  await pp.setViewport({ width: 390, height: 844, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+  try {
+    const bt = await runBatching(pp, base, plain);
+    assertions += bt.checks; failures.length === 0 && bt.problems.length && failures.push({ step: stepsDone + 1, seed, action: "batching", value: null, problems: bt.problems.slice(0, 4), seq: "", shot: null });
+    if (bt.problems.length) probeProblems.push(...bt.problems);
+  } catch (e) { probeProblems.push("batching: probe could not run — " + String(e).slice(0, 60)); }
+  try {
+    const fo = await runFocus(pp, base, plain.products[0].id);
+    assertions += 4;
+    if (!fo.ok) probeProblems.push(focusId + " — focus went to " + (fo.empty === "name" ? fo.phone : fo.empty));
+    if (!fo.confirm.has) probeProblems.push("confirmation: the state renders with a heading and a box — missing");
+    else { if (!fo.confirm.clear) probeProblems.push("confirmation: the heading is fully visible below the header"); if (!fo.confirm.inside) probeProblems.push("confirmation: no action crosses the container border"); if (!fo.confirm.ordered) probeProblems.push("confirmation: the actions keep their order"); }
+  } catch (e) { probeProblems.push(focusId + " — threw: " + String(e).slice(0, 50)); }
+  await pb.close();
+} catch (e) { probeProblems.push("probes could not run: " + String(e).slice(0, 60)); }
+if (probeProblems.length) failures.push({ step: stepsDone + 1, seed, action: "probes", value: null, problems: probeProblems.slice(0, 6), seq: "", shot: null });
 const summary = summarise({ seed, steps: stepsDone, assertions, coverage: explorer.coverage(), properties: [], failures, corrected, ms: Date.now() - started });
 run.write("summary.json", summary);
 run.write("failures.json", failures);

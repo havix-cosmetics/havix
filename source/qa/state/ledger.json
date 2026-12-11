@@ -1,7 +1,7 @@
 {
- "steps": 4562,
- "assertions": 47240,
- "failures": 399,
+ "steps": 4602,
+ "assertions": 51700,
+ "failures": 441,
  "states": 31,
  "edges": 160,
  "runs": [
@@ -244,6 +244,14 @@
    "failures": 14,
    "states": 1,
    "edges": 5
+  },
+  {
+   "base": 5000,
+   "steps": 40,
+   "assertions": 4460,
+   "failures": 42,
+   "states": 5,
+   "edges": 31
   }
  ]
 }

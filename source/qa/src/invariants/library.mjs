@@ -47,7 +47,7 @@ async function facts(page) {
     const lcp = (performance.getEntriesByType("largest-contentful-paint").slice(-1)[0] || {}).startTime || 0;
     const mixed = res.filter((r) => r.name.startsWith("http://")).length;
     return { cards, imgs, small, colours: [...colours], sizes, contrasts, meta, ld, unlabelled, iconNoName, lazyAbove, imgBytes, bytes, requests: res.length, longTasks, lcp, mixed,
-      gridIds, smallText, dupIds: (() => { const ids = [...document.querySelectorAll("[id]")].map((e) => e.id); return ids.length - new Set(ids).size; })(), dir: document.documentElement.dir || document.body.dir, lang: document.documentElement.lang,
+      gridIds, smallText, title: document.title, canonical: (document.querySelector('link[rel="canonical"]')?.getAttribute("href") || null), vh: window.innerHeight, dupIds: (() => { const ids = [...document.querySelectorAll("[id]")].map((e) => e.id); return ids.length - new Set(ids).size; })(), dir: document.documentElement.dir || document.body.dir, lang: document.documentElement.lang,
       text: document.body.innerText, hash: location.hash, width: window.innerWidth,
       scrollW: document.documentElement.scrollWidth };
   });
@@ -74,12 +74,12 @@ export const checks = [
   { id: "colour: body text contrast is at least 4.5", run: (f) => f.contrasts.filter((c) => c.size < 24).every((c) => c.ratio >= 4.5) || "a body text pair is below 4.5:1" },
   { id: "colour: large text contrast is at least 3", run: (f) => f.contrasts.filter((c) => c.size >= 24).every((c) => c.ratio >= 3) || "a large text pair is below 3:1" },
   { id: "images: every image has an alt attribute", run: (f) => f.imgs.every((i) => i.alt !== null) || "an image has no alt" },
-  { id: "images: every visible image is loaded", run: (f) => f.imgs.filter((i) => i.w > 2 && i.h > 2 && i.top < window.innerHeight).every((i) => i.nat > 0) || "a visible image is empty" },
+  { id: "images: every visible image is loaded", run: (f) => f.imgs.filter((i) => i.w > 2 && i.h > 2 && i.top < f.vh).every((i) => i.nat > 0) || "a visible image is empty" },
   { id: "images: nothing above the fold is lazy", run: (f) => f.lazyAbove === 0 || f.lazyAbove + " lazy images above the fold" },
   { id: "images: page image weight under 900kB", run: (f) => f.imgBytes < 900 * 1024 || Math.round(f.imgBytes / 1024) + "kB of images" },
   { id: "a11y: every form field has a label", run: (f) => f.unlabelled === 0 || f.unlabelled + " unlabelled fields" },
   { id: "a11y: every icon-only control has a name", run: (f) => f.iconNoName === 0 || f.iconNoName + " unnamed controls" },
-  { id: "meta: a title is present", run: (f) => !!document.title || "no title" },
+  { id: "meta: a title is present", run: (f) => !!f.title || "no title" },
   { id: "meta: a description is present", run: (f) => !!f.meta['meta[name="description"]'] || "no description" },
   { id: "meta: a canonical link is present", run: (f) => !!f.meta['link[rel="canonical"]'] || "no canonical" },
   { id: "meta: an og:image is present", run: (f) => !!f.meta['meta[property="og:image"]'] || "no og:image" },
@@ -186,9 +186,9 @@ const extra = [
   { id: "perf: the DOM stays under 3000 nodes", run: (f) => f.nodes < 3000 || f.nodes + " nodes" },
   { id: "stock: every stock badge uses a known label", run: (f) => f.badges.every((b) => /متوفر|آخر قطعة|خلص|وفر|جديد|خصم|%/.test(b)) || "unknown badge text" },
   { id: "stock: an out-of-stock product offers no add button", run: (f) => !(f.badges.some((b) => /خلص/.test(b)) && f.addBtns > 0) || "add button next to خلص" },
-  { id: "meta: the title is a usable length", run: (f) => (document.title || "").length >= 10 && (document.title || "").length <= 70 || "title length " + (document.title || "").length },
+  { id: "meta: the title is a usable length", run: (f) => (f.title || "").length >= 10 && (f.title || "").length <= 70 || "title length " + (f.title || "").length },
   { id: "meta: the description is a usable length", run: (f) => { const d = document.querySelector('meta[name="description"]'); const n = (d && d.getAttribute("content") || "").length; return (n >= 50 && n <= 170) || "description length " + n; } },
-  { id: "meta: the canonical points at this site", run: (f) => { const c = document.querySelector('link[rel="canonical"]'); return !c || /havix/i.test(c.getAttribute("href") || "") || "canonical off-site"; } },
+  { id: "meta: the canonical points at this site", run: (f) => !f.canonical || /havix/i.test(f.canonical) || "canonical off-site" },
 ];
 async function more2(page) {
   return page.evaluate(() => {
@@ -257,7 +257,7 @@ const extra3 = [
   { id: "layout: the header stays under 120px", run: (f) => f.logoH === 0 || f.logoH < 120 || "header logo too tall" },
   { id: "a11y: card images carry a non-empty alt", run: (f) => f.cards.every((c) => c.hasImg) || "a card image is missing" },
   { id: "a11y: every select has a label", run: (f) => f.unlabelled === 0 || f.unlabelled + " unlabelled fields" },
-  { id: "meta: the title names the brand", run: (f) => /HAVIX/i.test(document.title || "") || "brand missing from title" },
+  { id: "meta: the title names the brand", run: (f) => /HAVIX/i.test(f.title || "") || "brand missing from title" },
   { id: "perf: images are under 70% of transfer", run: (f) => f.bytes === 0 || f.imgBytes / f.bytes < 0.7 || "images are " + Math.round((f.imgBytes / f.bytes) * 100) + "% of weight" },
   { id: "safety: no new tab without rel protection", run: (f) => f.unsafeBlank === 0 || f.unsafeBlank + " target=_blank without rel" },
   { id: "digits: no Arabic-Indic digit in a placeholder", run: (f) => !f.phArabic || "Arabic-Indic digit in a placeholder" },
