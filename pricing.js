@@ -40,6 +40,33 @@ export function campaignLive(c, now) {
   return (Number.isFinite(from) ? t >= from : true) && t <= to;
 }
 
+// When a discount ends, written the way the admin can show it: Arabic words, Latin digits,
+// and never a guess. `now` is passed in so a test can stand anywhere on the calendar.
+const MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+export function scheduleStamp(iso) {
+  const t = Date.parse(iso);
+  if (!Number.isFinite(t)) return "";
+  const d = new Date(t);
+  const h24 = d.getHours();
+  const h = h24 % 12 === 0 ? 12 : h24 % 12;
+  const m = String(d.getMinutes()).padStart(2, "0");
+  const half = h24 < 12 ? "ص" : "م";
+  return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()} · ${h}:${m} ${half}`;
+}
+
+// What the admin says about one discount's dates: running until a day, scheduled for one,
+// or already finished. Empty when he never set a date.
+export function scheduleLabel(c, now) {
+  if (!scheduleOn(c)) return "";
+  const to = Date.parse(c.schedule.to);
+  if (!Number.isFinite(to)) return "";
+  const from = Date.parse(c.schedule.from || "");
+  const t = now == null ? Date.now() : now;
+  if (t > to) return "خلص في " + scheduleStamp(c.schedule.to);
+  if (Number.isFinite(from) && t < from) return "مجدول من " + scheduleStamp(c.schedule.from);
+  return "شغال لحد " + scheduleStamp(c.schedule.to);
+}
+
 // «١ يوم / ٢ يوم / أسبوع / شهر» are turned into a real end time the moment he starts the
 // campaign, so he sees the exact date and nothing is guessed. يدوي means no end at all.
 export const DURATIONS = [["manual", "يدوي"], ["1", "١ يوم"], ["2", "٢ يوم"], ["7", "أسبوع"], ["30", "شهر"]];

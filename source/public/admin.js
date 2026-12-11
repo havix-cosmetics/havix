@@ -4,7 +4,7 @@
 // somewhere else) reloads the newest file and asks you to repeat the change, so nothing is
 // silently overwritten and the screen never shows data that was not saved.
 import { latinizeDeep, toLatinDigits } from "./digits.js";
-import { activityRecord, campaignLive, campaignRecord, durationWindow, linesOf, offersOf, resolveProducts, scheduleOn, validateActivity, validateCampaign } from "./pricing.js";
+import { activityRecord, campaignLive, campaignRecord, durationWindow, linesOf, offersOf, resolveProducts, scheduleLabel, scheduleOn, scheduleStamp, validateActivity, validateCampaign } from "./pricing.js";
 
 const OWNER = "havix-cosmetics";
 const REPO = "havix";
@@ -483,8 +483,9 @@ function lineLabel(c) {
       : c.scope === "product" ? "منتج واحد"
         : c.scope === "products" ? (c.ids || []).length + " منتجات"
           : "كل الموقع";
-  const when = scheduleOn(c) ? (campaignLive(c) ? " · شغال دلوقتي" : " · مجدول") : "";
-  return value + " · " + where + when;
+  // the end date he picked, in words: running until it, scheduled for it, or already finished
+  const when = scheduleLabel(c);
+  return value + " · " + where + (when ? " · " + when : "");
 }
 
 function renderCampaignState() {
@@ -494,10 +495,12 @@ function renderCampaignState() {
   const offers = offersOf(data || {});
   const standalone = (data && data.campaigns ? data.campaigns : []).filter((c) => c && c.active);
   const lines = linesOf(data || {});
-  el.textContent = lines.length
-    ? `${lines.length} خصم شغال دلوقتي` + (offers.filter((o) => o.active).length ? `، جوه ${offers.filter((o) => o.active).length} عرض` : "") + "."
+  // a discount whose end date has passed is not running now, so it is not counted as one
+  const live = lines.filter((c) => campaignLive(c));
+  el.textContent = live.length
+    ? `${live.length} خصم شغال دلوقتي` + (offers.filter((o) => o.active).length ? `، جوه ${offers.filter((o) => o.active).length} عرض` : "") + "."
     : "مفيش خصم شغال دلوقتي.";
-  $("openCampaign").classList.toggle("pill-on", lines.length > 0);
+  $("openCampaign").classList.toggle("pill-on", live.length > 0);
   list.replaceChildren();
 
   const row = (title, meta, onToggle, onStop) => {
@@ -642,8 +645,8 @@ function renderDurationHint() {
     el.textContent = "اختار تاريخ النهاية.";
     return;
   }
-  const when = new Date(to).toLocaleString("ar-EG", { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" });
-  el.textContent = "هيخلص: " + when + " — وتقدر توقفه في أي وقت قبله.";
+  // Latin digits like every other number in the admin, Arabic month names like he reads them
+  el.textContent = "هيخلص: " + scheduleStamp(w.to) + " — وتقدر توقفه في أي وقت قبله.";
 }
 
 function readCampaignForm() {
