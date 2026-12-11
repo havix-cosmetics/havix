@@ -6,6 +6,7 @@ import { lineTotal, cartTotals } from "../../public/pricing.js";
 import { getSettings } from "./settings.js";
 import { productById } from "../catalog/catalog.js";
 import { priceUnknown } from "../lib/order-message.js";
+import { pruneCart } from "./cart-prune.js";
 
 const STORAGE_KEY = "havix-cart-v1";
 const MAX_QTY = 20;
@@ -37,6 +38,13 @@ export function useCart(catalogReady) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(e));
     } catch {}
   }, [e]);
+  // Once the catalogue is really loaded, a line for a product that no longer exists goes.
+  // A failed or empty catalogue leaves the cart exactly as it is; see cart-prune.js.
+  _.useEffect(() => {
+    if (!catalogReady) return;
+    const products = getSettings().products;
+    t((prev) => pruneCart(prev, products));
+  }, [catalogReady]);
   // Another tab cleared the cart (for example after sending an order): follow it, so this
   // tab can never write its old lines back over the cleared one.
   _.useEffect(() => {
