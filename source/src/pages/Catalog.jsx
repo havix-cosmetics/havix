@@ -51,30 +51,7 @@ export function CatalogPage({ cart: e, go: t }) {
   _.useEffect(() => {
     k(pageSize());
   }, [n, i, o, c, h]);
-  // The button stays for keyboard and no-JS paths; the sentinel only saves the tap. It is
-  // driven off the same slice, so it can never append a card twice, and it waits for the
-  // frame after a batch so it cannot fire while one is landing.
-  const moreRef = _.useRef(null),
-    armed = _.useRef(!0);
-  _.useEffect(() => {
-    const el = moreRef.current;
-    if (!el || typeof IntersectionObserver !== "function") return;
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((en) => en.isIntersecting) || !armed.current) return;
-        armed.current = !1;
-        k((P) => P + pageSize());
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
-            armed.current = !0;
-          });
-        });
-      },
-      { rootMargin: "400px 0px" },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, [y, f.length]);
+  // Only the button loads the next batch: nothing appends while the page is scrolled.
   const g = _.useCallback(
       (P) => {
         e.add(P.id, 1);
@@ -299,7 +276,6 @@ export function CatalogPage({ cart: e, go: t }) {
       F > 0
         ? u.jsx("div", {
             className: "hv-more",
-            ref: moreRef,
             children: u.jsxs("button", {
               type: "button",
               className: "hv-more-btn",

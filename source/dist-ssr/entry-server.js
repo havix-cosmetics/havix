@@ -1517,26 +1517,6 @@ function CatalogPage({ cart: e, go: t }) {
   _.useEffect(() => {
     k(pageSize());
   }, [n, i, o, c, h]);
-  const moreRef = _.useRef(null), armed = _.useRef(true);
-  _.useEffect(() => {
-    const el = moreRef.current;
-    if (!el || typeof IntersectionObserver !== "function") return;
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((en) => en.isIntersecting) || !armed.current) return;
-        armed.current = false;
-        k((P) => P + pageSize());
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
-            armed.current = true;
-          });
-        });
-      },
-      { rootMargin: "400px 0px" }
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, [y, f.length]);
   const g = _.useCallback(
     (P) => {
       e.add(P.id, 1);
@@ -1747,7 +1727,6 @@ function CatalogPage({ cart: e, go: t }) {
       }),
       F > 0 ? u.jsx("div", {
         className: "hv-more",
-        ref: moreRef,
         children: u.jsxs("button", {
           type: "button",
           className: "hv-more-btn",
