@@ -1137,18 +1137,6 @@
    "size": null,
    "img": "products/cat/p109.webp",
    "thumb": "products/thumbs/p109.webp"
-  },
-  {
-   "id": 112,
-   "name": "منتج قسم جديد",
-   "cat": "قسم تجربة الجولة",
-   "price": 55,
-   "size": null,
-   "img": "emblem.webp",
-   "thumb": "emblem.webp",
-   "note": null,
-   "stock": null,
-   "needsPhoto": true
   }
  ],
  "campaigns": [],
