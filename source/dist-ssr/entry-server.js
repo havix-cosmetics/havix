@@ -4,7 +4,7 @@ import * as u from "react/jsx-runtime";
 import { jsx, jsxs } from "react/jsx-runtime";
 import { renderToString } from "react-dom/server";
 import { createRoot } from "react-dom/client";
-const hl = "/assets/havix-emblem-BZIZu7OS.webp";
+const hl = "/assets/havix-emblem-D0NPqVTv.webp";
 const emblemSmall = hl.replace(/havix-emblem[^/]*\.webp$/, "emblem-128.webp");
 const fmt = (n) => n.toLocaleString("en-US");
 function fromPrice(products) {
@@ -19,10 +19,12 @@ function Hero({ waHref, products = [], sections = 0, activity = null }) {
       "img",
       {
         className: "hvA2-emblem",
-        src: emblemSmall,
+        src: hl,
+        srcSet: `${emblemSmall} 128w, ${hl} 320w`,
+        sizes: "108px",
         alt: "HAVIX",
-        width: "70",
-        height: "70",
+        width: "96",
+        height: "96",
         onError: (e) => {
           const el = e.currentTarget;
           if (!el.dataset.emblemFallback) {
@@ -404,7 +406,7 @@ async function loadCatalog(resolveUrl) {
     return getSettings();
   }
   try {
-    const e = new URL("products.json", new URL(resolveUrl("./"), document.baseURI)).href, t = await fetch(e, { cache: "no-cache" });
+    const e = new URL(resolveUrl("products.json"), document.baseURI).href, t = await fetch(e, { cache: "no-cache" });
     if (!t.ok) throw new Error("products.json " + t.status);
     setSettings(normalizeCatalog(await t.json(), resolveUrl));
   } catch (error) {
@@ -1490,31 +1492,40 @@ function Rail({ label, className = "", resetKey = null, children }) {
     const forward = event.key === (rtl ? "ArrowLeft" : "ArrowRight");
     move(forward ? "next" : "prev");
   };
-  return /* @__PURE__ */ jsxs("div", { className: `hv-rail ${className}`, role: "group", "aria-label": label, onKeyDown, children: [
-    /* @__PURE__ */ jsx(
-      "button",
-      {
-        type: "button",
-        className: "hv-rail-btn hv-rail-prev",
-        "aria-label": "السابق",
-        disabled: edge.start,
-        onClick: () => move("prev"),
-        children: /* @__PURE__ */ jsx("span", { "aria-hidden": "true", children: "›" })
-      }
-    ),
-    /* @__PURE__ */ jsx("div", { className: "hv-rail-scroll", ref: scroller, children }),
-    /* @__PURE__ */ jsx(
-      "button",
-      {
-        type: "button",
-        className: "hv-rail-btn hv-rail-next",
-        "aria-label": "التالي",
-        disabled: edge.end,
-        onClick: () => move("next"),
-        children: /* @__PURE__ */ jsx("span", { "aria-hidden": "true", children: "‹" })
-      }
-    )
-  ] });
+  return /* @__PURE__ */ jsxs(
+    "div",
+    {
+      className: `hv-rail ${className}` + (edge.start ? " hv-rail-at-start" : "") + (edge.end ? " hv-rail-at-end" : ""),
+      role: "group",
+      "aria-label": label,
+      onKeyDown,
+      children: [
+        /* @__PURE__ */ jsx(
+          "button",
+          {
+            type: "button",
+            className: "hv-rail-btn hv-rail-prev",
+            "aria-label": "السابق",
+            disabled: edge.start,
+            onClick: () => move("prev"),
+            children: /* @__PURE__ */ jsx("span", { "aria-hidden": "true", children: "›" })
+          }
+        ),
+        /* @__PURE__ */ jsx("div", { className: "hv-rail-scroll", ref: scroller, children }),
+        /* @__PURE__ */ jsx(
+          "button",
+          {
+            type: "button",
+            className: "hv-rail-btn hv-rail-next",
+            "aria-label": "التالي",
+            disabled: edge.end,
+            onClick: () => move("next"),
+            children: /* @__PURE__ */ jsx("span", { "aria-hidden": "true", children: "‹" })
+          }
+        )
+      ]
+    }
+  );
 }
 const pageSize = () => typeof window !== "undefined" && window.innerWidth >= 720 ? 40 : 24;
 function CatalogPage({ cart: e, go: t }) {
@@ -1648,6 +1659,7 @@ function CatalogPage({ cart: e, go: t }) {
       }),
       u.jsx(Rail, {
         label: "أقسام المنتجات",
+        className: "hv-chips-rail",
         resetKey: o.trim() !== "",
         children: u.jsxs("div", {
           className: "hv-chips",
@@ -2698,7 +2710,10 @@ function siteRoot() {
 }
 const BASE_URL = siteRoot();
 function absoluteUrl(path) {
-  const u2 = new URL(path, BASE_URL);
+  const p = String(path || "");
+  if (/^[a-z][a-z0-9+.-]*:|^\/\//i.test(p)) return p;
+  if (!BASE_URL || BASE_URL.protocol === "file:") return "/" + p.replace(/^\.?\//, "");
+  const u2 = new URL(p, BASE_URL);
   return u2.pathname + u2.search;
 }
 function App() {

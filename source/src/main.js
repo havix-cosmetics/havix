@@ -50,13 +50,15 @@ function absoluteUrl(path) {
   const p = String(path || "");
   // already absolute (http:, //host) or a hash/route: leave it alone
   if (/^[a-z][a-z0-9+.-]*:|^\/\//i.test(p)) return p;
-  // The prerender runs from a folder on disk, so the URL constructor would hand back that
-  // folder's path (/opt/buildhome/repo/source/products/...) and bake it into the page. With no
-  // document there is no origin: the site root is the honest answer, and it is the same string
-  // the browser produces below, so the page hydrates instead of being thrown away.
-  const base = typeof document !== "undefined" ? document.baseURI : "";
-  if (!base) return "/" + p.replace(/^\.?\//, "");
-  const u = new URL(p, base);
+  // Everything resolves against the site root, never against the page's own folder: on /p/109 a
+  // page-relative base turns products.json into /p/products.json, which the host answers with HTML.
+  // BASE_URL comes from the bundle's own URL, so it is the site root wherever the site is mounted.
+  // The prerender runs from a folder on disk, so a file: root would hand back that folder's path
+  // (/opt/buildhome/repo/source/products/...) and bake it into the page. With no origin there is no
+  // site root but "/", and that is the same string the browser produces below, so the page hydrates
+  // instead of being thrown away.
+  if (!BASE_URL || BASE_URL.protocol === "file:") return "/" + p.replace(/^\.?\//, "");
+  const u = new URL(p, BASE_URL);
   return u.pathname + u.search;
 }
 export function App() {
