@@ -1136,19 +1136,6 @@
    "size": null,
    "img": "products/cat/p109.webp",
    "thumb": "products/thumbs/p109.webp"
-  },
-  {
-   "id": 113,
-   "name": "منتج تجربة 2 — هيتم حذفه",
-   "cat": "الرفايع",
-   "price": 99,
-   "size": null,
-   "img": "products/full/mix-coffee.jpg",
-   "thumb": "products/thumbs/p1.webp",
-   "latin": null,
-   "note": "منتج تجربة بيتشال",
-   "features": [],
-   "usage": []
   }
  ],
  "campaigns": [],
