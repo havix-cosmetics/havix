@@ -36,6 +36,24 @@ function config() {
 }
 
 // text that cannot start a formula, cannot carry control characters, cannot run long
+// The short code the customer and the owner both read, derived from the order's reference so the
+// message and the row cannot drift apart. Same alphabet as the page: no O, I, L or U.
+const CODE_ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+export function orderCode(ref) {
+  let h = 0x811c9dc5;
+  const s = String(ref || "");
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  let out = "";
+  for (let i = 0; i < 4; i++) {
+    out += CODE_ALPHABET[h & 31];
+    h = Math.floor(h / 32);
+  }
+  return out;
+}
+
 export function cleanText(value, max) {
   const s = String(value == null ? "" : value)
     .replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028\u2029]/g, " ")
@@ -167,6 +185,7 @@ export default async function handler(req, res) {
     lines: priced.lines.map((l) => ({ name: cleanText(l.name, 80), size: cleanText(l.size, 30), qty: l.qty, total: l.total })),
     total: priced.total,
     ref: ref,
+    code: orderCode(ref),
     secret: conf.secret,
   };
 

@@ -5,12 +5,13 @@ import { effectivePrice } from "../catalog/price-view.js";
 import { shotLoaded } from "../lib/shot-loaded.js";
 import { waText } from "../lib/order-message.js";
 import { WhatsAppIcon } from "../components/WhatsAppIcon.jsx";
-import { checkoutMessage, summaryMessage, isBigCart } from "../lib/order-message.js";
+import { checkoutMessage, summaryMessage, isBigCart, withCode } from "../lib/order-message.js";
 import { GOVERNORATES, EMPTY_FORM, validateCheckout } from "../lib/checkout-form.js";
 import {
   postOrder,
   orderPayload,
   newOrderRef,
+  orderCode,
   queueOrder,
   shouldQueue,
   warmOrderEndpoint,
@@ -376,7 +377,9 @@ export function CheckoutPage({ cart: e, go: t, back: n }) {
                           : newOrderRef();
                       lastAttempt.current = { key, ref };
                       const payload = { ...base, ref };
-                      const href = waText(h);
+                      // the code is in the message the customer sends and on the row the owner
+                      // reads; both are computed from the same reference
+                      const href = waText(withCode(h, orderCode(ref)));
                       window.open(href, "_blank");
                       const res = await postOrder(payload);
                       setSending(!1);

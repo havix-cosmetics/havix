@@ -22,6 +22,25 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let dedupe = false;
 let warmPromise = null;
 
+// The short code the customer and the owner both read. It is derived from the order's reference,
+// so a retry that repeats the reference repeats the code and the two can never drift apart. Four
+// characters of an alphabet with no O, I, L or U (so nothing looks like a 0 or a 1), which is what
+// keeps it readable off a phone screen.
+const CODE_ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+export function orderCode(ref) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < String(ref || "").length; i++) {
+    h ^= String(ref).charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  let out = "";
+  for (let i = 0; i < 4; i++) {
+    out += CODE_ALPHABET[h & 31];
+    h = Math.floor(h / 32);
+  }
+  return out;
+}
+
 export function newOrderRef() {
   return "hx-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
 }

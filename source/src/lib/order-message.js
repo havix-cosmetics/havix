@@ -50,13 +50,14 @@ export function orderText(rows, subtotal, unknown) {
     (unknown ? "السعر على واتساب" : Te(subtotal))
   );
 }
-// The order number is only known once the sheet has taken the order, so it is added to the text
-// afterwards: the number the customer reads in WhatsApp is the number in the sheet.
-export function withOrderNo(text, orderNo) {
-  if (orderNo == null || orderNo === "") return text;
+// The order number is only known once the sheet has taken the order, and the message leaves before
+// that. The short code is known before the message is built, so it is in the text the customer
+// sends and in the row the owner reads: the same four characters on both sides.
+export function withCode(text, code) {
+  if (!code) return text;
   const lines = String(text).split("\n");
   const at = lines[0] && /طلب جديد/.test(lines[0]) ? 1 : 0;
-  lines.splice(at, 0, "رقم الطلب: " + orderNo);
+  lines.splice(at, 0, "كود الطلب: " + code);
   return lines.join("\n");
 }
 

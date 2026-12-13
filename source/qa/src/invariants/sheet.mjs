@@ -12,6 +12,8 @@ export const ids = [
   "sheet: the phone reaches the sheet as typed, with no quote mark in front",
   "sheet: the same reference twice writes one row and answers the same number",
   "sheet: a new reference gets the next number",
+  "sheet: the row carries the short code in its own column, under a header",
+  "sheet: a sheet that already had ten columns gets the code column added once",
 ];
 
 export function checkSheet(scriptPath = "../scripts/sheet-appsscript.gs") {
@@ -30,6 +32,10 @@ export function checkSheet(scriptPath = "../scripts/sheet-appsscript.gs") {
         return self;
       },
       setFontWeight: () => self,
+      copyTo: (target) => {
+        if (typeof r === "string" && rows[0]) target.setValue(rows[0][9]);
+        return self;
+      },
     };
     return self;
   };
@@ -101,6 +107,24 @@ export function checkSheet(scriptPath = "../scripts/sheet-appsscript.gs") {
     const fresh = post({ ...order(31), ref: ref + "-b" });
     if (fresh.orderNo !== first.orderNo + 1)
       problems.push(ids[7] + " — a new reference got " + JSON.stringify(fresh.orderNo) + " after " + JSON.stringify(first.orderNo));
+
+    // the short code has a column of its own, at the end, with its header
+    const codeAt = rows.length;
+    const code = "K7QM";
+    post({ ...order(40), ref: "hx-code-" + Date.now().toString(36), code });
+    if (!rows[0] || rows[0][10] !== "الكود") problems.push(ids[8] + " — the header of the code column is " + JSON.stringify(rows[0] && rows[0][10]));
+    if (!rows[codeAt] || rows[codeAt][10] !== code)
+      problems.push(ids[8] + " — the row holds " + JSON.stringify(rows[codeAt] && rows[codeAt][10]) + " instead of " + JSON.stringify(code));
+
+    // the real sheet already had its ten columns when the code arrived: the header is added to it
+    // once, and the next order still lands in the right place
+    rows[0] = rows[0].slice(0, 10);
+    const afterOldSheet = rows.length;
+    post({ ...order(41), ref: "hx-code2-" + Date.now().toString(36), code: "M4XP" });
+    if (rows[0][10] !== "الكود") problems.push(ids[9] + " — the header was not added to the existing sheet (" + JSON.stringify(rows[0][10]) + ")");
+    if (!rows[afterOldSheet] || rows[afterOldSheet][10] !== "M4XP")
+      problems.push(ids[9] + " — the row after the repair does not carry its code");
+    if (rows[0].length !== 11) problems.push(ids[9] + " — the header row is " + rows[0].length + " columns, not 11");
   } catch (e) {
     problems.push("sheet: script could not run — " + String(e).slice(0, 80));
   } finally {

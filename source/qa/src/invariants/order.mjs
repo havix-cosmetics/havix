@@ -2,7 +2,8 @@
 // Every case here is a request a stranger could send, not a unit test of a helper.
 import fs from "node:fs";
 import path from "node:path";
-import handler, { cleanText, priceOrder } from "../../../api/order.js";
+import handler, { cleanText, priceOrder, orderCode } from "../../../api/order.js";
+import { orderCode as pageOrderCode } from "../../../src/lib/order-client.js";
 
 const catalogue = JSON.parse(fs.readFileSync(path.resolve("../api/catalogue.json"), "utf8"));
 const good = catalogue.products.find((p) => p.price > 0 && String(p.stock || "").trim() !== "خلص");
@@ -214,6 +215,24 @@ export async function checkOrder() {
     const badRef = await call({ ...base, ref: "bad ref!", lines: [{ id: good.id, qty: 2 }] }, "4.4.4.2");
     checks++;
     if (badRef.status !== 400 || sent.length) problems.push("order: a malformed reference was not refused before the sheet");
+
+    // 8b. the short code travels with the order, and the page and the server compute the same one
+    sent = [];
+    const coded = await call({ ...base, ref: "hx-abc123", lines: [{ id: good.id, qty: 2 }] }, "4.4.4.3");
+    checks++;
+    if (coded.status !== 200 || !sent.length || !sent[0].code)
+      problems.push("order: the short code did not reach the sheet");
+    else {
+      checks++;
+      if (sent[0].code !== orderCode("hx-abc123"))
+        problems.push("order: the code sent is not the one the reference gives");
+      checks++;
+      if (sent[0].code !== pageOrderCode("hx-abc123"))
+        problems.push("order: the page and the function compute different codes for the same reference");
+      checks++;
+      if (!/^[0-9A-HJKMNP-TV-Z]{4}$/.test(sent[0].code))
+        problems.push("order: the code " + sent[0].code + " is not four characters of the readable alphabet");
+    }
 
     // 9. the warm request answers without an order, and it never posts to the sheet
     let getCalls = 0, postCalls = 0;

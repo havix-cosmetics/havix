@@ -289,6 +289,13 @@ function orderText(rows, subtotal, unknown) {
   if (!rows || rows.length === 0) return GREETING_TEXT;
   return "أهلاً HAVIX، عايز أطلب:\n" + rows.join("\n") + "\n\nإجمالي المنتجات: " + (unknown ? "السعر على واتساب" : Te(subtotal));
 }
+function withCode(text, code) {
+  if (!code) return text;
+  const lines = String(text).split("\n");
+  const at = lines[0] && /طلب جديد/.test(lines[0]) ? 1 : 0;
+  lines.splice(at, 0, "كود الطلب: " + code);
+  return lines.join("\n");
+}
 function waText(text) {
   return "https://wa.me/" + waNumber() + "?text=" + encodeURIComponent(text);
 }
@@ -2543,6 +2550,20 @@ const QUEUE_STATUS = /* @__PURE__ */ new Set([0, 429, 500, 502, 503, 504]);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let dedupe = false;
 let warmPromise = null;
+const CODE_ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+function orderCode(ref) {
+  let h = 2166136261;
+  for (let i = 0; i < String(ref || "").length; i++) {
+    h ^= String(ref).charCodeAt(i);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  let out = "";
+  for (let i = 0; i < 4; i++) {
+    out += CODE_ALPHABET[h & 31];
+    h = Math.floor(h / 32);
+  }
+  return out;
+}
 function newOrderRef() {
   return "hx-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
 }
@@ -2957,7 +2978,7 @@ function CheckoutPage({ cart: e, go: t, back: n }) {
                   const ref = lastAttempt.current && lastAttempt.current.key === key ? lastAttempt.current.ref : newOrderRef();
                   lastAttempt.current = { key, ref };
                   const payload = { ...base, ref };
-                  const href = waText(h);
+                  const href = waText(withCode(h, orderCode(ref)));
                   window.open(href, "_blank");
                   const res = await postOrder(payload);
                   setSending(false);
