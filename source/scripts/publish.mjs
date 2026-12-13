@@ -61,6 +61,8 @@ fs.writeFileSync(
   fs.readFileSync("api/order.js", "utf8").replace('"../public/pricing.js"', '"../source/public/pricing.js"'),
 );
 fs.copyFileSync("api/catalogue.json", path.join(apiOut, "catalogue.json"));
+if (fs.existsSync(path.join(dist, "api", "categories.json")))
+  fs.copyFileSync(path.join(dist, "api", "categories.json"), path.join(apiOut, "categories.json"));
 fs.writeFileSync(path.join(apiOut, "package.json"), JSON.stringify({ type: "module" }, null, 2) + "\n");
 console.log("published api/order.js, api/catalogue.json, api/package.json ->", apiOut);
 

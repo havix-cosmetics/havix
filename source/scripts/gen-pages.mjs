@@ -248,6 +248,11 @@ write(
   ].join("\n"),
 );
 
+// ---- the category addresses, for the 404 route --------------------------------------
+// functions/c/[slug].js needs to know which categories exist. Written here, from the same list
+// the pages were just generated from, so it can never disagree with them.
+write("api/categories.json", JSON.stringify(categories.map((c) => categorySlug(c))) + "\n");
+
 // ---- sitemap ---------------------------------------------------------------------
 const urls = [
   `<url><loc>${origin}/</loc><priority>1.0</priority></url>`,

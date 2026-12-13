@@ -30,7 +30,7 @@ execFileSync(npm, ["ci", "--no-audit", "--no-fund"], { cwd: src, stdio: "inherit
 execFileSync(npm, ["run", "build"], { cwd: src, stdio: "inherit" });
 
 // 3. Publish the generated files to the repo root, which is the deployed output directory.
-const publish = ["index.html", "p", "c", "404.html", "sitemap.xml", "robots.txt", "_headers", "og"];
+const publish = ["index.html", "p", "c", "404.html", "sitemap.xml", "robots.txt", "_headers", "api/categories.json", "og"];
 for (const entry of publish) {
   const from = path.join(dist, entry);
   if (!fs.existsSync(from)) {
