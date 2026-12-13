@@ -553,7 +553,14 @@ function categoryTitle(cat) {
 }
 function categoryDescription(cat, count) {
   const n = Number(count) || 0;
-  return "HAVIX — " + cat + ": " + categoryCopy(cat) + (n > 0 ? " " + n + " منتج في القسم" : "") + " بسعر واضح، وتوصيل لكل محافظات مصر والطلب على واتساب.";
+  return "HAVIX — " + cat + ": " + categoryCopy(cat) + (n > 0 ? " " + productCountLabel(n) + " في القسم" : "") + " بسعر واضح، وتوصيل لكل محافظات مصر والطلب على واتساب.";
+}
+function productCountLabel(n) {
+  const c = Number(n) || 0;
+  if (c === 1) return "منتج واحد";
+  if (c === 2) return "منتجان";
+  if (c >= 3 && c <= 10) return c + " منتجات";
+  return c + " منتج";
 }
 const HOME_HEAD = {
   title: "HAVIX | بروتينات وأجهزة ومستلزمات الصالونات",
@@ -1952,7 +1959,7 @@ function CategoryPage({ cat: address, cart, go }) {
           u.jsx("p", { className: "hv-section-lede", children: categoryCopy(cat) }),
           u.jsx("p", {
             className: "hv-cat-count",
-            children: [ce(String(products.length)), " منتج في القسم"]
+            children: [productCountLabel(products.length), " في القسم"]
           })
         ]
       }),

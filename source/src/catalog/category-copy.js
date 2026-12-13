@@ -40,7 +40,17 @@ export function categoryDescription(cat, count) {
     cat +
     ": " +
     categoryCopy(cat) +
-    (n > 0 ? " " + n + " منتج في القسم" : "") +
+    (n > 0 ? " " + productCountLabel(n) + " في القسم" : "") +
     " بسعر واضح، وتوصيل لكل محافظات مصر والطلب على واتساب."
   );
+}
+
+// "1 منتج" reads wrong in Arabic for the small numbers, and most categories are small. The same
+// rule the header already uses for pieces: 1, 2, then the plural up to ten, then the singular.
+export function productCountLabel(n) {
+  const c = Number(n) || 0;
+  if (c === 1) return "منتج واحد";
+  if (c === 2) return "منتجان";
+  if (c >= 3 && c <= 10) return c + " منتجات";
+  return c + " منتج";
 }

@@ -1,7 +1,7 @@
 import * as _ from "react";
 import * as u from "react/jsx-runtime";
 import { getSettings } from "../app/settings.js";
-import { categoryCopy } from "../catalog/category-copy.js";
+import { categoryCopy, productCountLabel } from "../catalog/category-copy.js";
 import { resolveCategory } from "../catalog/slug.js";
 import { ProductCard } from "../components/ProductCard.jsx";
 import { Lightbox } from "../components/Lightbox.jsx";
@@ -57,7 +57,7 @@ export function CategoryPage({ cat: address, cart, go }) {
           u.jsx("p", { className: "hv-section-lede", children: categoryCopy(cat) }),
           u.jsx("p", {
             className: "hv-cat-count",
-            children: [ce(String(products.length)), " منتج في القسم"],
+            children: [productCountLabel(products.length), " في القسم"],
           }),
         ],
       }),

@@ -12,6 +12,7 @@ import {
   categoryCopy,
   categoryDescription,
   categoryTitle,
+  productCountLabel,
 } from "../src/catalog/category-copy.js";
 
 const root = path.resolve(process.argv[2] || ".");
@@ -170,7 +171,7 @@ function categoryPage(cat, items) {
   return `${head({ title, desc, url, img: `${origin}/og/havix-2026.jpg`, imgW: 1200, imgH: 630, imgAlt: `${cat} | HAVIX`, extra: `      ${ldTag(ld)}\n      ${ldTag(trail)}\n` })}
     <body>
         <div id="root">
-            <div class="hv"><section class="hv-section hv-route"><div class="hv-cat">${crumbs([{ name: "HAVIX", href: "/" }, { name: cat }])}<div class="hv-section-head hv-cat-head"><h1 class="hv-section-title">${esc(cat)}</h1><p class="hv-section-lede">${esc(categoryCopy(cat))}</p><p class="hv-cat-count">${items.length} منتج في القسم</p></div><div class="hv-grid">${items.map((p, i) => card(p, i < 8)).join("")}</div><p class="hv-cat-more"><a href="/">شوف كل منتجات HAVIX</a></p></div></section></div>
+            <div class="hv"><section class="hv-section hv-route"><div class="hv-cat">${crumbs([{ name: "HAVIX", href: "/" }, { name: cat }])}<div class="hv-section-head hv-cat-head"><h1 class="hv-section-title">${esc(cat)}</h1><p class="hv-section-lede">${esc(categoryCopy(cat))}</p><p class="hv-cat-count">${productCountLabel(items.length)} في القسم</p></div><div class="hv-grid">${items.map((p, i) => card(p, i < 8)).join("")}</div><p class="hv-cat-more"><a href="/">شوف كل منتجات HAVIX</a></p></div></section></div>
         </div>
     </body>
 </html>
