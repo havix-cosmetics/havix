@@ -93,6 +93,9 @@ export function App() {
   }, []);
   const a = n.name === "product" ? productById(n.id) : void 0;
   _.useEffect(() => {
+    // the generated page already carries the right head; rewriting it from a catalogue that is
+    // still loading would label a product page as the home page for a moment
+    if (s !== "ready") return;
     applyHead(n, n.name === "product" ? productById(n.id) : void 0);
   }, [n, s]);
   return u.jsx("div", {

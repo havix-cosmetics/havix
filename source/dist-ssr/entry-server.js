@@ -611,7 +611,7 @@ function applyHead(route, product) {
     title = categoryTitle(route.cat);
     desc = categoryDescription(route.cat, count);
     url = origin + categoryPath(route.cat);
-  } else if (route.name === "missing") {
+  } else if (route.name === "missing" || route.name === "product") {
     title = "الصفحة مش موجودة | HAVIX";
     desc = "الصفحة اللي بتدور عليها مش موجودة في HAVIX. كل المنتجات على الصفحة الرئيسية.";
     robots = "noindex,follow";
@@ -3039,6 +3039,7 @@ function App() {
   }, []);
   const a = n.name === "product" ? productById(n.id) : void 0;
   _.useEffect(() => {
+    if (s !== "ready") return;
     applyHead(n, n.name === "product" ? productById(n.id) : void 0);
   }, [n, s]);
   return u.jsx("div", {

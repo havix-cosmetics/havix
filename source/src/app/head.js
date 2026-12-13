@@ -105,7 +105,9 @@ export function applyHead(route, product) {
     title = categoryTitle(route.cat);
     desc = categoryDescription(route.cat, count);
     url = origin + categoryPath(route.cat);
-  } else if (route.name === "missing") {
+  } else if (route.name === "missing" || route.name === "product") {
+    // a product address with no product behind it: deleted, or never existed. Same answer as a
+    // path that is not a route at all — and noindex, so it never enters a search result.
     title = "الصفحة مش موجودة | HAVIX";
     desc = "الصفحة اللي بتدور عليها مش موجودة في HAVIX. كل المنتجات على الصفحة الرئيسية.";
     robots = "noindex,follow";
