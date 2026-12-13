@@ -513,6 +513,11 @@ function categorySlug(name) {
 function categoryPath(name) {
   return "/c/" + encodeURI(categorySlug(name));
 }
+function resolveCategory(slug, categories) {
+  const want = String(slug == null ? "" : slug);
+  const list = Array.isArray(categories) ? categories : [];
+  return list.find((c) => c === want) || list.find((c) => categorySlug(c) === want) || want;
+}
 const CATEGORY_COPY = {
   البروتينات: "بروتين علاجي للشعر بتركيز الصالونات، للاستخدام في البيت أو في الصالون.",
   "مجموعة العناية-نص لتر": "مجموعة عناية بالشعر بحجم نص لتر، مناسبة للتجربة أو للسفر.",
@@ -607,10 +612,11 @@ function applyHead(route, product) {
     url = origin + "/p/" + product.id;
     img = origin + "/" + String(product.img || "").replace(/^https?:\/\/[^/]+/, "").replace(/^\/+/, "");
   } else if (route.name === "category") {
-    const count = (getSettings().products || []).filter((x) => x.cat === route.cat).length;
-    title = categoryTitle(route.cat);
-    desc = categoryDescription(route.cat, count);
-    url = origin + categoryPath(route.cat);
+    const cat = resolveCategory(route.cat, getSettings().categories);
+    const count = (getSettings().products || []).filter((x) => x.cat === cat).length;
+    title = categoryTitle(cat);
+    desc = categoryDescription(cat, count);
+    url = origin + categoryPath(cat);
   } else if (route.name === "missing" || route.name === "product") {
     title = "الصفحة مش موجودة | HAVIX";
     desc = "الصفحة اللي بتدور عليها مش موجودة في HAVIX. كل المنتجات على الصفحة الرئيسية.";
@@ -675,7 +681,7 @@ function applyHead(route, product) {
       "@type": "BreadcrumbList",
       itemListElement: [
         { "@type": "ListItem", position: 1, name: "HAVIX", item: origin + "/" },
-        { "@type": "ListItem", position: 2, name: route.cat, item: url }
+        { "@type": "ListItem", position: 2, name: resolveCategory(route.cat, getSettings().categories), item: url }
       ]
     } : null
   );
@@ -1894,7 +1900,8 @@ function CatalogPage({ cart: e, go: t }) {
     ]
   });
 }
-function CategoryPage({ cat, cart, go }) {
+function CategoryPage({ cat: address, cart, go }) {
+  const cat = resolveCategory(address, getSettings().categories);
   const products = getSettings().products.filter((p) => p.cat === cat);
   const [shot, setShot] = _.useState(null);
   const add = _.useCallback((p) => cart.add(p.id, 1), [cart]);

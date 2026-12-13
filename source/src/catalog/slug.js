@@ -25,3 +25,17 @@ export function categorySlug(name) {
 export function categoryPath(name) {
   return "/c/" + encodeURI(categorySlug(name));
 }
+
+// The other direction: which category a /c/ address means. The address is the slug, the
+// catalogue holds the name, and a name with a space or a dash in it ("الكراسي والشيزلونج")
+// does not survive the trip unchanged — so the match is made on the slug of every known
+// category, never on the raw text. An address that matches nothing is handed back as it came.
+export function resolveCategory(slug, categories) {
+  const want = String(slug == null ? "" : slug);
+  const list = Array.isArray(categories) ? categories : [];
+  return (
+    list.find((c) => c === want) ||
+    list.find((c) => categorySlug(c) === want) ||
+    want
+  );
+}

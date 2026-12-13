@@ -2,7 +2,7 @@ import * as _ from "react";
 import * as u from "react/jsx-runtime";
 import { getSettings } from "../app/settings.js";
 import { categoryCopy } from "../catalog/category-copy.js";
-import { categoryPath } from "../catalog/slug.js";
+import { resolveCategory } from "../catalog/slug.js";
 import { ProductCard } from "../components/ProductCard.jsx";
 import { Lightbox } from "../components/Lightbox.jsx";
 import { ce } from "../lib/format.js";
@@ -10,7 +10,10 @@ import { ce } from "../lib/format.js";
 // One category on its own address (/c/<slug>): the same grid as the catalogue, limited to that
 // category, with the breadcrumb back to the shop. The page is generated from products.json at
 // build time, so a category added in admin gets this page and its sitemap entry with no code.
-export function CategoryPage({ cat, cart, go }) {
+export function CategoryPage({ cat: address, cart, go }) {
+  // the address is the slug; the catalogue holds the name. A name with a space in it never
+  // equals its own slug, so it is resolved against the catalogue before anything is filtered.
+  const cat = resolveCategory(address, getSettings().categories);
   const products = getSettings().products.filter((p) => p.cat === cat);
   const [shot, setShot] = _.useState(null);
   const add = _.useCallback((p) => cart.add(p.id, 1), [cart]);

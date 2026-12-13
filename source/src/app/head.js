@@ -5,7 +5,7 @@
 import { ce, Vn } from "../lib/format.js";
 import { getSettings } from "./settings.js";
 import { effectivePrice, stockOf } from "../catalog/price-view.js";
-import { categoryPath } from "../catalog/slug.js";
+import { categoryPath, resolveCategory } from "../catalog/slug.js";
 import { categoryDescription, categoryTitle } from "../catalog/category-copy.js";
 
 // ---- head: the title, description and canonical follow the route --------------------
@@ -101,10 +101,11 @@ export function applyHead(route, product) {
       String(product.img || "").replace(/^https?:\/\/[^/]+/, "").replace(/^\/+/, "");
   } else if (route.name === "category") {
     // the same title and description the generated page carries, so a click and a reload agree
-    const count = (getSettings().products || []).filter((x) => x.cat === route.cat).length;
-    title = categoryTitle(route.cat);
-    desc = categoryDescription(route.cat, count);
-    url = origin + categoryPath(route.cat);
+    const cat = resolveCategory(route.cat, getSettings().categories);
+    const count = (getSettings().products || []).filter((x) => x.cat === cat).length;
+    title = categoryTitle(cat);
+    desc = categoryDescription(cat, count);
+    url = origin + categoryPath(cat);
   } else if (route.name === "missing" || route.name === "product") {
     // a product address with no product behind it: deleted, or never existed. Same answer as a
     // path that is not a route at all — and noindex, so it never enters a search result.
@@ -176,7 +177,7 @@ export function applyHead(route, product) {
             "@type": "BreadcrumbList",
             itemListElement: [
               { "@type": "ListItem", position: 1, name: "HAVIX", item: origin + "/" },
-              { "@type": "ListItem", position: 2, name: route.cat, item: url },
+              { "@type": "ListItem", position: 2, name: resolveCategory(route.cat, getSettings().categories), item: url },
             ],
           }
         : null,
