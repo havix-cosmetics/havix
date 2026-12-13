@@ -19,7 +19,8 @@
   "الاجهزة",
   "ترابيزة الاجهزة والتربوهات",
   "الكراسي والشيزلونج",
-  "الرفايع"
+  "الرفايع",
+  "قسم تجربة"
  ],
  "products": [
   {
@@ -1136,11 +1137,24 @@
    "size": null,
    "img": "products/cat/p109.webp",
    "thumb": "products/thumbs/p109.webp"
+  },
+  {
+   "id": 112,
+   "name": "منتج تجربة — هيتم حذفه",
+   "cat": "قسم تجربة",
+   "price": 123,
+   "size": null,
+   "img": "products/full/mix-coffee.jpg",
+   "thumb": "products/thumbs/p1.webp",
+   "latin": null,
+   "note": "منتج تجربة بيتشال بعد الاختبار",
+   "features": [],
+   "usage": []
   }
  ],
  "campaigns": [],
  "offers": [],
- "lastId": 111,
+ "lastId": 112,
  "featured": [],
  "featuredOn": true,
  "catalogFeatured": [
