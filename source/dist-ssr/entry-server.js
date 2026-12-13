@@ -506,6 +506,43 @@ function effectivePrice(product) {
 function offerLabel(product) {
   return discountLabel(product, getSettings().campaigns);
 }
+const MARKS = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g;
+function categorySlug(name) {
+  return String(name == null ? "" : name).replace(MARKS, "").normalize("NFC").trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "");
+}
+function categoryPath(name) {
+  return "/c/" + encodeURI(categorySlug(name));
+}
+const CATEGORY_COPY = {
+  البروتينات: "بروتين علاجي للشعر بتركيز الصالونات، للاستخدام في البيت أو في الصالون.",
+  "مجموعة العناية-نص لتر": "مجموعة عناية بالشعر بحجم نص لتر، مناسبة للتجربة أو للسفر.",
+  "مجموعة العناية-لتر": "مجموعة عناية كاملة بحجم لتر.",
+  الترميمات: "تركيبة ترميم للشعر التالف والمتقصف.",
+  المكاوي: "مكواة شعر احترافية.",
+  استشوارات: "استشوار شعر احترافي.",
+  "شفرات الديرما بلانينج": "شفرات ديرما بلانينج.",
+  "الباديكير ومستلزماته": "مستلزمات باديكير.",
+  الامبولات: "امبولات عناية مركزة.",
+  "التساقط والانبات": "منتجات للتساقط والإنبات.",
+  "كلارفينج وديتوكس القشرة": "منتجات كلارفينج وديتوكس للقشرة.",
+  البشرة: "منتجات عناية بالبشرة.",
+  "الصبغات ومستلزماتها": "صبغات ومستلزمات صباغة.",
+  الاجهزة: "جهاز من أجهزة الصالونات.",
+  "ترابيزة الاجهزة والتربوهات": "ترابيزة أجهزة وتربوهات للصالون.",
+  "الكراسي والشيزلونج": "كرسي وشيزلونج للصالون.",
+  "كرسي مصري لوكس": "كرسي مصري لوكس.",
+  الرفايع: "من رفايع الصالون."
+};
+function categoryCopy(cat) {
+  return CATEGORY_COPY[cat] ?? "من كتالوج HAVIX.";
+}
+function categoryTitle(cat) {
+  return cat + " | HAVIX";
+}
+function categoryDescription(cat, count) {
+  const n = Number(count) || 0;
+  return "HAVIX — " + cat + ": " + categoryCopy(cat) + (n > 0 ? " " + n + " منتج في القسم" : "") + " بسعر واضح، وتوصيل لكل محافظات مصر والطلب على واتساب.";
+}
 const HOME_HEAD = {
   title: "HAVIX | بروتينات وأجهزة ومستلزمات الصالونات",
   // the count comes from the catalog, so it cannot go stale when he adds or removes products
@@ -569,6 +606,15 @@ function applyHead(route, product) {
     desc = "HAVIX — " + product.name + (product.size ? "، " + product.size : "") + ". " + product.cat + "." + (price != null ? " السعر " + Vn(price) + " جنيه." : "") + " توصيل لكل محافظات مصر والطلب على واتساب.";
     url = origin + "/p/" + product.id;
     img = origin + "/" + String(product.img || "").replace(/^https?:\/\/[^/]+/, "").replace(/^\/+/, "");
+  } else if (route.name === "category") {
+    const count = (getSettings().products || []).filter((x) => x.cat === route.cat).length;
+    title = categoryTitle(route.cat);
+    desc = categoryDescription(route.cat, count);
+    url = origin + categoryPath(route.cat);
+  } else if (route.name === "missing") {
+    title = "الصفحة مش موجودة | HAVIX";
+    desc = "الصفحة اللي بتدور عليها مش موجودة في HAVIX. كل المنتجات على الصفحة الرئيسية.";
+    robots = "noindex,follow";
   } else if (route.name === "cart") {
     title = "السلة | HAVIX";
     desc = "سلة الطلب في HAVIX: راجع القطع، وكمّل الطلب على واتساب.";
@@ -600,6 +646,38 @@ function applyHead(route, product) {
     meta,
     "content",
     isProduct ? product.name + " | HAVIX" : "HAVIX — كتالوج بروتينات وأجهزة ومستلزمات صالونات"
+  );
+  setLd("WebSite", {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "HAVIX",
+    url: origin + "/",
+    inLanguage: "ar",
+    publisher: { "@type": "Organization", name: "HAVIX", url: origin + "/" }
+  });
+  setLd(
+    "BreadcrumbList",
+    isProduct ? {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "HAVIX", item: origin + "/" },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: product.cat,
+          item: origin + categoryPath(product.cat)
+        },
+        { "@type": "ListItem", position: 3, name: product.name, item: url }
+      ]
+    } : route.name === "category" ? {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "HAVIX", item: origin + "/" },
+        { "@type": "ListItem", position: 2, name: route.cat, item: url }
+      ]
+    } : null
   );
   setLd("Organization", {
     "@context": "https://schema.org",
@@ -635,31 +713,80 @@ function applyHead(route, product) {
 }
 const landedAt = window.history.length;
 function routeHref(route) {
-  return route.name === "product" ? "#/p/" + route.id : route.name === "cart" ? "#/cart" : route.name === "checkout" ? "#/checkout" : "#/";
+  switch (route && route.name) {
+    case "product":
+      return "/p/" + route.id;
+    case "category":
+      return categoryPath(route.cat);
+    case "cart":
+      return "#/cart";
+    case "checkout":
+      return "#/checkout";
+    default:
+      return "/";
+  }
+}
+function currentPath() {
+  const raw = typeof window !== "undefined" && window.location.pathname || "/";
+  let p = raw;
+  try {
+    p = decodeURIComponent(raw);
+  } catch (e) {
+    p = raw;
+  }
+  return p.replace(/\/+$/, "") || "/";
 }
 function readRoute() {
-  const e = window.location.hash.replace(/^#\/?/, ""), t = Number(window.__HV_PRODUCT__);
-  if (window.location.hash === "" && t && productById(t)) return { name: "product", id: t };
-  if (e.startsWith("p/")) {
-    const n = Number(e.slice(2));
-    return productById(n) ? { name: "product", id: n } : { name: "home" };
+  const hash = window.location.hash.replace(/^#\/?/, "");
+  if (hash === "cart") return { name: "cart" };
+  if (hash === "checkout") return { name: "checkout" };
+  const path = currentPath();
+  if (path === "/") {
+    const t = Number(window.__HV_PRODUCT__);
+    return t && productById(t) ? { name: "product", id: t } : { name: "home" };
   }
-  return e === "cart" ? { name: "cart" } : e === "checkout" ? { name: "checkout" } : { name: "home" };
+  let m = path.match(/^\/p\/(\d+)(?:\.html)?$/);
+  if (m) return { name: "product", id: Number(m[1]) };
+  m = path.match(/^\/c\/([^/]+?)(?:\.html)?$/);
+  if (m) return { name: "category", cat: m[1] };
+  return { name: "missing" };
+}
+if (typeof window !== "undefined" && window.location && window.location.hash) {
+  const legacy = /^#\/p\/(\d+)/.exec(window.location.hash);
+  if (legacy) {
+    const target = "/p/" + legacy[1];
+    if (currentPath() !== target) window.location.replace(target);
+  }
 }
 function useRouter() {
-  const [e, t] = _.useState(readRoute);
+  const [route, setRoute] = _.useState(readRoute);
   _.useEffect(() => {
-    const i = () => t(readRoute());
-    return window.addEventListener("hashchange", i), () => window.removeEventListener("hashchange", i);
-  }, []), _.useEffect(() => {
+    const sync = () => setRoute(readRoute());
+    window.addEventListener("popstate", sync);
+    window.addEventListener("hashchange", sync);
+    return () => {
+      window.removeEventListener("popstate", sync);
+      window.removeEventListener("hashchange", sync);
+    };
+  }, []);
+  _.useEffect(() => {
     window.scrollTo({ top: 0, behavior: "auto" });
-  }, [e]);
-  const n = _.useCallback((i) => {
-    window.location.hash = routeHref(i);
-  }, []), r = _.useCallback(() => {
-    window.history.length > landedAt ? window.history.back() : window.location.hash = "#/";
-  }, []), l = _.useCallback(() => t(readRoute()), []);
-  return { route: e, go: n, back: r, resync: l };
+  }, [route]);
+  const go = _.useCallback((next) => {
+    const href = routeHref(next);
+    if (href.charAt(0) === "#") {
+      window.location.hash = href;
+      return;
+    }
+    if (href !== window.location.pathname) window.history.pushState({ hv: 1 }, "", href);
+    setRoute(readRoute());
+  }, []);
+  const back = _.useCallback(() => {
+    if (window.history.length > landedAt) window.history.back();
+    else go({ name: "home" });
+  }, [go]);
+  const resync = _.useCallback(() => setRoute(readRoute()), []);
+  return { route, go, back, resync };
 }
 function WhatsAppIcon() {
   return u.jsx("svg", {
@@ -1658,26 +1785,25 @@ function CatalogPage({ cart: e, go: t }) {
           className: "hv-chips",
           "data-rail-items": "",
           children: [
-            u.jsxs("button", {
-              type: "button",
+            u.jsxs("a", {
               className: "hv-chip",
+              href: "/",
               "aria-pressed": o.trim() !== "" || i === "all",
-              onClick: () => {
-                s("all");
+              onClick: (P) => {
+                P.preventDefault(), s("all");
                 if (o.trim() !== "") a("");
               },
               children: ["الكل", u.jsx("i", { children: ce(String(n.length)) })]
             }),
             r.filter((P) => (l.get(P) ?? 0) > 0).map(
               (P) => u.jsxs(
-                "button",
+                "a",
                 {
-                  type: "button",
                   className: "hv-chip",
+                  href: categoryPath(P),
                   "aria-pressed": o.trim() === "" && i === P,
-                  onClick: () => {
-                    if (o.trim() !== "") a("");
-                    s(P);
+                  onClick: (ze) => {
+                    ze.preventDefault(), o.trim() !== "" && a(""), s(P);
                   },
                   children: [
                     P,
@@ -1768,6 +1894,110 @@ function CatalogPage({ cart: e, go: t }) {
     ]
   });
 }
+function CategoryPage({ cat, cart, go }) {
+  const products = getSettings().products.filter((p) => p.cat === cat);
+  const [shot, setShot] = _.useState(null);
+  const add = _.useCallback((p) => cart.add(p.id, 1), [cart]);
+  const open = _.useCallback(
+    (p, el) => {
+      const index = products.findIndex((x) => x.id === p.id);
+      if (index < 0) return;
+      const box = el.getBoundingClientRect();
+      setShot({ index, anchorTop: box.top + window.scrollY + box.height / 2 });
+    },
+    [products]
+  );
+  const move = _.useCallback(
+    (i) => {
+      if (products.length === 0) return;
+      setShot((s) => s && { ...s, index: (i + products.length) % products.length });
+    },
+    [products.length]
+  );
+  return u.jsxs(u.Fragment, {
+    children: [
+      u.jsxs("nav", {
+        className: "hv-eyebrow hv-crumbs",
+        "aria-label": "مسار التنقل",
+        children: [
+          u.jsx("a", {
+            href: "/",
+            onClick: (e) => {
+              e.preventDefault(), go({ name: "home" });
+            },
+            children: "HAVIX"
+          }),
+          u.jsx("span", { "aria-hidden": "true", children: " / " }),
+          u.jsx("span", { "aria-current": "page", children: cat })
+        ]
+      }),
+      u.jsxs("div", {
+        className: "hv-section-head hv-cat-head",
+        children: [
+          u.jsx("h1", { className: "hv-section-title", children: cat }),
+          u.jsx("p", { className: "hv-section-lede", children: categoryCopy(cat) }),
+          u.jsx("p", {
+            className: "hv-cat-count",
+            children: [ce(String(products.length)), " منتج في القسم"]
+          })
+        ]
+      }),
+      products.length === 0 ? u.jsx("p", {
+        className: "hv-empty",
+        children: "مفيش منتجات في القسم دا دلوقتي."
+      }) : u.jsx("div", {
+        className: "hv-grid",
+        children: products.map(
+          (p, i) => u.jsx(
+            ProductCard,
+            { product: p, onOpen: open, onAdd: add, go, eager: i < 8 },
+            p.id
+          )
+        )
+      }),
+      u.jsx("p", {
+        className: "hv-cat-more",
+        children: u.jsx("a", {
+          href: "/",
+          onClick: (e) => {
+            e.preventDefault(), go({ name: "home" });
+          },
+          children: "شوف كل منتجات HAVIX"
+        })
+      }),
+      shot ? u.jsx(Lightbox, {
+        items: products,
+        index: shot.index,
+        anchorTop: shot.anchorTop,
+        onClose: () => setShot(null),
+        onMove: move
+      }) : null
+    ]
+  });
+}
+function NotFoundPage({ go }) {
+  return u.jsxs("div", {
+    className: "hv-notfound",
+    children: [
+      u.jsx("p", { className: "hv-eyebrow", children: "404" }),
+      u.jsx("h1", { className: "hv-section-title", children: "الصفحة مش موجودة" }),
+      u.jsx("p", {
+        className: "hv-section-lede",
+        children: "يمكن اللينك قديم، أو المنتج اتشال من الكتالوج."
+      }),
+      u.jsx("p", {
+        className: "hv-cat-more",
+        children: u.jsx("a", {
+          href: "/",
+          onClick: (e) => {
+            e.preventDefault(), go({ name: "home" });
+          },
+          children: "كل منتجات HAVIX"
+        })
+      })
+    ]
+  });
+}
 function QtyStepper({ value, onChange, floor }) {
   return u.jsxs("div", {
     className: "hv-qty",
@@ -1793,26 +2023,6 @@ function QtyStepper({ value, onChange, floor }) {
 }
 const ProductQty = (props) => u.jsx(QtyStepper, { ...props, floor: 1 });
 const CartQty = (props) => u.jsx(QtyStepper, props);
-const CATEGORY_COPY = {
-  البروتينات: "بروتين علاجي للشعر بتركيز الصالونات، للاستخدام في البيت أو في الصالون.",
-  "مجموعة العناية-نص لتر": "مجموعة عناية بالشعر بحجم نص لتر، مناسبة للتجربة أو للسفر.",
-  "مجموعة العناية-لتر": "مجموعة عناية كاملة بحجم لتر.",
-  الترميمات: "تركيبة ترميم للشعر التالف والمتقصف.",
-  المكاوي: "مكواة شعر احترافية.",
-  استشوارات: "استشوار شعر احترافي.",
-  "شفرات الديرما بلانينج": "شفرات ديرما بلانينج.",
-  "الباديكير ومستلزماته": "مستلزمات باديكير.",
-  الامبولات: "امبولات عناية مركزة.",
-  "التساقط والانبات": "منتجات للتساقط والإنبات.",
-  "كلارفينج وديتوكس القشرة": "منتجات كلارفينج وديتوكس للقشرة.",
-  البشرة: "منتجات عناية بالبشرة.",
-  "الصبغات ومستلزماتها": "صبغات ومستلزمات صباغة.",
-  الاجهزة: "جهاز من أجهزة الصالونات.",
-  "ترابيزة الاجهزة والتربوهات": "ترابيزة أجهزة وتربوهات للصالون.",
-  "الكراسي والشيزلونج": "كرسي وشيزلونج للصالون.",
-  "كرسي مصري لوكس": "كرسي مصري لوكس.",
-  الرفايع: "من رفايع الصالون."
-};
 function ProductPage({ product: e, cart: t, go: n, back: r }) {
   const [l, i] = _.useState(1), [s, o] = _.useState(false), features = Array.isArray(e.features) ? e.features : [], usage = Array.isArray(e.usage) ? e.usage : [], hasNotes = features.length > 0 || usage.length > 0;
   _.useEffect(() => {
@@ -1872,7 +2082,29 @@ function ProductPage({ product: e, cart: t, go: n, back: r }) {
           u.jsxs("div", {
             className: "hv-pdp-info",
             children: [
-              u.jsx("p", { className: "hv-eyebrow", children: e.cat }),
+              u.jsxs("nav", {
+                className: "hv-eyebrow hv-crumbs",
+                "aria-label": "مسار التنقل",
+                children: [
+                  u.jsx("a", {
+                    href: "/",
+                    onClick: (h) => {
+                      h.preventDefault(), n({ name: "home" });
+                    },
+                    children: "HAVIX"
+                  }),
+                  u.jsx("span", { "aria-hidden": "true", children: " / " }),
+                  u.jsx("a", {
+                    href: categoryPath(e.cat),
+                    onClick: (h) => {
+                      h.preventDefault(), n({ name: "category", cat: e.cat });
+                    },
+                    children: e.cat
+                  }),
+                  u.jsx("span", { "aria-hidden": "true", children: " / " }),
+                  u.jsx("span", { "aria-current": "page", children: e.name })
+                ]
+              }),
               u.jsx("h1", { className: "hv-pdp-title", children: e.name }),
               e.latin ? u.jsx("p", { className: "hv-pdp-latin", children: e.latin }) : null,
               e.price !== null ? u.jsxs("p", {
@@ -3130,15 +3362,21 @@ function App() {
                 ]
               })
             ]
-          }) : n.name === "product" && a ? u.jsx("section", {
+          }) : n.name === "product" ? u.jsx("section", {
             className: "hv-section hv-route",
-            children: u.jsx(ProductPage, { product: a, cart: t, go: r, back: l })
+            children: a ? u.jsx(ProductPage, { product: a, cart: t, go: r, back: l }) : u.jsx(NotFoundPage, { go: r })
+          }) : n.name === "category" ? u.jsx("section", {
+            className: "hv-section hv-route",
+            children: u.jsx(CategoryPage, { cat: n.cat, cart: t, go: r })
           }) : n.name === "cart" ? u.jsx("section", {
             className: "hv-section hv-route",
             children: u.jsx(CartPage, { cart: t, go: r, back: l })
-          }) : u.jsx("section", {
+          }) : n.name === "checkout" ? u.jsx("section", {
             className: "hv-section hv-route",
             children: u.jsx(CheckoutPage, { cart: t, go: r, back: l })
+          }) : u.jsx("section", {
+            className: "hv-section hv-route",
+            children: u.jsx(NotFoundPage, { go: r })
           })
         }),
         u.jsx(Rule, {}),

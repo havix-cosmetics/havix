@@ -5,6 +5,8 @@
 import { ce, Vn } from "../lib/format.js";
 import { getSettings } from "./settings.js";
 import { effectivePrice, stockOf } from "../catalog/price-view.js";
+import { categoryPath } from "../catalog/slug.js";
+import { categoryDescription, categoryTitle } from "../catalog/category-copy.js";
 
 // ---- head: the title, description and canonical follow the route --------------------
 // The static /p/N.html pages carry their own head; when the visitor moves inside the app
@@ -97,6 +99,16 @@ export function applyHead(route, product) {
       origin +
       "/" +
       String(product.img || "").replace(/^https?:\/\/[^/]+/, "").replace(/^\/+/, "");
+  } else if (route.name === "category") {
+    // the same title and description the generated page carries, so a click and a reload agree
+    const count = (getSettings().products || []).filter((x) => x.cat === route.cat).length;
+    title = categoryTitle(route.cat);
+    desc = categoryDescription(route.cat, count);
+    url = origin + categoryPath(route.cat);
+  } else if (route.name === "missing") {
+    title = "الصفحة مش موجودة | HAVIX";
+    desc = "الصفحة اللي بتدور عليها مش موجودة في HAVIX. كل المنتجات على الصفحة الرئيسية.";
+    robots = "noindex,follow";
   } else if (route.name === "cart") {
     title = "السلة | HAVIX";
     desc = "سلة الطلب في HAVIX: راجع القطع، وكمّل الطلب على واتساب.";
@@ -129,6 +141,43 @@ export function applyHead(route, product) {
     meta,
     "content",
     isProduct ? product.name + " | HAVIX" : "HAVIX — كتالوج بروتينات وأجهزة ومستلزمات صالونات",
+  );
+  setLd("WebSite", {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "HAVIX",
+    url: origin + "/",
+    inLanguage: "ar",
+    publisher: { "@type": "Organization", name: "HAVIX", url: origin + "/" },
+  });
+  // the trail a search result shows instead of a bare URL: shop > category > product
+  setLd(
+    "BreadcrumbList",
+    isProduct
+      ? {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "HAVIX", item: origin + "/" },
+            {
+              "@type": "ListItem",
+              position: 2,
+              name: product.cat,
+              item: origin + categoryPath(product.cat),
+            },
+            { "@type": "ListItem", position: 3, name: product.name, item: url },
+          ],
+        }
+      : route.name === "category"
+        ? {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: "HAVIX", item: origin + "/" },
+              { "@type": "ListItem", position: 2, name: route.cat, item: url },
+            ],
+          }
+        : null,
   );
   setLd("Organization", {
     "@context": "https://schema.org",

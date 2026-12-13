@@ -9,6 +9,7 @@ import { thumbSmall, thumbFallback } from "../lib/thumb.js";
 import { WhatsAppIcon } from "../components/WhatsAppIcon.jsx";
 import { ProductQty } from "../components/QtyStepper.jsx";
 import { CATEGORY_COPY } from "../catalog/category-copy.js";
+import { categoryPath } from "../catalog/slug.js";
 import { productOrderText } from "../lib/order-message.js";
 
 // One product: the photo, the name, the price, the two ways to order, the details and the
@@ -85,7 +86,29 @@ export function ProductPage({ product: e, cart: t, go: n, back: r }) {
           u.jsxs("div", {
             className: "hv-pdp-info",
             children: [
-              u.jsx("p", { className: "hv-eyebrow", children: e.cat }),
+              u.jsxs("nav", {
+                className: "hv-eyebrow hv-crumbs",
+                "aria-label": "مسار التنقل",
+                children: [
+                  u.jsx("a", {
+                    href: "/",
+                    onClick: (h) => {
+                      (h.preventDefault(), n({ name: "home" }));
+                    },
+                    children: "HAVIX",
+                  }),
+                  u.jsx("span", { "aria-hidden": "true", children: " / " }),
+                  u.jsx("a", {
+                    href: categoryPath(e.cat),
+                    onClick: (h) => {
+                      (h.preventDefault(), n({ name: "category", cat: e.cat }));
+                    },
+                    children: e.cat,
+                  }),
+                  u.jsx("span", { "aria-hidden": "true", children: " / " }),
+                  u.jsx("span", { "aria-current": "page", children: e.name }),
+                ],
+              }),
               u.jsx("h1", { className: "hv-pdp-title", children: e.name }),
               e.latin
                 ? u.jsx("p", { className: "hv-pdp-latin", children: e.latin })

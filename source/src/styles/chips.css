@@ -106,3 +106,10 @@ html.hv-motion [data-reveal].hv-in {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+/* A chip is a link to the category page now; it still filters in place when the catalogue is the
+   page it is on. Same pill either way. */
+a.hv-chip {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}

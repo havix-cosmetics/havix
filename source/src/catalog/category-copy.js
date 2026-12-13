@@ -22,3 +22,25 @@ export const CATEGORY_COPY = {
     "كرسي مصري لوكس": "كرسي مصري لوكس.",
     الرفايع: "من رفايع الصالون.",
   };
+
+// The title and the description of a category page, in one place: the static page the build
+// writes and the head the app swaps in after a click have to say the same thing.
+export function categoryCopy(cat) {
+  return CATEGORY_COPY[cat] ?? "من كتالوج HAVIX.";
+}
+
+export function categoryTitle(cat) {
+  return cat + " | HAVIX";
+}
+
+export function categoryDescription(cat, count) {
+  const n = Number(count) || 0;
+  return (
+    "HAVIX — " +
+    cat +
+    ": " +
+    categoryCopy(cat) +
+    (n > 0 ? " " + n + " منتج في القسم" : "") +
+    " بسعر واضح، وتوصيل لكل محافظات مصر والطلب على واتساب."
+  );
+}

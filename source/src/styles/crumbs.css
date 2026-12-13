@@ -1,0 +1,42 @@
+/* The breadcrumb line and the category page. The breadcrumb reuses the eyebrow's type: it is the
+   same small label that already sat above a product title, with its parts turned into links. */
+
+.hv-crumbs a {
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+.hv-crumbs a:hover,
+.hv-crumbs a:focus-visible {
+  color: #f3ece7;
+  border-bottom-color: var(--hv-rose);
+}
+.hv-crumbs span[aria-current="page"] {
+  color: #f3ece7cc;
+}
+.hv-cat-head {
+  margin-bottom: clamp(16px, 3vw, 22px);
+}
+.hv-cat-head .hv-section-title {
+  margin-top: 6px;
+}
+.hv-cat-count {
+  margin: 10px 0 0;
+  font-size: max(12px, 0.78rem);
+  color: #f3ece799;
+}
+.hv-cat-more {
+  margin: 26px 0 0;
+}
+.hv-cat-more a {
+  color: var(--hv-rose);
+  text-decoration: none;
+  border-bottom: 1px solid #ce9a8955;
+}
+.hv-cat-more a:hover {
+  border-bottom-color: var(--hv-rose);
+}
+.hv-notfound {
+  padding: clamp(18px, 5vw, 34px) 0;
+}

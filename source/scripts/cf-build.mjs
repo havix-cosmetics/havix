@@ -30,7 +30,7 @@ execFileSync(npm, ["ci", "--no-audit", "--no-fund"], { cwd: src, stdio: "inherit
 execFileSync(npm, ["run", "build"], { cwd: src, stdio: "inherit" });
 
 // 3. Publish the generated files to the repo root, which is the deployed output directory.
-const publish = ["index.html", "p", "sitemap.xml", "robots.txt", "og"];
+const publish = ["index.html", "p", "c", "404.html", "sitemap.xml", "robots.txt", "og"];
 for (const entry of publish) {
   const from = path.join(dist, entry);
   if (!fs.existsSync(from)) {
@@ -38,7 +38,7 @@ for (const entry of publish) {
     continue;
   }
   const to = path.join(root, entry);
-  if (entry === "p" || entry === "og") fs.rmSync(to, { recursive: true, force: true });
+  if (entry === "p" || entry === "og" || entry === "c") fs.rmSync(to, { recursive: true, force: true });
   fs.cpSync(from, to, { recursive: true });
 }
 // assets: add the new bundles, drop the previous ones, keep the small photos (assets/thumbs) that
@@ -54,5 +54,6 @@ fs.cpSync(path.join(dist, "assets"), assets, { recursive: true });
 execFileSync(process.execPath, [path.join("source", "scripts", "gen-catalogue-root.mjs")], { cwd: root, stdio: "inherit" });
 
 const pages = fs.existsSync(path.join(root, "p")) ? fs.readdirSync(path.join(root, "p")).length : 0;
+const cats = fs.existsSync(path.join(root, "c")) ? fs.readdirSync(path.join(root, "c")).length : 0;
 const sitemap = fs.existsSync(path.join(root, "sitemap.xml")) ? fs.readFileSync(path.join(root, "sitemap.xml"), "utf8") : "";
-log("published: " + pages + " product pages, " + (sitemap.match(/<loc>/g) || []).length + " sitemap urls");
+log("published: " + pages + " product pages, " + cats + " category pages, " + (sitemap.match(/<loc>/g) || []).length + " sitemap urls");

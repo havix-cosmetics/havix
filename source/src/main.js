@@ -27,6 +27,7 @@ import { Motes, Rule } from "./components/Ornaments.jsx";
 import { useReveal } from "./app/useReveal.js";
 import { displayPhone } from "./lib/display-phone.js";
 import { CatalogPage } from "./pages/Catalog.jsx";
+import { CategoryPage, NotFoundPage } from "./pages/Category.jsx";
 import { ProductPage } from "./pages/Product.jsx";
 import { CartPage } from "./pages/Cart.jsx";
 import { CheckoutPage } from "./pages/Checkout.jsx";
@@ -437,20 +438,32 @@ export function App() {
                   }),
                 ],
               })
-            : n.name === "product" && a
+            : n.name === "product"
               ? u.jsx("section", {
                   className: "hv-section hv-route",
-                  children: u.jsx(ProductPage, { product: a, cart: t, go: r, back: l }),
+                  children: a
+                    ? u.jsx(ProductPage, { product: a, cart: t, go: r, back: l })
+                    : u.jsx(NotFoundPage, { go: r }),
                 })
-              : n.name === "cart"
+              : n.name === "category"
                 ? u.jsx("section", {
                     className: "hv-section hv-route",
-                    children: u.jsx(CartPage, { cart: t, go: r, back: l }),
+                    children: u.jsx(CategoryPage, { cat: n.cat, cart: t, go: r }),
                   })
-                : u.jsx("section", {
-                    className: "hv-section hv-route",
-                    children: u.jsx(CheckoutPage, { cart: t, go: r, back: l }),
-                  }),
+                : n.name === "cart"
+                  ? u.jsx("section", {
+                      className: "hv-section hv-route",
+                      children: u.jsx(CartPage, { cart: t, go: r, back: l }),
+                    })
+                  : n.name === "checkout"
+                    ? u.jsx("section", {
+                        className: "hv-section hv-route",
+                        children: u.jsx(CheckoutPage, { cart: t, go: r, back: l }),
+                      })
+                    : u.jsx("section", {
+                        className: "hv-section hv-route",
+                        children: u.jsx(NotFoundPage, { go: r }),
+                      }),
         }),
         u.jsx(Rule, {}),
         u.jsxs("footer", {

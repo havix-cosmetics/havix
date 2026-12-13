@@ -11,6 +11,7 @@ import { useStageReveal } from "../app/useReveal.js";
 import { ce } from "../lib/format.js";
 import { effectivePrice } from "../catalog/price-view.js";
 import { ProductCard } from "../components/ProductCard.jsx";
+import { categoryPath } from "../catalog/slug.js";
 import { Lightbox } from "../components/Lightbox.jsx";
 import Rail from "../Rail.jsx";
 
@@ -184,12 +185,12 @@ export function CatalogPage({ cart: e, go: t }) {
           className: "hv-chips",
           "data-rail-items": "",
           children: [
-          u.jsxs("button", {
-            type: "button",
+          u.jsxs("a", {
             className: "hv-chip",
+            href: "/",
             "aria-pressed": o.trim() !== "" || i === "all",
-            onClick: () => {
-              s("all");
+            onClick: (P) => {
+              (P.preventDefault(), s("all"));
               if (o.trim() !== "") a("");
             },
             children: ["الكل", u.jsx("i", { children: ce(String(n.length)) })],
@@ -199,14 +200,13 @@ export function CatalogPage({ cart: e, go: t }) {
             .filter((P) => (l.get(P) ?? 0) > 0)
             .map((P) =>
             u.jsxs(
-              "button",
+              "a",
               {
-                type: "button",
                 className: "hv-chip",
+                href: categoryPath(P),
                 "aria-pressed": o.trim() === "" && i === P,
-                onClick: () => {
-                  if (o.trim() !== "") a("");
-                  s(P);
+                onClick: (ze) => {
+                  (ze.preventDefault(), o.trim() !== "" && a(""), s(P));
                 },
                 children: [
                   P,
