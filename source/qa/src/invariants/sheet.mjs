@@ -10,6 +10,8 @@ export const ids = [
   "sheet: an order with no name, phone or lines is refused",
   "sheet: a request without the shared secret never touches the sheet",
   "sheet: the phone reaches the sheet as typed, with no quote mark in front",
+  "sheet: the same reference twice writes one row and answers the same number",
+  "sheet: a new reference gets the next number",
 ];
 
 export function checkSheet(scriptPath = "../scripts/sheet-appsscript.gs") {
@@ -37,8 +39,21 @@ export function checkSheet(scriptPath = "../scripts/sheet-appsscript.gs") {
     getRange: range,
     setFrozenRows: () => {},
   };
+  // the reference map the script keeps for retries lives in its properties
+  const props = new Map();
   const g = globalThis;
-  const saved = { SpreadsheetApp: g.SpreadsheetApp, LockService: g.LockService, ContentService: g.ContentService };
+  const saved = {
+    SpreadsheetApp: g.SpreadsheetApp,
+    LockService: g.LockService,
+    ContentService: g.ContentService,
+    PropertiesService: g.PropertiesService,
+  };
+  g.PropertiesService = {
+    getScriptProperties: () => ({
+      getProperty: (k) => (props.has(k) ? props.get(k) : null),
+      setProperty: (k, v) => props.set(k, v),
+    }),
+  };
   const book = () => ({ getSheetByName: () => sheet, insertSheet: () => sheet });
   g.SpreadsheetApp = { getActiveSpreadsheet: book, openById: book };
   g.LockService = { getScriptLock: () => ({ waitLock: () => { if (locked) throw new Error("locked"); locked = true; }, releaseLock: () => { locked = false; } }) };
@@ -73,10 +88,26 @@ export function checkSheet(scriptPath = "../scripts/sheet-appsscript.gs") {
       if (cell !== phone)
         problems.push("sheet: the phone cell holds " + JSON.stringify(cell) + ", not " + JSON.stringify(phone));
     }
+    // the same order sent twice, as a retry or a double tap would: one row, one number
+    const ref = "hx-test-" + Date.now().toString(36);
+    const at = rows.length;
+    const first = post({ ...order(30), ref });
+    const again = post({ ...order(30), ref });
+    const after = rows.length;
+    if (after !== at + 1) problems.push(ids[6] + " — " + (after - at) + " rows were written for one reference");
+    if (first.orderNo !== again.orderNo)
+      problems.push(ids[6] + " — the retry answered " + JSON.stringify(again.orderNo) + " instead of " + JSON.stringify(first.orderNo));
+    if (again.duplicate !== true) problems.push(ids[6] + " — the retry was not recognised as the same order");
+    const fresh = post({ ...order(31), ref: ref + "-b" });
+    if (fresh.orderNo !== first.orderNo + 1)
+      problems.push(ids[7] + " — a new reference got " + JSON.stringify(fresh.orderNo) + " after " + JSON.stringify(first.orderNo));
   } catch (e) {
     problems.push("sheet: script could not run — " + String(e).slice(0, 80));
   } finally {
-    g.SpreadsheetApp = saved.SpreadsheetApp; g.LockService = saved.LockService; g.ContentService = saved.ContentService;
+    g.SpreadsheetApp = saved.SpreadsheetApp;
+    g.LockService = saved.LockService;
+    g.ContentService = saved.ContentService;
+    g.PropertiesService = saved.PropertiesService;
   }
   return { problems, checks: ids.length };
 }

@@ -12,9 +12,12 @@ export function checkEndpoint(file = "../api/order.js") {
 
   checks++;
   const okLines = src.split("\n").filter((l) => /ok:\s*true/.test(l));
-  if (!okLines.length) problems.push("endpoint: never answers ok");
+  // the warm answer is the one ok that carries no order: it reports the endpoint, it does not
+  // claim an order landed, and every answer that does claim one must carry the sheet's number
+  const orderLines = okLines.filter((l) => !/warm:\s*true/.test(l));
+  if (!orderLines.length) problems.push("endpoint: never answers ok");
   checks++;
-  if (!okLines.every((l) => /orderNo/.test(l))) problems.push("endpoint: answers ok without an order number");
+  if (!orderLines.every((l) => /orderNo/.test(l))) problems.push("endpoint: answers ok without an order number");
   checks++;
   if (/ok:\s*true[^\n]*orderNo:\s*[`"']?\d/.test(src)) problems.push("endpoint: invents the order number itself instead of taking the sheet's");
 

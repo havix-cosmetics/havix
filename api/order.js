@@ -11,11 +11,13 @@ const MAX_BYTES = 8192;
 const MAX_LINES = 30;
 const MAX_QTY = 20;
 const MAX_PER_WINDOW = 5;
+const MAX_WARMS_PER_WINDOW = 10;
 const WINDOW_MS = 60000;
 const FIELD_MAX = { name: 60, phone: 40, governorate: 40, address: 200, notes: 300 };
 // message and at are what older copies of the page still send; they are accepted and dropped
-const ALLOWED = ["name", "phone", "governorate", "address", "notes", "lines", "total", "message", "at"];
+const ALLOWED = ["name", "phone", "governorate", "address", "notes", "lines", "total", "message", "at", "ref"];
 const hits = new Map();
+const warms = new Map();
 
 function local(name) {
   try {
@@ -42,17 +44,17 @@ export function cleanText(value, max) {
   return /^[=+\-@]/.test(s) ? "'" + s : s;
 }
 
-function overLimit(ip) {
+function overLimit(ip, map = hits, max = MAX_PER_WINDOW) {
   const now = Date.now();
-  const live = (hits.get(ip) || []).filter((t) => now - t < WINDOW_MS);
-  if (live.length >= MAX_PER_WINDOW) {
-    hits.set(ip, live);
+  const live = (map.get(ip) || []).filter((t) => now - t < WINDOW_MS);
+  if (live.length >= max) {
+    map.set(ip, live);
     return true;
   }
   live.push(now);
-  hits.set(ip, live);
-  if (hits.size > 5000) {
-    for (const [k, v] of hits) if (!v.some((t) => now - t < WINDOW_MS)) hits.delete(k);
+  map.set(ip, live);
+  if (map.size > 5000) {
+    for (const [k, v] of map) if (!v.some((t) => now - t < WINDOW_MS)) map.delete(k);
   }
   return false;
 }
@@ -79,11 +81,26 @@ export function priceOrder(body) {
 }
 
 export default async function handler(req, res) {
-  if (req.method !== "POST") return res.status(405).json({ ok: false, error: "POST only" });
-
   const ip = String((req.headers && (req.headers["x-forwarded-for"] || req.headers["x-real-ip"])) || "")
     .split(",")[0]
     .trim() || "unknown";
+
+  // the same warm-up the Workers handler answers, so both forms of this file behave alike
+  if (req.method === "GET") {
+    res.setHeader("cache-control", "no-store");
+    if (overLimit(ip, warms, MAX_WARMS_PER_WINDOW)) return res.status(429).json({ ok: false, error: "too many" });
+    const conf0 = config();
+    if (!conf0) return res.status(503).json({ ok: false, error: "no order endpoint configured" });
+    try {
+      const r = await fetch(conf0.url, { method: "GET", redirect: "follow" });
+      const j = await r.json().catch(() => null);
+      return res.status(200).json({ ok: true, warm: true, sheet: !!(j && j.ok === true), dedupe: !!(j && Number(j.v) >= 2) });
+    } catch {
+      return res.status(502).json({ ok: false, error: "sheet unreachable" });
+    }
+  }
+  if (req.method !== "POST") return res.status(405).json({ ok: false, error: "POST only" });
+
   if (overLimit(ip)) return res.status(429).json({ ok: false, error: "too many orders" });
 
   let body = req.body;
@@ -127,6 +144,11 @@ export default async function handler(req, res) {
     if (body[f] != null && typeof body[f] !== "string") return res.status(400).json({ ok: false, error: "bad " + f });
   }
 
+  // the reference the page generated for this order: the sheet answers a reference it has
+  // already seen with the number it already gave, so a retry cannot write a second row
+  const ref = body.ref == null ? "" : String(body.ref);
+  if (ref && !/^[A-Za-z0-9-]{6,64}$/.test(ref)) return res.status(400).json({ ok: false, error: "bad ref" });
+
   const priced = priceOrder({ lines });
   if (priced.error) return res.status(400).json({ ok: false, error: "order refused" });
   if (Number(body.total) !== priced.total) return res.status(400).json({ ok: false, error: "total mismatch" });
@@ -144,6 +166,7 @@ export default async function handler(req, res) {
     notes: cleanText(body.notes, FIELD_MAX.notes),
     lines: priced.lines.map((l) => ({ name: cleanText(l.name, 80), size: cleanText(l.size, 30), qty: l.qty, total: l.total })),
     total: priced.total,
+    ref: ref,
     secret: conf.secret,
   };
 

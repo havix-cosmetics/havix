@@ -5,9 +5,16 @@ import { effectivePrice } from "../catalog/price-view.js";
 import { shotLoaded } from "../lib/shot-loaded.js";
 import { waText } from "../lib/order-message.js";
 import { WhatsAppIcon } from "../components/WhatsAppIcon.jsx";
-import { checkoutMessage, summaryMessage, isBigCart, withOrderNo } from "../lib/order-message.js";
+import { checkoutMessage, summaryMessage, isBigCart } from "../lib/order-message.js";
 import { GOVERNORATES, EMPTY_FORM, validateCheckout } from "../lib/checkout-form.js";
-import { postOrder, orderPayload } from "../lib/order-client.js";
+import {
+  postOrder,
+  orderPayload,
+  newOrderRef,
+  queueOrder,
+  shouldQueue,
+  warmOrderEndpoint,
+} from "../lib/order-client.js";
 import { sanitizeTypedPhone } from "../lib/phone.js";
 
 // The checkout: the customer's own details, the review of the lines, and the one place a
@@ -19,12 +26,20 @@ export function CheckoutPage({ cart: e, go: t, back: n }) {
     [sentOrder, setSentOrder] = _.useState(null),
     [sending, setSending] = _.useState(!1),
     [sendFailed, setSendFailed] = _.useState(!1),
+    // the reference of the order being sent, kept so a second tap on the same order cannot
+    // become a second row in the sheet
+    lastAttempt = _.useRef(null),
     c = _.useMemo(() => validateCheckout(r), [r]),
     v = Object.keys(c).length === 0,
     h = _.useMemo(
       () => (isBigCart(e.lines) ? summaryMessage(e.lines, r, e.subtotal) : checkoutMessage(e.lines, r, e.subtotal)),
       [e.lines, e.subtotal, r],
     );
+  // the cold start and the Apps Script connection are paid for while the customer is still
+  // typing, so the tap itself does not pay for them
+  _.useEffect(() => {
+    warmOrderEndpoint();
+  }, []);
   function m(y) {
     return {
       value: r[y],
@@ -349,21 +364,32 @@ export function CheckoutPage({ cart: e, go: t, back: n }) {
                       }
                       setSendFailed(!1);
                       setSending(!0);
-                      // the tab is opened on the click itself so the browser keeps the gesture,
-                      // but it is not pointed at WhatsApp until the sheet confirms the order
-                      const tab = window.open("", "_blank");
-                      const res = await postOrder(orderPayload(e.lines, r, e.subtotal, h));
+                      // WhatsApp opens on the click itself with the whole order in the message, so
+                      // the customer waits for nothing; the sheet is written beside it. The
+                      // reference below is what keeps a retry, a double tap or a second visit from
+                      // writing the same order twice.
+                      const base = orderPayload(e.lines, r, e.subtotal, h);
+                      const key = JSON.stringify(base);
+                      const ref =
+                        lastAttempt.current && lastAttempt.current.key === key
+                          ? lastAttempt.current.ref
+                          : newOrderRef();
+                      lastAttempt.current = { key, ref };
+                      const payload = { ...base, ref };
+                      const href = waText(h);
+                      window.open(href, "_blank");
+                      const res = await postOrder(payload);
                       setSending(!1);
                       if (!res.ok) {
-                        if (tab) tab.close();
+                        // the message in WhatsApp is a whole order on its own; what failed is our
+                        // copy of it, so it is kept and sent again rather than dropped
+                        if (shouldQueue(res)) queueOrder(payload);
                         setSendFailed(!0);
                         return;
                       }
-                      // the sheet has taken the order: the message now carries its number
-                      const sent = waText(withOrderNo(h, res.orderNo));
-                      if (tab) tab.location.href = sent;
+                      lastAttempt.current = null;
                       setSentOrder({
-                        href: sent,
+                        href,
                         orderNo: res.orderNo,
                         lines: e.lines.map((line) => ({ id: line.id, qty: line.qty })),
                       });
@@ -391,7 +417,7 @@ export function CheckoutPage({ cart: e, go: t, back: n }) {
                     ? u.jsx("p", {
                         className: "hv-checkout-hint",
                         children:
-                          "حصلت مشكلة والطلب ماتسجلش. جرّب تاني، أو ابعتلنا على واتساب على طول.",
+                          "حصلت مشكلة في تسجيل الطلب عندنا، وبنحاول تاني لوحدنا. رسالة الواتساب اللي فتحناها فيها الطلب كله، ابعتّها وخلاص، ولو واتساب مفتحش اضغط الزرار ده.",
                       })
                     : null,
                   sendFailed

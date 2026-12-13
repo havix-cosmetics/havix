@@ -12,9 +12,23 @@ function call(body, ip = "1.1.1.1", headers = {}) {
     const out = { status: 0, body: null };
     const res = {
       status: (c) => { out.status = c; return res; },
+      setHeader: () => res,
       json: (o) => { out.body = o; resolve(out); return res; },
     };
     handler({ method: "POST", body, headers: { "x-forwarded-for": ip, ...headers } }, res);
+  });
+}
+
+// the warm request the checkout page makes while the customer is still typing
+function warm(ip = "1.1.1.1") {
+  return new Promise((resolve) => {
+    const out = { status: 0, body: null };
+    const res = {
+      status: (c) => { out.status = c; return res; },
+      setHeader: () => res,
+      json: (o) => { out.body = o; resolve(out); return res; },
+    };
+    handler({ method: "GET", headers: { "x-forwarded-for": ip } }, res);
   });
 }
 
@@ -190,6 +204,37 @@ export async function checkOrder() {
       const secretFiles = files.filter((f) => /hvx_[0-9a-f]{16}/.test(fs.readFileSync(f, "utf8")));
       if (secretFiles.length) problems.push("order: the shared secret is in the shipped files — " + secretFiles.join(", "));
     }
+    // 8. the reference the page generated reaches the sheet; a malformed one is refused before it
+    sent = [];
+    const withRef = await call({ ...base, ref: "hx-abc123", lines: [{ id: good.id, qty: 2 }] }, "4.4.4.1");
+    checks++;
+    if (withRef.status !== 200 || !sent.length || sent[0].ref !== "hx-abc123")
+      problems.push("order: the reference did not reach the sheet — " + JSON.stringify(sent.length ? sent[0].ref : null));
+    sent = [];
+    const badRef = await call({ ...base, ref: "bad ref!", lines: [{ id: good.id, qty: 2 }] }, "4.4.4.2");
+    checks++;
+    if (badRef.status !== 400 || sent.length) problems.push("order: a malformed reference was not refused before the sheet");
+
+    // 9. the warm request answers without an order, and it never posts to the sheet
+    let getCalls = 0, postCalls = 0;
+    const realFetch3 = globalThis.fetch;
+    globalThis.fetch = async (url, opts = {}) => {
+      if ((opts.method || "GET") === "GET") {
+        getCalls++;
+        return { status: 200, headers: { get: () => null }, ok: true, json: async () => ({ ok: true, ready: true }) };
+      }
+      postCalls++;
+      return { status: 200, headers: { get: () => null }, ok: true, json: async () => ({ ok: true, orderNo: 8000 }) };
+    };
+    const warmed = await warm("5.5.5.1");
+    globalThis.fetch = realFetch3;
+    checks++;
+    if (warmed.status !== 200 || !warmed.body || warmed.body.warm !== true || warmed.body.sheet !== true)
+      problems.push("order: the warm request did not confirm the sheet is reachable — " + JSON.stringify(warmed.body));
+    checks++;
+    if (postCalls !== 0) problems.push("order: the warm request posted an order to the sheet");
+    checks++;
+    if (getCalls !== 1) problems.push("order: the warm request made " + getCalls + " calls to the script, not 1");
   } finally {
     globalThis.fetch = realFetch;
     delete process.env.ORDER_ENDPOINT;

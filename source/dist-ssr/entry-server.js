@@ -289,13 +289,6 @@ function orderText(rows, subtotal, unknown) {
   if (!rows || rows.length === 0) return GREETING_TEXT;
   return "أهلاً HAVIX، عايز أطلب:\n" + rows.join("\n") + "\n\nإجمالي المنتجات: " + (unknown ? "السعر على واتساب" : Te(subtotal));
 }
-function withOrderNo(text, orderNo) {
-  if (orderNo == null || orderNo === "") return text;
-  const lines = String(text).split("\n");
-  const at = lines[0] && /طلب جديد/.test(lines[0]) ? 1 : 0;
-  lines.splice(at, 0, "رقم الطلب: " + orderNo);
-  return lines.join("\n");
-}
 function waText(text) {
   return "https://wa.me/" + waNumber() + "?text=" + encodeURIComponent(text);
 }
@@ -2303,7 +2296,18 @@ function validateCheckout(e) {
   e.address.trim() === "" && (t.address = "اكتب العنوان");
   return t;
 }
-async function postOrder(payload) {
+const QUEUE_KEY = "havix-order-queue-v1";
+const QUEUE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1e3;
+const RETRY_DELAYS = [1200, 3500, 9e3];
+const RETRY_STATUS = /* @__PURE__ */ new Set([0, 500, 502, 503, 504]);
+const QUEUE_STATUS = /* @__PURE__ */ new Set([0, 429, 500, 502, 503, 504]);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let dedupe = false;
+let warmPromise = null;
+function newOrderRef() {
+  return "hx-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
+}
+async function attempt(payload) {
   try {
     const r = await fetch("/api/order", {
       method: "POST",
@@ -2312,13 +2316,76 @@ async function postOrder(payload) {
       keepalive: true
       // the page may be leaving for WhatsApp right now
     });
-    if (!r.ok) return { ok: false, reason: "http " + r.status };
+    if (!r.ok) return { ok: false, status: r.status, reason: "http " + r.status };
     const j = await r.json().catch(() => null);
-    if (!j || j.ok !== true || !j.orderNo) return { ok: false, reason: "no confirmation from the sheet" };
+    if (!j || j.ok !== true || !j.orderNo) return { ok: false, status: r.status, reason: "no confirmation from the sheet" };
     return { ok: true, orderNo: String(j.orderNo) };
   } catch (e) {
-    return { ok: false, reason: String(e && e.message ? e.message : e).slice(0, 80) };
+    return { ok: false, status: 0, reason: String(e && e.message ? e.message : e).slice(0, 80) };
   }
+}
+async function postOrder(payload) {
+  let res = await attempt(payload);
+  if (res.ok) return res;
+  const canRetry = dedupe || await warmOrderEndpoint();
+  for (const delay of RETRY_DELAYS) {
+    if (!canRetry || !RETRY_STATUS.has(res.status)) break;
+    await sleep(delay);
+    res = await attempt(payload);
+  }
+  return res;
+}
+function shouldQueue(res) {
+  return dedupe && !res.ok && QUEUE_STATUS.has(res.status);
+}
+function readQueue() {
+  try {
+    if (typeof localStorage === "undefined") return [];
+    const raw = localStorage.getItem(QUEUE_KEY);
+    const list = raw ? JSON.parse(raw) : [];
+    return Array.isArray(list) ? list.filter((x) => x && x.payload && x.payload.ref) : [];
+  } catch {
+    return [];
+  }
+}
+function writeQueue(list) {
+  try {
+    if (typeof localStorage === "undefined") return;
+    if (list.length) localStorage.setItem(QUEUE_KEY, JSON.stringify(list));
+    else localStorage.removeItem(QUEUE_KEY);
+  } catch {
+  }
+}
+function queueOrder(payload) {
+  const list = readQueue().filter((x) => x.payload.ref !== payload.ref);
+  list.push({ payload, at: Date.now() });
+  writeQueue(list.slice(-10));
+}
+async function flushOrderQueue() {
+  if (!await warmOrderEndpoint()) return { sent: 0, left: readQueue().length };
+  const list = readQueue();
+  if (!list.length) return { sent: 0, left: list.length };
+  const now = Date.now();
+  const left = [];
+  let sent = 0;
+  for (const item of list) {
+    if (now - (item.at || 0) > QUEUE_MAX_AGE_MS) continue;
+    const res = await attempt(item.payload);
+    if (res.ok) sent++;
+    else left.push(item);
+  }
+  writeQueue(left);
+  return { sent, left: left.length };
+}
+function warmOrderEndpoint() {
+  if (!warmPromise) {
+    try {
+      warmPromise = fetch("/api/order?warm=1", { cache: "no-store", keepalive: true }).then((r) => r.json()).then((j) => dedupe = !!(j && j.dedupe === true)).catch(() => dedupe = false);
+    } catch {
+      warmPromise = Promise.resolve(false);
+    }
+  }
+  return warmPromise;
 }
 function orderPayload(lines, form, subtotal, message) {
   return {
@@ -2334,10 +2401,13 @@ function orderPayload(lines, form, subtotal, message) {
   };
 }
 function CheckoutPage({ cart: e, go: t, back: n }) {
-  const [r, l] = _.useState(EMPTY_FORM), [i, s] = _.useState(false), [sentOrder, setSentOrder] = _.useState(null), [sending, setSending] = _.useState(false), [sendFailed, setSendFailed] = _.useState(false), c = _.useMemo(() => validateCheckout(r), [r]), v = Object.keys(c).length === 0, h = _.useMemo(
+  const [r, l] = _.useState(EMPTY_FORM), [i, s] = _.useState(false), [sentOrder, setSentOrder] = _.useState(null), [sending, setSending] = _.useState(false), [sendFailed, setSendFailed] = _.useState(false), lastAttempt = _.useRef(null), c = _.useMemo(() => validateCheckout(r), [r]), v = Object.keys(c).length === 0, h = _.useMemo(
     () => isBigCart(e.lines) ? summaryMessage(e.lines, r, e.subtotal) : checkoutMessage(e.lines, r, e.subtotal),
     [e.lines, e.subtotal, r]
   );
+  _.useEffect(() => {
+    warmOrderEndpoint();
+  }, []);
   function m(y) {
     return {
       value: r[y],
@@ -2643,18 +2713,23 @@ function CheckoutPage({ cart: e, go: t, back: n }) {
                   }
                   setSendFailed(false);
                   setSending(true);
-                  const tab = window.open("", "_blank");
-                  const res = await postOrder(orderPayload(e.lines, r, e.subtotal));
+                  const base = orderPayload(e.lines, r, e.subtotal);
+                  const key = JSON.stringify(base);
+                  const ref = lastAttempt.current && lastAttempt.current.key === key ? lastAttempt.current.ref : newOrderRef();
+                  lastAttempt.current = { key, ref };
+                  const payload = { ...base, ref };
+                  const href = waText(h);
+                  window.open(href, "_blank");
+                  const res = await postOrder(payload);
                   setSending(false);
                   if (!res.ok) {
-                    if (tab) tab.close();
+                    if (shouldQueue(res)) queueOrder(payload);
                     setSendFailed(true);
                     return;
                   }
-                  const sent = waText(withOrderNo(h, res.orderNo));
-                  if (tab) tab.location.href = sent;
+                  lastAttempt.current = null;
                   setSentOrder({
-                    href: sent,
+                    href,
                     orderNo: res.orderNo,
                     lines: e.lines.map((line) => ({ id: line.id, qty: line.qty }))
                   });
@@ -2678,7 +2753,7 @@ function CheckoutPage({ cart: e, go: t, back: n }) {
               }) : null,
               sendFailed ? u.jsx("p", {
                 className: "hv-checkout-hint",
-                children: "حصلت مشكلة والطلب ماتسجلش. جرّب تاني، أو ابعتلنا على واتساب على طول."
+                children: "حصلت مشكلة في تسجيل الطلب عندنا، وبنحاول تاني لوحدنا. رسالة الواتساب اللي فتحناها فيها الطلب كله، ابعتّها وخلاص، ولو واتساب مفتحش اضغط الزرار ده."
               }) : null,
               sendFailed ? u.jsx("a", {
                 className: "hv-btn hv-btn-ghost",
@@ -2727,6 +2802,9 @@ function App() {
       c = false;
     };
   }, [i]);
+  _.useEffect(() => {
+    flushOrderQueue();
+  }, []);
   const a = n.name === "product" ? productById(n.id) : void 0;
   _.useEffect(() => {
     applyHead(n, n.name === "product" ? productById(n.id) : void 0);

@@ -30,6 +30,7 @@ import { CatalogPage } from "./pages/Catalog.jsx";
 import { ProductPage } from "./pages/Product.jsx";
 import { CartPage } from "./pages/Cart.jsx";
 import { CheckoutPage } from "./pages/Checkout.jsx";
+import { flushOrderQueue } from "./lib/order-client.js";
 
 initAnalytics();
 import hl from "./photos/havix-emblem.webp";
@@ -84,6 +85,11 @@ export function App() {
       }
     );
   }, [i]);
+  // an order whose sheet write failed on an earlier visit is sent once more when the site is
+  // opened again; its reference makes a second row impossible
+  _.useEffect(() => {
+    flushOrderQueue();
+  }, []);
   const a = n.name === "product" ? productById(n.id) : void 0;
   _.useEffect(() => {
     applyHead(n, n.name === "product" ? productById(n.id) : void 0);
